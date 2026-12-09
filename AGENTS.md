@@ -43,7 +43,7 @@ This file is the binding engineering contract for every human developer and AI c
 
 ## 6. Mandatory PR Checklist Against `hci_principles.md`
 
-Before opening or approving any UI PR, verify every item:
+Before opening or approving any UI PR, verify every item against [hci_principles.md](./hci_principles.md):
 - [ ] **Visibility & Feedback (Norman / H-1):** Active route/tab highlighted (`aria-current`); skeleton/loading state and confirmation toast on every async mutation.
 - [ ] **Error Prevention & Recovery (Norman / H-3 / H-5 / Shneiderman):** Confirmation modal on irreversible actions; `16px+` separation around destructive buttons; early on-blur validation; polite, actionable copy via `src/lib/errors/user-messages.ts` (zero ALL-CAPS, zero raw error codes, zero blaming words).
 - [ ] **Sensory Redundancy & Contrast (Sections 6 & 7):** Every status badge pairs color + icon + text label; verified in Light, Dark, and WCAG AAA High-Contrast themes; `44x44px` minimum mobile hit targets.

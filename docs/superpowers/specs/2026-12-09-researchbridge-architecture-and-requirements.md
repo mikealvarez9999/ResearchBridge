@@ -25,10 +25,10 @@ ResearchBridge solves the fragmented discovery, application, supervision, and Se
   4. Lightweight **Committee Evaluations** entry point on `F1 Faculty home` for Faculty assigned to defence panels.
   5. DB-backed in-app notification center + Resend transactional email for high-signal events (intercepted into Demo Mail Inspector in Demo Mode).
 * **v1 Explicit Non-Goals (Deferred to v2):**
-  * **AI-assisted recommendations** (mentioned in `project_overview.txt`): Intentionally deferred under `hci_principles.md` Section 9 ("verify when to AI vs. not to AI"). Replaced in v1 with transparent, deterministic skill matching backed by a curated IUB CSE taxonomy.
+  * **AI-assisted recommendations** (mentioned in `project_overview.txt`): Intentionally deferred under [hci_principles.md](../../../hci_principles.md) Section 9 ("verify when to AI vs. not to AI"). Replaced in v1 with transparent, deterministic skill matching backed by a curated IUB CSE taxonomy.
   * **Side-by-side opportunity comparison** (mentioned in `project_overview.txt`): Explicitly deferred to v2 and documented in HCI evaluation notes.
   * **Binary file uploads / object storage**: All workspace artifacts, CVs, and S13 reports use validated `https:` external links (Drive, Overleaf, GitHub) in v1.
-  * **Voice/speech commands & audio earcons** (`hci_principles.md` Section 8): Explicitly deferred to v2; Midas Touch, keyboard navigation, and screen-reader ARIA live regions remain mandatory in v1.
+  * **Voice/speech commands & audio earcons** ([hci_principles.md](../../../hci_principles.md) Section 8): Explicitly deferred to v2; Midas Touch, keyboard navigation, and screen-reader ARIA live regions remain mandatory in v1.
   * **Multi-department tenancy & live IRAS/ERP grade-book sync**: Scoped strictly to IUB CSE in v1.
 * **Anti-Goals (Failure Modes to Prevent):**
   * Allowing Demo Mode to contaminate the live pilot database or send real emails to `@iub.edu.bd` addresses.
