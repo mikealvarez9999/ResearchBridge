@@ -22,6 +22,7 @@ This file is the binding engineering contract for every human developer and AI c
 
 * **Live Documentation First (No Guessing APIs):** Before writing code touching HeroUI v3, Tailwind CSS v4, Next.js App Router, Drizzle ORM, Better Auth, Supabase, or Resend, agents MUST fetch current docs via **Context7 MCP** and **`@heroui/react-mcp`**. Never rely on stale training memory.
 * **Required Engineering Skills:** Apply `react-best-practices` (Server Components first, eliminate request waterfalls, narrow `'use client'` leaf islands), `supabase-postgres-best-practices` (proper indexes, transactions, connection pooling), `design-system` (strict 3-layer CSS tokens), `test-driven-development`, and `verification-before-completion` (run typecheck, lint, unit, and Playwright/`axe-core` checks and read output before claiming completion).
+* **UI/UX Skills Setup (Windows & Linux):** Teammates must install the shared UI/UX skill and MCP baseline for Antigravity, OpenCode, or Claude Desktop/Code following [docs/team/ui-ux-agent-skills-setup.md](./docs/team/ui-ux-agent-skills-setup.md).
 * **Figma Sync:** Once M1 UI primitives freeze, keep Figma components synced via `figma-use` and Code Connect.
 
 ## 4. HeroUI v3 & Design Token Non-Negotiables
