@@ -150,10 +150,11 @@ All fonts load via `next/font/google` in `src/app/layout.tsx` and expose CSS var
   * Grid gutter: `16px`-`20px`.
   * Destructive action isolation (Norman slip prevention / Universal Design #5): Minimum `16px` separation between primary confirm actions and destructive buttons (`Decline`, `Close posting`, `Remove member`, `Withdraw`), with destructive actions styled as secondary/outline crimson until inside the explicit confirmation modal.
 * **Touch & pointer hit targets (Universal Design #7):** Every interactive control (buttons, tabs, sidebar links, checkboxes, chips, pagination) MUST meet a minimum `44x44px` hit target on touch/mobile viewports (and `>= 36px` height on dense desktop tables with `>= 8px` target spacing).
-* **Motion (CSS-only, zero Framer Motion):**
+* **Motion (HeroUI v3 CSS-first + Scoped `motion/react`):**
   * Micro-interactions (`hover`, `focus`, tab switch, chip toggle): `150ms cubic-bezier(0.2, 0, 0, 1)`.
   * Modals, drawers, toasts: `200ms cubic-bezier(0.2, 0, 0, 1)`.
-  * Mandatory reduced-motion rule: `@media (prefers-reduced-motion: reduce)` collapses all transitions/animations to `0.01ms` and disables smooth-scroll animations.
+  * **Scoped `motion/react` choreography:** Use the `motion` package (`import * as m from "motion/react-m"` with `<LazyMotion features={domAnimation}>` and `<MotionConfig reducedMotion="user">` in `src/app/providers.tsx`) strictly inside narrow `'use client'` leaf islands for `00 Landing` staggered entrances, `layoutId` sliding tab indicators, `S10` Kanban card reflow, and mobile swipe sheets. Keep animations calm and purposeful (Norman/Ortony/Revelle); avoid bouncy springs on clinical data tables or forms.
+  * Mandatory reduced-motion rule: `@media (prefers-reduced-motion: reduce)` collapses all CSS transitions/animations to `0.01ms` and disables smooth-scroll animations, while `<MotionConfig reducedMotion="user">` suppresses transform/layout motion in `motion/react`.
 
 ---
 
@@ -161,7 +162,7 @@ All fonts load via `next/font/google` in `src/app/layout.tsx` and expose CSS var
 
 ResearchBridge pins **HeroUI v3** (`@heroui/react` v3 + `@heroui/styles`) on React 19 and Tailwind CSS v4. Because HeroUI v3 is a ground-up rewrite from v2, every contributor and AI agent MUST follow these rules:
 
-1. **Zero Framer Motion:** Do NOT install or import `framer-motion`. HeroUI v3 animates with pure CSS transitions.
+1. **HeroUI v3 Native CSS + Scoped `motion/react`:** Do NOT install or import legacy `framer-motion`; HeroUI v3 animates its own overlays and controls via native CSS transitions. Use `motion/react` (`motion` package with `LazyMotion` and `<MotionConfig reducedMotion="user">`) selectively in `'use client'` leaf islands where CSS alone cannot express layout transitions (`layoutId`, Kanban reflow, landing choreography, swipe sheets).
 2. **No `<HeroUIProvider>`:** Wire SPA navigation by wrapping the root app with `<RouterProvider navigate={router.push}>` from `@heroui/react` inside `src/app/providers.tsx` alongside `<ThemeProvider attribute="data-theme" defaultTheme="light" themes={["light", "dark", "high-contrast"]}>` from `next-themes`.
 3. **React Aria Compound Components:** Use HeroUI v3 compound slots (`Modal.Backdrop`, `Modal.Container`, `Table.ScrollContainer`, `Table.Content`, `Tabs.List`, `Tabs.Tab`, `Tabs.Panel`) and `useOverlayState` (never deprecated v2 `useDisclosure`).
 4. **Collection Item Identity:** In `Select`, `ListBox`, `Dropdown`, `Menu`, and `Table`, ALWAYS pass explicit `id` and `textValue` props separately from React's `key`. Never rely on `key` for selection state.

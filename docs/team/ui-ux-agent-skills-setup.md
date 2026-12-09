@@ -2,7 +2,7 @@
 
 This guide mirrors the UI/UX, design-system, frontend, and Figma skills from the lead Linux workstation to teammates on Windows or Linux. Run the commands for whichever coding agent you use below.
 
-> **Precedence Rule:** [AGENTS.md](../../AGENTS.md), [2026-12-09-researchbridge-design-language.md](../superpowers/specs/2026-12-09-researchbridge-design-language.md), and [hci_principles.md](../../hci_principles.md) override generic skill examples. Always build with **HeroUI v3 + Tailwind CSS v4** (zero Framer Motion), never shadcn/ui or Radix-only components.
+> **Precedence Rule:** [AGENTS.md](../../AGENTS.md), [2026-12-09-researchbridge-design-language.md](../superpowers/specs/2026-12-09-researchbridge-design-language.md), and [hci_principles.md](../../hci_principles.md) override generic skill examples. Always build with **HeroUI v3 + Tailwind CSS v4** (native CSS transitions + scoped `motion/react`; no legacy `framer-motion`), never shadcn/ui or Radix-only components.
 
 ---
 

@@ -12,7 +12,7 @@ This file is the binding engineering contract for every human developer and AI c
 ## 2. Locked Tech Stack (Do Not Substitute)
 
 * **App:** Next.js (App Router, React 19+) + TypeScript (`strict: true`), `pnpm`, Vercel hosting.
-* **UI:** Tailwind CSS v4 + **HeroUI v3** (`@heroui/react` v3 + `@heroui/styles`) + `lucide-react` + `next-themes`.
+* **UI:** Tailwind CSS v4 + **HeroUI v3** (`@heroui/react` v3 + `@heroui/styles`) + `lucide-react` + `next-themes` + `motion` (`motion/react` for scoped choreography).
 * **Database:** Supabase (PostgreSQL) + Drizzle ORM (Supavisor Transaction Pooler `port 6543` with `prepare: false` at runtime; direct `5432` for `drizzle-kit` migrations only).
 * **Auth:** Better Auth (Drizzle adapter) restricted to Google OAuth (`@iub.edu.bd` server-side `hd` check + env allowlist) + twin-deployment `DEMO_MODE`.
 * **Email:** Resend (hard-blocked and redirected to `demo_emails` / Demo Mail Inspector when `DEMO_MODE=true`).
@@ -27,7 +27,7 @@ This file is the binding engineering contract for every human developer and AI c
 
 ## 4. HeroUI v3 & Design Token Non-Negotiables
 
-* **NO Framer Motion:** HeroUI v3 uses CSS transitions. Never install or import `framer-motion`.
+* **Scoped Motion (`motion/react`):** Do NOT install the legacy `framer-motion` package. HeroUI v3 components use native CSS transitions out of the box. You MAY use `motion/react` (from the `motion` package) wrapped in `<LazyMotion features={domAnimation}>` and root `<MotionConfig reducedMotion="user">` inside narrow `'use client'` leaf islands for `00 Landing` entrances, `layoutId` sliding tab indicators, `S10` Kanban card reflow, and mobile swipe sheets.
 * **NO `<HeroUIProvider>`:** Wire SPA navigation with `<RouterProvider navigate={router.push}>` from `@heroui/react` and `<ThemeProvider attribute="data-theme" defaultTheme="light" themes={["light", "dark", "high-contrast"]}>` from `next-themes`.
 * **HeroUI v3 Compound APIs:** Use `useOverlayState` (never v2 `useDisclosure`), compound slots (`Modal.Backdrop`, `Table.Content`, `Tabs.List`), and ALWAYS pass `id` + `textValue` separately from React `key` on collection items (`Select`, `Dropdown`, `ListBox`, `Table`).
 * **Use App Wrappers:** Prefer `src/components/ui/` wrappers (`AppButton`, `AppModal`, `ConfirmActionDialog`, `AppTable`, `AppSelect`, `AppDatePicker`, `StatusBadge`, `InlineHelpPopover`) over repeating raw HeroUI boilerplate.
