@@ -1,0 +1,103 @@
+import type {
+  Application,
+  AppNotification,
+  AuditEvent,
+  CourseCatalogItem,
+  DemoEmail,
+  FacultyProfile,
+  IdeaProposal,
+  Posting,
+  ResearchChannel,
+  SkillCatalogItem,
+  StaffProfile,
+  StudentProfile,
+  UserProfile,
+  UserRole,
+} from "@/lib/types/domain";
+
+export interface FacultyAvailabilityPatch {
+  acceptingStudents?: boolean;
+  acceptingProposals?: boolean;
+}
+
+export interface StudentOnboardingPatch {
+  semesterNumber: number;
+  cgpa: number;
+  hoursPerWeek: number;
+  skillIds: string[];
+  completedCourses: string[];
+  researchInterests: string[];
+  bio?: string;
+}
+
+/**
+ * Typed Repository Data & Action Contract.
+ * Backed by DemoStoreRepository in Phases 1-3 and DrizzleRepository in Phase 4
+ * so UI components never depend directly on storage mechanics.
+ */
+export interface ResearchBridgeRepository {
+  getSessionId(): string;
+
+  // Identity & Demo Role Switching
+  getActiveUser(): Promise<UserProfile>;
+  switchDemoRole(role: UserRole): Promise<UserProfile>;
+  resetDemoData(): Promise<void>;
+
+  // Curated IUB CSE Catalogs
+  listSkills(): Promise<SkillCatalogItem[]>;
+  listCourses(): Promise<CourseCatalogItem[]>;
+
+  // Profiles & Directory
+  getStudentProfile(userId: string): Promise<StudentProfile | null>;
+  updateStudentOnboarding(
+    userId: string,
+    patch: StudentOnboardingPatch
+  ): Promise<StudentProfile>;
+  getFacultyProfile(userId: string): Promise<FacultyProfile | null>;
+  listFaculty(): Promise<FacultyProfile[]>;
+  updateFacultyAvailability(
+    facultyId: string,
+    patch: FacultyAvailabilityPatch
+  ): Promise<FacultyProfile>;
+  getStaffProfile(userId: string): Promise<StaffProfile | null>;
+
+  // Postings & Saved Bookmarks
+  listPostings(filter?: {
+    status?: Posting["status"];
+    facultyId?: string;
+  }): Promise<Posting[]>;
+  getPostingById(postingId: string): Promise<Posting | null>;
+  listSavedPostingIds(studentId: string): Promise<string[]>;
+  toggleSavedPosting(studentId: string, postingId: string): Promise<boolean>;
+
+  // Applications
+  listApplications(filter?: {
+    studentId?: string;
+    facultyId?: string;
+    postingId?: string;
+  }): Promise<Application[]>;
+  markFacultyNotifiedByStaff(
+    applicationId: string,
+    staffUserId: string
+  ): Promise<Application>;
+
+  // Idea Proposals
+  listProposals(filter?: {
+    studentId?: string;
+    facultyId?: string;
+  }): Promise<IdeaProposal[]>;
+
+  // Faculty-Student Communication Channels
+  listChannels(filter?: {
+    userId?: string;
+    role?: UserRole;
+  }): Promise<ResearchChannel[]>;
+
+  // Notifications, Audit & Demo Mail Inspector
+  listNotifications(userId: string): Promise<AppNotification[]>;
+  markNotificationRead(notificationId: string): Promise<void>;
+  markAllNotificationsRead(userId: string): Promise<void>;
+  listAuditEvents(limit?: number): Promise<AuditEvent[]>;
+  listDemoEmails(): Promise<DemoEmail[]>;
+  markDemoEmailRead(emailId: string): Promise<void>;
+}
