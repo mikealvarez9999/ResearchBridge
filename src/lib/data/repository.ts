@@ -2,11 +2,17 @@ import type {
   Application,
   AppNotification,
   AuditEvent,
+  CircularPdfAttachment,
   CourseCatalogItem,
   DemoEmail,
   FacultyProfile,
+  FundingType,
   IdeaProposal,
   Posting,
+  PostingStatus,
+  PostingType,
+  ProjectStage,
+  ProxyChannel,
   ResearchChannel,
   SkillCatalogItem,
   StaffProfile,
@@ -70,6 +76,55 @@ export interface ClonedProposalDraft {
   availabilitySummary: string;
 }
 
+export interface CreatePostingInput {
+  actorId: string;
+  facultyId: string;
+  postedByStaffId?: string;
+  proxyChannel?: ProxyChannel;
+  proxyReference?: string;
+  emailFacultyCopy?: boolean;
+  title: string;
+  type: PostingType;
+  stage: ProjectStage;
+  description: string;
+  responsibilities: string[];
+  openings: number;
+  hoursPerWeek: number;
+  duration: string;
+  fundingType: FundingType;
+  authorshipPlan: string;
+  requiredCourses: string[];
+  minCgpa?: number;
+  requiredSkillIds: string[];
+  preferredSkillIds: string[];
+  applyBy: string;
+  referenceUrl?: string;
+  circularPdf?: CircularPdfAttachment;
+  status: "draft" | "open";
+}
+
+export interface UpdatePostingInput {
+  actorId: string;
+  title?: string;
+  type?: PostingType;
+  stage?: ProjectStage;
+  description?: string;
+  responsibilities?: string[];
+  openings?: number;
+  hoursPerWeek?: number;
+  duration?: string;
+  fundingType?: FundingType;
+  authorshipPlan?: string;
+  requiredCourses?: string[];
+  minCgpa?: number | null;
+  requiredSkillIds?: string[];
+  preferredSkillIds?: string[];
+  applyBy?: string;
+  referenceUrl?: string | null;
+  circularPdf?: CircularPdfAttachment | null;
+  status?: PostingStatus;
+}
+
 /**
  * Typed Repository Data & Action Contract.
  * Backed by DemoStoreRepository in Phases 1-3 and DrizzleRepository in Phase 4
@@ -107,6 +162,9 @@ export interface ResearchBridgeRepository {
     facultyId?: string;
   }): Promise<Posting[]>;
   getPostingById(postingId: string): Promise<Posting | null>;
+  createPosting(input: CreatePostingInput): Promise<Posting>;
+  updatePosting(postingId: string, patch: UpdatePostingInput): Promise<Posting>;
+  closePosting(postingId: string, actorId: string): Promise<Posting>;
   listSavedPostingIds(studentId: string): Promise<string[]>;
   toggleSavedPosting(studentId: string, postingId: string): Promise<boolean>;
 

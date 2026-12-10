@@ -41,6 +41,9 @@ function resolvePortalPageTitle(pathname: string, fallback: string): string {
   if (pathname === "/student/proposals") return "My proposals";
   if (/^\/student\/projects\/[^/]+\/apply$/.test(pathname)) return "Apply to project";
   if (/^\/student\/projects\/[^/]+$/.test(pathname)) return "Project details";
+  if (pathname === "/faculty/postings") return "My postings";
+  if (pathname === "/faculty/postings/new") return "Create posting";
+  if (/^\/faculty\/postings\/[^/]+\/edit$/.test(pathname)) return "Edit posting";
   return fallback;
 }
 
@@ -179,7 +182,7 @@ export function PortalShellClient({
           id: "faculty-postings",
           label: "My postings",
           shortLabel: "Postings",
-          href: "/faculty#faculty-postings",
+          href: "/faculty/postings",
           icon: <Briefcase className="size-4" strokeWidth={1.75} />,
         },
         {
@@ -189,6 +192,13 @@ export function PortalShellClient({
           href: "/faculty#faculty-students",
           icon: <Users className="size-4" strokeWidth={1.75} />,
           badgeCount: activeChannels,
+        },
+        {
+          id: "faculty-postings-new",
+          label: "New posting",
+          shortLabel: "New post",
+          href: "/faculty/postings/new",
+          icon: <FilePlus2 className="size-4" strokeWidth={1.75} />,
         },
       ];
     }

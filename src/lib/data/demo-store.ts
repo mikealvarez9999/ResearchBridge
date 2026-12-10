@@ -1,10 +1,12 @@
 import type {
   ClonedProposalDraft,
+  CreatePostingInput,
   FacultyAvailabilityPatch,
   ResearchBridgeRepository,
   StudentOnboardingPatch,
   SubmitApplicationInput,
   SubmitProposalInput,
+  UpdatePostingInput,
 } from "@/lib/data/repository";
 import { validateSafeHttpsUrl } from "@/lib/validators/url";
 import {
@@ -273,12 +275,324 @@ export class DemoStoreRepository implements ResearchBridgeRepository {
         requiredCourses: [...p.requiredCourses],
         requiredSkillIds: [...p.requiredSkillIds],
         preferredSkillIds: [...p.preferredSkillIds],
+        circularPdf: p.circularPdf ? { ...p.circularPdf } : undefined,
       }));
   }
 
   async getPostingById(postingId: string): Promise<Posting | null> {
     const found = this.read().postings.find((p) => p.id === postingId);
-    return found ? { ...found } : null;
+    return found
+      ? {
+          ...found,
+          responsibilities: [...found.responsibilities],
+          requiredCourses: [...found.requiredCourses],
+          requiredSkillIds: [...found.requiredSkillIds],
+          preferredSkillIds: [...found.preferredSkillIds],
+          circularPdf: found.circularPdf ? { ...found.circularPdf } : undefined,
+        }
+      : null;
+  }
+
+  async createPosting(input: CreatePostingInput): Promise<Posting> {
+    const nowIso = new Date().toISOString();
+    let safeReferenceUrl: string | undefined;
+    if (input.referenceUrl && input.referenceUrl.trim().length > 0) {
+      const check = validateSafeHttpsUrl(input.referenceUrl);
+      if (!check.ok) {
+        throw new Error(check.message);
+      }
+      safeReferenceUrl = check.url;
+    }
+
+    let created: Posting | null = null;
+
+    this.mutate((draft) => {
+      const actor = draft.users.find((u) => u.id === input.actorId);
+      const faculty = draft.facultyProfiles[input.facultyId];
+      if (!actor || !faculty) {
+        throw new Error("NOT_FOUND");
+      }
+
+      if (actor.role === "student") {
+        throw new Error("FORBIDDEN");
+      }
+      if (actor.role === "faculty" && input.facultyId !== actor.id) {
+        throw new Error("FORBIDDEN");
+      }
+
+      const isProxy = actor.role === "staff" || Boolean(input.postedByStaffId);
+      const staffUser = isProxy
+        ? draft.users.find(
+            (u) => u.id === (input.postedByStaffId ?? actor.id)
+          )
+        : undefined;
+
+      const posting: Posting = {
+        id: `post-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        facultyId: faculty.userId,
+        facultyName: faculty.name,
+        facultyDesignation: faculty.designation,
+        postedByStaffId: isProxy ? (staffUser?.id ?? actor.id) : undefined,
+        postedByStaffName: isProxy ? (staffUser?.name ?? actor.name) : undefined,
+        proxyChannel: isProxy ? input.proxyChannel : undefined,
+        proxyReference: isProxy ? input.proxyReference?.trim() || undefined : undefined,
+        title: input.title.trim(),
+        type: input.type,
+        stage: input.stage,
+        description: input.description.trim(),
+        responsibilities: input.responsibilities.map((r) => r.trim()).filter(Boolean),
+        openings: input.openings,
+        filledCount: 0,
+        hoursPerWeek: input.hoursPerWeek,
+        duration: input.duration.trim(),
+        fundingType: input.fundingType,
+        authorshipPlan: input.authorshipPlan.trim(),
+        requiredCourses: [...input.requiredCourses],
+        minCgpa: input.minCgpa,
+        requiredSkillIds: [...input.requiredSkillIds],
+        preferredSkillIds: [...input.preferredSkillIds],
+        applyBy: input.applyBy.trim(),
+        referenceUrl: safeReferenceUrl,
+        status: input.status,
+        circularPdf: input.circularPdf ? { ...input.circularPdf } : undefined,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+
+      draft.postings.unshift(posting);
+      created = {
+        ...posting,
+        responsibilities: [...posting.responsibilities],
+        requiredCourses: [...posting.requiredCourses],
+        requiredSkillIds: [...posting.requiredSkillIds],
+        preferredSkillIds: [...posting.preferredSkillIds],
+        circularPdf: posting.circularPdf ? { ...posting.circularPdf } : undefined,
+      };
+
+      const auditAction = isProxy
+        ? "proxy_posting.created"
+        : posting.status === "open"
+          ? "posting.published"
+          : "posting.draft_saved";
+
+      draft.auditEvents.unshift({
+        id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        actorId: actor.id,
+        actorName: actor.name,
+        actorRole: actor.role,
+        action: auditAction,
+        summary: isProxy
+          ? `Published ${posting.title} for ${faculty.name} (${posting.proxyChannel ?? "staff"} intake).`
+          : posting.status === "open"
+            ? `${actor.name} published research posting "${posting.title}".`
+            : `${actor.name} saved draft posting "${posting.title}".`,
+        targetType: "posting",
+        targetId: posting.id,
+        createdAt: nowIso,
+      });
+
+      if (isProxy && posting.status === "open" && input.emailFacultyCopy) {
+        draft.notifications.unshift({
+          id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+          userId: faculty.userId,
+          category: "postings",
+          title: `Proxy posting published: ${posting.title}`,
+          body: `${actor.name} (CSE Office) published a research posting on your behalf.`,
+          actionUrl: "/faculty/postings",
+          isRead: false,
+          createdAt: nowIso,
+        });
+
+        draft.demoEmails.unshift({
+          id: `mail-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+          toEmail: faculty.email,
+          toName: faculty.name,
+          subject: `Proxy posting published on your behalf: ${posting.title}`,
+          paragraphs: [
+            `Dear ${faculty.name},`,
+            `${actor.name} (CSE Office) published "${posting.title}" on your behalf.`,
+            "You can edit details or review incoming applicants anytime in ResearchBridge.",
+          ],
+          htmlBody: `<p>Dear ${faculty.name},</p><p>${actor.name} (CSE Office) published <strong>${posting.title}</strong> on your behalf.</p><p>Manage it anytime in ResearchBridge.</p>`,
+          textBody: `Dear ${faculty.name},\n\n${actor.name} (CSE Office) published "${posting.title}" on your behalf.\n\nManage it at /faculty/postings`,
+          deepLinkUrl: "/faculty/postings",
+          triggeredByEvent: "proxy_posting.created",
+          createdAt: nowIso,
+          isRead: false,
+        });
+      }
+    });
+
+    if (!created) {
+      throw new Error("NOT_FOUND");
+    }
+    return created;
+  }
+
+  async updatePosting(
+    postingId: string,
+    patch: UpdatePostingInput
+  ): Promise<Posting> {
+    const nowIso = new Date().toISOString();
+    let safeReferenceUrl: string | null | undefined = patch.referenceUrl;
+    if (typeof patch.referenceUrl === "string" && patch.referenceUrl.trim().length > 0) {
+      const check = validateSafeHttpsUrl(patch.referenceUrl);
+      if (!check.ok) {
+        throw new Error(check.message);
+      }
+      safeReferenceUrl = check.url;
+    } else if (patch.referenceUrl === "") {
+      safeReferenceUrl = null;
+    }
+
+    let updated: Posting | null = null;
+
+    this.mutate((draft) => {
+      const posting = draft.postings.find((p) => p.id === postingId);
+      const actor = draft.users.find((u) => u.id === patch.actorId);
+      if (!posting || !actor) {
+        throw new Error("NOT_FOUND");
+      }
+
+      if (actor.role === "student") {
+        throw new Error("FORBIDDEN");
+      }
+      if (actor.role === "faculty" && posting.facultyId !== actor.id) {
+        throw new Error("FORBIDDEN");
+      }
+      if (actor.role === "staff" && posting.postedByStaffId !== actor.id) {
+        throw new Error("FORBIDDEN");
+      }
+
+      const previousStatus = posting.status;
+
+      if (patch.title !== undefined) posting.title = patch.title.trim();
+      if (patch.type !== undefined) posting.type = patch.type;
+      if (patch.stage !== undefined) posting.stage = patch.stage;
+      if (patch.description !== undefined) posting.description = patch.description.trim();
+      if (patch.responsibilities !== undefined) {
+        posting.responsibilities = patch.responsibilities
+          .map((r) => r.trim())
+          .filter(Boolean);
+      }
+      if (patch.openings !== undefined) {
+        posting.openings = Math.max(posting.filledCount, patch.openings);
+      }
+      if (patch.hoursPerWeek !== undefined) posting.hoursPerWeek = patch.hoursPerWeek;
+      if (patch.duration !== undefined) posting.duration = patch.duration.trim();
+      if (patch.fundingType !== undefined) posting.fundingType = patch.fundingType;
+      if (patch.authorshipPlan !== undefined) {
+        posting.authorshipPlan = patch.authorshipPlan.trim();
+      }
+      if (patch.requiredCourses !== undefined) {
+        posting.requiredCourses = [...patch.requiredCourses];
+      }
+      if (patch.minCgpa !== undefined) {
+        posting.minCgpa = patch.minCgpa === null ? undefined : patch.minCgpa;
+      }
+      if (patch.requiredSkillIds !== undefined) {
+        posting.requiredSkillIds = [...patch.requiredSkillIds];
+      }
+      if (patch.preferredSkillIds !== undefined) {
+        posting.preferredSkillIds = [...patch.preferredSkillIds];
+      }
+      if (patch.applyBy !== undefined) posting.applyBy = patch.applyBy.trim();
+      if (safeReferenceUrl !== undefined) {
+        posting.referenceUrl = safeReferenceUrl === null ? undefined : safeReferenceUrl;
+      }
+      if (patch.circularPdf !== undefined) {
+        posting.circularPdf =
+          patch.circularPdf === null ? undefined : { ...patch.circularPdf };
+      }
+      if (patch.status !== undefined) posting.status = patch.status;
+
+      posting.updatedAt = nowIso;
+
+      updated = {
+        ...posting,
+        responsibilities: [...posting.responsibilities],
+        requiredCourses: [...posting.requiredCourses],
+        requiredSkillIds: [...posting.requiredSkillIds],
+        preferredSkillIds: [...posting.preferredSkillIds],
+        circularPdf: posting.circularPdf ? { ...posting.circularPdf } : undefined,
+      };
+
+      const action =
+        previousStatus === "draft" && posting.status === "open"
+          ? "posting.published"
+          : previousStatus === "closed" && posting.status === "open"
+            ? "posting.reopened"
+            : "posting.updated";
+
+      draft.auditEvents.unshift({
+        id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        actorId: actor.id,
+        actorName: actor.name,
+        actorRole: actor.role,
+        action,
+        summary: `${actor.name} updated "${posting.title}" (${posting.status}).`,
+        targetType: "posting",
+        targetId: posting.id,
+        createdAt: nowIso,
+      });
+    });
+
+    if (!updated) {
+      throw new Error("NOT_FOUND");
+    }
+    return updated;
+  }
+
+  async closePosting(postingId: string, actorId: string): Promise<Posting> {
+    const nowIso = new Date().toISOString();
+    let updated: Posting | null = null;
+
+    this.mutate((draft) => {
+      const posting = draft.postings.find((p) => p.id === postingId);
+      const actor = draft.users.find((u) => u.id === actorId);
+      if (!posting || !actor) {
+        throw new Error("NOT_FOUND");
+      }
+
+      if (actor.role === "student") {
+        throw new Error("FORBIDDEN");
+      }
+      if (actor.role === "faculty" && posting.facultyId !== actor.id) {
+        throw new Error("FORBIDDEN");
+      }
+      if (actor.role === "staff" && posting.postedByStaffId !== actor.id) {
+        throw new Error("FORBIDDEN");
+      }
+
+      posting.status = "closed";
+      posting.updatedAt = nowIso;
+
+      updated = {
+        ...posting,
+        responsibilities: [...posting.responsibilities],
+        requiredCourses: [...posting.requiredCourses],
+        requiredSkillIds: [...posting.requiredSkillIds],
+        preferredSkillIds: [...posting.preferredSkillIds],
+        circularPdf: posting.circularPdf ? { ...posting.circularPdf } : undefined,
+      };
+
+      draft.auditEvents.unshift({
+        id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        actorId: actor.id,
+        actorName: actor.name,
+        actorRole: actor.role,
+        action: "posting.closed",
+        summary: `${actor.name} closed research posting "${posting.title}" to new applications.`,
+        targetType: "posting",
+        targetId: posting.id,
+        createdAt: nowIso,
+      });
+    });
+
+    if (!updated) {
+      throw new Error("NOT_FOUND");
+    }
+    return updated;
   }
 
   async listSavedPostingIds(studentId: string): Promise<string[]> {

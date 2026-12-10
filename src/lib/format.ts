@@ -69,6 +69,11 @@ export function formatTimestamp(iso: string): string {
 
 const AUDIT_ACTION_LABELS: Record<string, string> = {
   "proxy_posting.created": "Proxy posting published",
+  "posting.published": "Posting published",
+  "posting.draft_saved": "Posting draft saved",
+  "posting.updated": "Posting updated",
+  "posting.closed": "Posting closed",
+  "posting.reopened": "Posting reopened",
   "application.submitted": "Application submitted",
   "application.withdrawn": "Application withdrawn",
   "application.accepted": "Application accepted",

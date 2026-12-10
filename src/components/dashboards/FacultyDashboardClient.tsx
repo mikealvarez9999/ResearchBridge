@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   Calendar,
+  FilePlus2,
   FileText,
   Lightbulb,
   MessageSquare,
@@ -338,15 +340,33 @@ export function FacultyDashboardClient() {
             className="rb-card scroll-mt-20 p-5 sm:p-6"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-default)] pb-4">
-              <h2
-                id="faculty-postings-heading"
-                className="font-heading text-xl font-semibold text-[var(--ink-primary)]"
-              >
-                Your research postings
-              </h2>
-              <span className="font-mono-id text-xs text-[var(--ink-muted)]">
-                {myPostings.length} postings
-              </span>
+              <div>
+                <h2
+                  id="faculty-postings-heading"
+                  className="font-heading text-xl font-semibold text-[var(--ink-primary)]"
+                >
+                  Your research postings
+                </h2>
+                <span className="font-mono-id text-xs text-[var(--ink-muted)]">
+                  {myPostings.length} postings
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href="/faculty/postings"
+                  className="inline-flex min-h-[44px] md:min-h-[34px] items-center rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)]"
+                >
+                  Manage postings
+                </Link>
+                <Link
+                  href="/faculty/postings/new"
+                  className="inline-flex min-h-[44px] md:min-h-[34px] items-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-3 text-xs font-medium text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
+                >
+                  <FilePlus2 className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  <span>New posting</span>
+                </Link>
+              </div>
             </div>
 
             <div className="divide-y divide-[var(--border-default)]">
@@ -369,7 +389,12 @@ export function FacultyDashboardClient() {
                       ) : null}
                     </div>
                     <h3 className="text-[length:var(--text-card-title)] font-semibold leading-snug text-[var(--ink-primary)]">
-                      {posting.title}
+                      <Link
+                        href={`/faculty/postings/${posting.id}/edit`}
+                        className="hover:text-[var(--accent-primary)] hover:underline"
+                      >
+                        {posting.title}
+                      </Link>
                     </h3>
                     <p className="font-mono-id text-xs text-[var(--ink-muted)]">
                       Apply by {formatShortDate(posting.applyBy)} · {posting.hoursPerWeek} hrs/week

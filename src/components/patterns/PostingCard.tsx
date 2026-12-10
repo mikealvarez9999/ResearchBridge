@@ -27,6 +27,7 @@ export interface PostingCardProps {
   onToggleSave: (posting: Posting) => void;
   detailsHref?: string;
   applyHref?: string;
+  previewMode?: boolean;
   className?: string;
 }
 
@@ -41,6 +42,7 @@ export function PostingCard({
   onToggleSave,
   detailsHref = `/student/projects/${posting.id}`,
   applyHref = `/student/projects/${posting.id}/apply`,
+  previewMode = false,
   className,
 }: PostingCardProps) {
   const openSeats = Math.max(0, posting.openings - posting.filledCount);
@@ -68,12 +70,16 @@ export function PostingCard({
           </div>
 
           <h3 className="font-heading text-[length:var(--text-card-title)] font-semibold leading-snug text-[var(--ink-primary)]">
-            <Link
-              href={detailsHref}
-              className="hover:text-[var(--accent-primary)] hover:underline focus-visible:underline"
-            >
-              {posting.title}
-            </Link>
+            {previewMode ? (
+              <span>{posting.title}</span>
+            ) : (
+              <Link
+                href={detailsHref}
+                className="hover:text-[var(--accent-primary)] hover:underline focus-visible:underline"
+              >
+                {posting.title}
+              </Link>
+            )}
           </h3>
 
           <p className="text-xs text-[var(--ink-secondary)]">
@@ -170,19 +176,33 @@ export function PostingCard({
         </span>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <Link
-            href={detailsHref}
-            className="inline-flex min-h-[44px] md:min-h-[38px] items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-3.5 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)]"
-          >
-            View details
-          </Link>
-          <Link
-            href={applyHref}
-            className="inline-flex min-h-[44px] md:min-h-[38px] items-center justify-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-4 text-sm font-medium text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
-          >
-            <span>Apply</span>
-            <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
-          </Link>
+          {previewMode ? (
+            <>
+              <span className="inline-flex min-h-[44px] md:min-h-[38px] items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-3.5 text-sm font-medium text-[var(--ink-primary)]">
+                View details
+              </span>
+              <span className="inline-flex min-h-[44px] md:min-h-[38px] items-center justify-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-4 text-sm font-medium text-[var(--accent-primary-fg)]">
+                <span>Apply</span>
+                <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              </span>
+            </>
+          ) : (
+            <>
+              <Link
+                href={detailsHref}
+                className="inline-flex min-h-[44px] md:min-h-[38px] items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-3.5 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)]"
+              >
+                View details
+              </Link>
+              <Link
+                href={applyHref}
+                className="inline-flex min-h-[44px] md:min-h-[38px] items-center justify-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-4 text-sm font-medium text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
+              >
+                <span>Apply</span>
+                <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </article>

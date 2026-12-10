@@ -131,6 +131,7 @@ export interface Posting {
   requiredSkillIds: string[];
   preferredSkillIds: string[];
   applyBy: string;
+  referenceUrl?: string;
   status: PostingStatus;
   circularPdf?: CircularPdfAttachment;
   createdAt: string;
