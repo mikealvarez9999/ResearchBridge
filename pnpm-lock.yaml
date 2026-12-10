@@ -14,6 +14,9 @@ importers:
       '@heroui/styles':
         specifier: ^3.2.9
         version: 3.2.9(tailwindcss@4.3.5)
+      '@internationalized/date':
+        specifier: ^3.12.4
+        version: 3.12.4
       lucide-react:
         specifier: ^1.89.0
         version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
