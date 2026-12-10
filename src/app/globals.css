@@ -1,2 +1,8 @@
+/* src/app/globals.css - MANDATORY IMPORT ORDER */
 @import "tailwindcss";
 @import "@heroui/styles";
+@import "../styles/tokens/primitive.css";
+@import "../styles/tokens/semantic.css";
+@import "../styles/tokens/component.css";
+
+@custom-variant dark (&:is([data-theme="dark"] *));

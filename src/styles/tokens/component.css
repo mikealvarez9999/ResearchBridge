@@ -1,0 +1,221 @@
+/*
+ * Layer 3: Component Tokens, HeroUI v3 Theme Bindings & Accessibility Invariants
+ */
+
+:root,
+[data-theme="light"] {
+  --radius-control: var(--radius-control-base);
+  --radius-card: var(--radius-card-base);
+  --radius-pill: var(--radius-pill-base);
+  --border-width-surface: 1px;
+  --shadow-card: 0 1px 2px rgb(4 6 45 / 0.05);
+  --shadow-overlay: 0 12px 32px rgb(4 6 45 / 0.12);
+
+  /* HeroUI v3 variable bindings */
+  --background: var(--surface-canvas);
+  --foreground: var(--ink-primary);
+  --surface: var(--surface-card);
+  --surface-foreground: var(--ink-primary);
+  --surface-secondary: var(--surface-subtle);
+  --surface-secondary-foreground: var(--ink-primary);
+  --surface-tertiary: var(--iub-slate-150);
+  --surface-tertiary-foreground: var(--ink-primary);
+  --surface-hover: var(--surface-card-hover);
+  --overlay: var(--surface-overlay);
+  --overlay-foreground: var(--ink-primary);
+  --muted: var(--ink-muted);
+  --default: var(--surface-subtle);
+  --default-foreground: var(--ink-primary);
+  --accent: var(--accent-primary);
+  --accent-foreground: var(--accent-primary-fg);
+  --accent-hover: var(--accent-primary-hover);
+  --accent-soft: var(--accent-soft);
+  --accent-soft-foreground: var(--accent-soft-fg);
+  --border: var(--border-default);
+  --border-width: var(--border-width-surface);
+  --separator: var(--border-default);
+  --focus: var(--focus-ring-color);
+  --link: var(--accent-primary);
+  --field-background: var(--surface-card);
+  --field-foreground: var(--ink-primary);
+  --field-placeholder: var(--ink-muted);
+  --field-border: var(--border-strong);
+  --field-border-width: 1px;
+  --radius: 0.5rem;
+  --field-radius: var(--radius-control);
+  --danger: var(--status-danger-fg);
+  --danger-foreground: var(--pure-white);
+  --warning: var(--status-warning-fg);
+  --warning-foreground: var(--pure-white);
+  --success: var(--status-success-fg);
+  --success-foreground: var(--pure-white);
+  --surface-shadow: var(--shadow-card);
+  --overlay-shadow: var(--shadow-overlay);
+}
+
+[data-theme="dark"] {
+  --border-width-surface: 1px;
+  --shadow-card: none;
+  --shadow-overlay: 0 12px 32px rgb(0 0 0 / 0.5);
+
+  --background: var(--surface-canvas);
+  --foreground: var(--ink-primary);
+  --surface: var(--surface-card);
+  --surface-foreground: var(--ink-primary);
+  --surface-secondary: var(--surface-subtle);
+  --surface-secondary-foreground: var(--ink-primary);
+  --surface-tertiary: var(--iub-slate-700);
+  --surface-tertiary-foreground: var(--ink-primary);
+  --surface-hover: var(--surface-card-hover);
+  --overlay: var(--surface-overlay);
+  --overlay-foreground: var(--ink-primary);
+  --muted: var(--ink-muted);
+  --default: var(--surface-subtle);
+  --default-foreground: var(--ink-primary);
+  --accent: var(--accent-primary);
+  --accent-foreground: var(--accent-primary-fg);
+  --accent-hover: var(--accent-primary-hover);
+  --border: var(--border-default);
+  --border-width: var(--border-width-surface);
+  --separator: var(--border-default);
+  --focus: var(--focus-ring-color);
+  --link: var(--accent-primary);
+  --field-background: var(--surface-card);
+  --field-foreground: var(--ink-primary);
+  --field-placeholder: var(--ink-muted);
+  --field-border: var(--border-strong);
+  --field-border-width: 1px;
+  --danger: var(--iub-crimson-400);
+  --danger-foreground: var(--iub-indigo-950);
+  --warning: var(--iub-amber-400);
+  --warning-foreground: var(--iub-indigo-950);
+  --success: var(--iub-green-400);
+  --success-foreground: var(--iub-indigo-950);
+  --surface-shadow: var(--shadow-card);
+  --overlay-shadow: var(--shadow-overlay);
+}
+
+[data-theme="high-contrast"] {
+  --border-width-surface: 2px;
+  --shadow-card: none;
+  --shadow-overlay: none;
+
+  --background: var(--surface-canvas);
+  --foreground: var(--ink-primary);
+  --surface: var(--surface-card);
+  --surface-foreground: var(--ink-primary);
+  --surface-secondary: var(--surface-subtle);
+  --surface-secondary-foreground: var(--ink-primary);
+  --surface-tertiary: var(--iub-indigo-150);
+  --surface-tertiary-foreground: var(--ink-primary);
+  --surface-hover: var(--surface-card-hover);
+  --overlay: var(--surface-overlay);
+  --overlay-foreground: var(--ink-primary);
+  --muted: var(--ink-muted);
+  --default: var(--surface-subtle);
+  --default-foreground: var(--ink-primary);
+  --accent: var(--accent-primary);
+  --accent-foreground: var(--accent-primary-fg);
+  --accent-hover: var(--accent-primary-hover);
+  --border: var(--pure-black);
+  --border-width: 2px;
+  --separator: var(--pure-black);
+  --focus: var(--pure-black);
+  --link: var(--accent-primary);
+  --field-background: var(--pure-white);
+  --field-foreground: var(--pure-black);
+  --field-placeholder: var(--hc-ink-muted);
+  --field-border: var(--pure-black);
+  --field-border-width: 2px;
+  --danger: var(--iub-crimson-hc);
+  --danger-foreground: var(--pure-white);
+  --warning: var(--iub-amber-hc);
+  --warning-foreground: var(--pure-white);
+  --success: var(--iub-green-hc);
+  --success-foreground: var(--pure-white);
+  --surface-shadow: none;
+  --overlay-shadow: 0 0 0 2px var(--pure-black);
+}
+
+@layer base {
+  html {
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans), var(--font-bengali), system-ui, sans-serif;
+  }
+
+  body {
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    min-height: 100vh;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  .font-heading {
+    font-family: var(--font-heading), Georgia, var(--font-bengali), serif;
+  }
+
+  code,
+  pre,
+  .font-mono-id {
+    font-family: var(--font-mono), ui-monospace, monospace;
+  }
+
+  :focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-card {
+  background-color: var(--surface-card);
+  border: var(--border-width-surface) solid var(--border-default);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.rb-overlay {
+  background-color: var(--surface-overlay);
+  border: var(--border-width-surface) solid var(--border-strong);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-overlay);
+}
+
+.skip-to-content {
+  position: absolute;
+  left: -9999px;
+  top: 0.75rem;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  background-color: var(--accent-primary);
+  color: var(--accent-primary-fg);
+  border-radius: var(--radius-control);
+  font-size: var(--text-ui);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-to-content:focus {
+  left: 0.75rem;
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

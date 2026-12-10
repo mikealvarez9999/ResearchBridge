@@ -1,0 +1,124 @@
+/*
+ * Layer 1: Primitive Design Tokens
+ * Raw institutional IUB palette, typography, spacing, radii, and motion scales.
+ * Never referenced directly by feature JSX; consumed via Layer 2 semantic tokens.
+ */
+
+:root {
+  /* IUB Slate (Indigo-Tinted Neutrals) */
+  --iub-slate-50: #f7f8fc;
+  --iub-slate-100: #eef1fa;
+  --iub-slate-150: #edf1ff;
+  --iub-slate-200: #e2e6f3;
+  --iub-slate-300: #cbd1e6;
+  --iub-slate-400: #9da5c4;
+  --iub-slate-500: #6e7699;
+  --iub-slate-550: #5e6487;
+  --iub-slate-600: #464b6b;
+  --iub-slate-700: #272c4f;
+  --iub-slate-750: #3c4373;
+  --iub-slate-800: #1c203d;
+  --iub-slate-850: #13162b;
+  --iub-slate-900: #0b0d1c;
+  --iub-slate-950: #04062d;
+
+  /* IUB Royal Indigo (Primary) */
+  --iub-indigo-50: #f5f7ff;
+  --iub-indigo-100: #edf1ff;
+  --iub-indigo-150: #e8ecff;
+  --iub-indigo-200: #d8e0ff;
+  --iub-indigo-300: #b4c1ff;
+  --iub-indigo-350: #c4ccff;
+  --iub-indigo-400: #8a94ff;
+  --iub-indigo-450: #a5aeff;
+  --iub-indigo-500: #5b63d6;
+  --iub-indigo-600: #3d42b0;
+  --iub-indigo-700: #2f3391;
+  --iub-indigo-750: #25287a;
+  --iub-indigo-800: #232673;
+  --iub-indigo-850: #1c2152;
+  --iub-indigo-900: #181b54;
+  --iub-indigo-950: #07091f;
+  --iub-indigo-hc: #1b1e6e;
+  --iub-indigo-hc-hover: #11134d;
+  --iub-indigo-hc-soft-fg: #141757;
+
+  /* IUB Torch Amber (Warmth & Attention) */
+  --iub-amber-50: #fff6eb;
+  --iub-amber-200: #fde0b6;
+  --iub-amber-400: #fbbf24;
+  --iub-amber-500: #f7941d;
+  --iub-amber-700: #9a4a00;
+  --iub-amber-900: #5c2b00;
+  --iub-amber-950: #2e1e0b;
+  --iub-amber-hc: #6e3200;
+
+  /* IUB Torch Plum (Capped <= 5% Track Accent) */
+  --iub-plum-50: #faf0fc;
+  --iub-plum-200: #e9c6f0;
+  --iub-plum-300: #e5a8f0;
+  --iub-plum-400: #d98ae6;
+  --iub-plum-500: #812990;
+  --iub-plum-700: #6f1f7d;
+  --iub-plum-900: #3d1047;
+  --iub-plum-950: #2b1433;
+  --iub-plum-hc: #541261;
+
+  /* Semantic Green */
+  --iub-green-50: #f0fdf4;
+  --iub-green-200: #bbf7d0;
+  --iub-green-400: #4ade80;
+  --iub-green-700: #15803d;
+  --iub-green-900: #14532d;
+  --iub-green-950: #0e2918;
+  --iub-green-hc: #005221;
+
+  /* Semantic Crimson */
+  --iub-crimson-50: #fef2f2;
+  --iub-crimson-200: #fecaca;
+  --iub-crimson-400: #f87171;
+  --iub-crimson-700: #b91c1c;
+  --iub-crimson-900: #7f1d1d;
+  --iub-crimson-950: #2f1012;
+  --iub-crimson-hc: #8b0000;
+
+  /* Semantic Cobalt */
+  --iub-cobalt-50: #eff6ff;
+  --iub-cobalt-200: #bfdbfe;
+  --iub-cobalt-400: #60a5fa;
+  --iub-cobalt-700: #1d4ed8;
+  --iub-cobalt-900: #1e3a8a;
+  --iub-cobalt-950: #0e1f3d;
+  --iub-cobalt-hc: #002d85;
+
+  /* Pure Neutrals & High-Contrast Surfaces */
+  --pure-white: #ffffff;
+  --pure-black: #000000;
+  --hc-subtle: #f4f4f4;
+  --hc-ink-secondary: #1a1a1a;
+  --hc-ink-muted: #262626;
+  --light-ink-primary: #0b0e2e;
+  --dark-ink-primary: #f3f5fc;
+  --dark-ink-secondary: #b4b9d6;
+  --dark-ink-muted: #8e95ba;
+
+  /* Type Scale */
+  --text-hero: clamp(2rem, 3.5vw, 2.75rem);
+  --text-page-title: 1.75rem;
+  --text-section: 1.25rem;
+  --text-card-title: 1.0625rem;
+  --text-body: 0.9375rem;
+  --text-ui: 0.875rem;
+  --text-caption: 0.8125rem;
+  --text-mono-meta: 0.8125rem;
+
+  /* Motion Scale */
+  --duration-micro: 150ms;
+  --duration-overlay: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Geometry Scale */
+  --radius-control-base: 0.625rem;
+  --radius-card-base: 0.875rem;
+  --radius-pill-base: 9999px;
+}
