@@ -317,6 +317,7 @@ export interface DemoEmail {
   toEmail: string;
   toName: string;
   subject: string;
+  paragraphs: string[];
   htmlBody: string;
   textBody: string;
   deepLinkUrl: string;

@@ -86,6 +86,7 @@ export interface ResearchBridgeRepository {
     studentId?: string;
     facultyId?: string;
   }): Promise<IdeaProposal[]>;
+  confirmProposalAppointment(proposalId: string): Promise<IdeaProposal>;
 
   // Faculty-Student Communication Channels
   listChannels(filter?: {

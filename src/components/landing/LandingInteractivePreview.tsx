@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import Link from "next/link";
 import * as m from "motion/react-m";
 import {
@@ -51,11 +51,37 @@ const TABS: Array<{
 
 /**
  * Live HTML `app-frame` showing the real ResearchBridge interface across roles.
- * Uses scoped motion/react layoutId sliding indicator and respects reducedMotion.
+ * Implements ARIA tablist roving keyboard navigation (ArrowLeft/ArrowRight/Home/End)
+ * and fixed desktop min-height to eliminate vertical shift between tabs.
  */
 export function LandingInteractivePreview() {
   const [activeTab, setActiveTab] = useState<PreviewTab>("student");
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const currentMeta = TABS.find((t) => t.id === activeTab) ?? TABS[0]!;
+
+  function handleTabKeyDown(
+    event: ReactKeyboardEvent<HTMLButtonElement>,
+    index: number
+  ) {
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight") {
+      nextIndex = (index + 1) % TABS.length;
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = (index - 1 + TABS.length) % TABS.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = TABS.length - 1;
+    }
+    if (nextIndex !== null) {
+      event.preventDefault();
+      const targetTab = TABS[nextIndex];
+      if (targetTab) {
+        setActiveTab(targetTab.id);
+        tabRefs.current[nextIndex]?.focus();
+      }
+    }
+  }
 
   return (
     <m.div
@@ -71,20 +97,25 @@ export function LandingInteractivePreview() {
           aria-label="Preview ResearchBridge workspace views"
           className="flex flex-wrap items-center gap-1"
         >
-          {TABS.map((tab) => {
+          {TABS.map((tab, index) => {
             const Icon = tab.icon;
             const isSelected = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
+                ref={(node) => {
+                  tabRefs.current[index] = node;
+                }}
                 type="button"
                 role="tab"
                 id={`preview-tab-${tab.id}`}
+                tabIndex={isSelected ? 0 : -1}
                 aria-selected={isSelected}
                 aria-controls={`preview-panel-${tab.id}`}
                 onClick={() => setActiveTab(tab.id)}
+                onKeyDown={(e) => handleTabKeyDown(e, index)}
                 className={cn(
-                  "relative inline-flex min-h-[40px] sm:min-h-[34px] items-center gap-1.5 rounded-[var(--radius-control)] px-3 text-xs font-semibold transition-colors duration-150",
+                  "relative inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1.5 rounded-[var(--radius-control)] px-3 text-xs font-semibold transition-colors duration-150",
                   isSelected
                     ? "text-[var(--accent-soft-fg)]"
                     : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
@@ -115,7 +146,7 @@ export function LandingInteractivePreview() {
         role="tabpanel"
         id={`preview-panel-${activeTab}`}
         aria-labelledby={`preview-tab-${activeTab}`}
-        className="p-5 sm:p-6"
+        className="p-5 sm:p-6 lg:min-h-[248px]"
       >
         {activeTab === "student" ? (
           <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
@@ -128,7 +159,7 @@ export function LandingInteractivePreview() {
               </div>
 
               <div className="space-y-1.5">
-                <h3 className="font-heading text-xl font-semibold text-[var(--ink-primary)]">
+                <h3 className="text-[length:var(--text-card-title)] font-semibold leading-snug text-[var(--ink-primary)]">
                   Lightweight Diabetic Retinopathy Screening for Rural Clinics
                 </h3>
                 <p className="text-sm text-[var(--ink-secondary)]">
@@ -161,7 +192,7 @@ export function LandingInteractivePreview() {
                 <ul className="space-y-2 text-xs text-[var(--ink-secondary)]">
                   <li className="flex items-center justify-between gap-2">
                     <span>Minimum CGPA (3.25)</span>
-                    <span className="font-mono-id tabular-nums font-semibold text-[var(--status-success-fg)]">
+                    <span className="font-mono-id font-semibold text-[var(--status-success-fg)]">
                       3.74 met
                     </span>
                   </li>
@@ -173,13 +204,13 @@ export function LandingInteractivePreview() {
                   </li>
                   <li className="flex items-center justify-between gap-2">
                     <span>Required skills</span>
-                    <span className="font-mono-id tabular-nums font-semibold text-[var(--status-success-fg)]">
+                    <span className="font-mono-id font-semibold text-[var(--status-success-fg)]">
                       3 / 3 matched
                     </span>
                   </li>
                   <li className="flex items-center justify-between gap-2">
                     <span>Weekly availability</span>
-                    <span className="font-mono-id tabular-nums font-semibold text-[var(--status-success-fg)]">
+                    <span className="font-mono-id font-semibold text-[var(--status-success-fg)]">
                       12 hrs available
                     </span>
                   </li>
@@ -188,7 +219,7 @@ export function LandingInteractivePreview() {
 
               <Link
                 href="/student"
-                className="inline-flex min-h-[42px] items-center justify-between rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-4 text-xs font-semibold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
+                className="inline-flex min-h-[44px] items-center justify-between rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-4 text-xs font-semibold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
               >
                 <span>Open Student demo dashboard</span>
                 <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
@@ -251,7 +282,7 @@ export function LandingInteractivePreview() {
 
               <Link
                 href="/faculty"
-                className="inline-flex min-h-[42px] items-center justify-between rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-4 text-xs font-semibold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
+                className="inline-flex min-h-[44px] items-center justify-between rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-4 text-xs font-semibold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
               >
                 <span>Open Faculty demo dashboard</span>
                 <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
@@ -309,7 +340,7 @@ export function LandingInteractivePreview() {
 
               <Link
                 href="/staff"
-                className="inline-flex min-h-[42px] items-center justify-between rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-4 text-xs font-semibold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
+                className="inline-flex min-h-[44px] items-center justify-between rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-4 text-xs font-semibold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
               >
                 <span>Open Staff demo dashboard</span>
                 <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />

@@ -1,0 +1,305 @@
+"use client";
+
+import { useMemo, useState, type ReactNode } from "react";
+import Link from "next/link";
+import {
+  Briefcase,
+  CheckCheck,
+  Clock,
+  Compass,
+  FilePlus2,
+  Home,
+  Inbox,
+  Lightbulb,
+  MessageSquare,
+  UserCircle,
+  Users,
+} from "lucide-react";
+import { DemoToolbar } from "@/components/demo/DemoToolbar";
+import { AppShell, type AppShellNavItem } from "@/components/patterns/AppShell";
+import { AppButton } from "@/components/ui/AppButton";
+import { AppModal } from "@/components/ui/AppModal";
+import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
+import { useDemoStore } from "@/lib/data/use-demo-store";
+import { formatTimestamp } from "@/lib/format";
+import type { UserRole } from "@/lib/types/domain";
+import { cn } from "@/lib/utils";
+
+export interface PortalShellClientProps {
+  role: UserRole;
+  pageTitle: string;
+  children: ReactNode;
+}
+
+/**
+ * Shared client portal wrapper binding AppShell, inline/modal DemoToolbar,
+ * and a live Notifications drawer to the reactive DemoStore.
+ * All Phase 1 navigation destinations route to real, live in-portal anchors/pages (zero 404s).
+ */
+export function PortalShellClient({
+  role,
+  pageTitle,
+  children,
+}: PortalShellClientProps) {
+  const { snapshot, repository } = useDemoStore();
+  const [demoDrawerOpen, setDemoDrawerOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+
+  const userId = DEMO_ROLE_USER_IDS[role];
+  const user = snapshot.users.find((u) => u.id === userId) ?? snapshot.users[0]!;
+
+  const userNotifications = snapshot.notifications.filter(
+    (n) => n.userId === userId
+  );
+  const unreadNotifications = userNotifications.filter((n) => !n.isRead).length;
+
+  const navItems = useMemo<AppShellNavItem[]>(() => {
+    if (role === "student") {
+      const pendingProposals = snapshot.proposals.filter(
+        (p) =>
+          p.studentId === userId &&
+          (p.status === "appointment_offered" || p.status === "sent")
+      ).length;
+      const unreadChannels = snapshot.channels
+        .filter((c) => c.studentId === userId)
+        .reduce((sum, c) => sum + c.unreadCount, 0);
+
+      return [
+        {
+          id: "student-home",
+          label: "Home",
+          shortLabel: "Home",
+          href: "/student",
+          icon: <Home className="size-4" strokeWidth={1.75} />,
+        },
+        {
+          id: "student-matched",
+          label: "Matched postings",
+          shortLabel: "Postings",
+          href: "/student#matched-postings",
+          icon: <Compass className="size-4" strokeWidth={1.75} />,
+        },
+        {
+          id: "student-proposals",
+          label: "Meeting offer",
+          shortLabel: "Meeting",
+          href: "/student#meeting-offer",
+          icon: <Lightbulb className="size-4" strokeWidth={1.75} />,
+          badgeCount: pendingProposals,
+        },
+        {
+          id: "student-channels",
+          label: "Active channel",
+          shortLabel: "Channel",
+          href: "/student#active-channel",
+          icon: <MessageSquare className="size-4" strokeWidth={1.75} />,
+          badgeCount: unreadChannels,
+        },
+        {
+          id: "student-deadlines",
+          label: "Deadlines",
+          shortLabel: "Dates",
+          href: "/student#upcoming-deadlines",
+          icon: <Clock className="size-4" strokeWidth={1.75} />,
+        },
+        {
+          id: "student-profile",
+          label: "Profile & setup",
+          shortLabel: "Profile",
+          href: "/onboarding",
+          icon: <UserCircle className="size-4" strokeWidth={1.75} />,
+        },
+      ];
+    }
+
+    if (role === "faculty") {
+      const unreadApps = snapshot.applications.filter(
+        (a) => a.facultyId === userId && a.status === "submitted"
+      ).length;
+      const newProposals = snapshot.proposals.filter(
+        (p) => p.facultyId === userId && p.status === "sent"
+      ).length;
+      const activeChannels = snapshot.channels.filter(
+        (c) => c.facultyId === userId && c.status === "active"
+      ).length;
+
+      return [
+        {
+          id: "faculty-home",
+          label: "Faculty home",
+          shortLabel: "Home",
+          href: "/faculty",
+          icon: <Home className="size-4" strokeWidth={1.75} />,
+        },
+        {
+          id: "faculty-queue",
+          label: "Needs review",
+          shortLabel: "Review",
+          href: "/faculty#faculty-queue",
+          icon: <Inbox className="size-4" strokeWidth={1.75} />,
+          badgeCount: unreadApps + newProposals,
+        },
+        {
+          id: "faculty-postings",
+          label: "My postings",
+          shortLabel: "Postings",
+          href: "/faculty#faculty-postings",
+          icon: <Briefcase className="size-4" strokeWidth={1.75} />,
+        },
+        {
+          id: "faculty-students",
+          label: "Active students",
+          shortLabel: "Students",
+          href: "/faculty#faculty-students",
+          icon: <Users className="size-4" strokeWidth={1.75} />,
+          badgeCount: activeChannels,
+        },
+      ];
+    }
+
+    const overdueCount = snapshot.applications.filter(
+      (a) =>
+        a.status === "submitted" &&
+        a.waitingDays >= 5 &&
+        !a.facultyNotifiedByStaffAt
+    ).length;
+
+    return [
+      {
+        id: "staff-home",
+        label: "Staff home",
+        shortLabel: "Home",
+        href: "/staff",
+        icon: <Home className="size-4" strokeWidth={1.75} />,
+      },
+      {
+        id: "staff-waiting",
+        label: "Waiting 5+ days",
+        shortLabel: "Waiting",
+        href: "/staff#staff-waiting",
+        icon: <Inbox className="size-4" strokeWidth={1.75} />,
+        badgeCount: overdueCount,
+      },
+      {
+        id: "staff-postings",
+        label: "All postings",
+        shortLabel: "Postings",
+        href: "/staff#staff-postings",
+        icon: <Briefcase className="size-4" strokeWidth={1.75} />,
+      },
+      {
+        id: "staff-faculty",
+        label: "Faculty status",
+        shortLabel: "Faculty",
+        href: "/staff#staff-faculty",
+        icon: <FilePlus2 className="size-4" strokeWidth={1.75} />,
+      },
+    ];
+  }, [role, snapshot.applications, snapshot.channels, snapshot.proposals, userId]);
+
+  const userSubtitle =
+    role === "student"
+      ? `IUB ID ${user.iubId ?? "2111471"} · CSE`
+      : role === "faculty"
+        ? `${user.title ?? "Faculty"} · ${user.officeRoom ?? "CSE"}`
+        : `${user.title ?? "CSE Office"} · ${user.officeRoom ?? "BC 5002"}`;
+
+  return (
+    <AppShell
+      role={role}
+      userName={user.name}
+      userSubtitle={userSubtitle}
+      navItems={navItems}
+      unreadCount={unreadNotifications}
+      onOpenNotifications={() => setNotificationsOpen(true)}
+      isDemoMode
+      hasInlineDemoToolbar
+      onOpenDemoDrawer={() => setDemoDrawerOpen(true)}
+      pageTitle={pageTitle}
+    >
+      <div className="mx-auto max-w-6xl">
+        <DemoToolbar
+          currentRole={role}
+          variant="inline"
+          isDrawerOpen={demoDrawerOpen}
+          onDrawerOpenChange={setDemoDrawerOpen}
+        />
+        {children}
+      </div>
+
+      {/* Live Notifications Modal */}
+      <AppModal
+        isOpen={notificationsOpen}
+        onOpenChange={setNotificationsOpen}
+        title="Notifications"
+        subtitle={`${unreadNotifications} unread for ${user.name}`}
+        size="md"
+      >
+        <div className="space-y-4">
+          {userNotifications.length === 0 ? (
+            <p className="text-sm text-[var(--ink-secondary)]">
+              You have no notifications right now.
+            </p>
+          ) : (
+            <ul className="divide-y divide-[var(--border-default)] border-y border-[var(--border-default)]">
+              {userNotifications.map((notif) => (
+                <li key={notif.id} className="space-y-1.5 py-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p
+                      className={cn(
+                        "text-sm text-[var(--ink-primary)]",
+                        !notif.isRead ? "font-semibold" : "font-medium"
+                      )}
+                    >
+                      {notif.title}
+                    </p>
+                    <span className="font-mono-id text-xs text-[var(--ink-muted)]">
+                      {formatTimestamp(notif.createdAt)}
+                    </span>
+                  </div>
+                  <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
+                    {notif.body}
+                  </p>
+                  <div className="pt-1">
+                    <Link
+                      href={notif.actionUrl}
+                      onClick={() => {
+                        void repository.markNotificationRead(notif.id);
+                        setNotificationsOpen(false);
+                      }}
+                      className="inline-flex min-h-[36px] items-center text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+                    >
+                      Jump to item
+                    </Link>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {unreadNotifications > 0 ? (
+              <AppButton
+                variant="outline"
+                onPress={() => {
+                  void repository.markAllNotificationsRead(userId);
+                }}
+                leftIcon={<CheckCheck className="size-4" strokeWidth={1.75} />}
+              >
+                Mark all read
+              </AppButton>
+            ) : (
+              <span className="text-xs text-[var(--ink-muted)]">All caught up</span>
+            )}
+            <AppButton
+              variant="primary"
+              onPress={() => setNotificationsOpen(false)}
+            >
+              Close
+            </AppButton>
+          </div>
+        </div>
+      </AppModal>
+    </AppShell>
+  );
+}

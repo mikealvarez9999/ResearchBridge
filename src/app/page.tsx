@@ -12,6 +12,7 @@ import { LandingInteractivePreview } from "@/components/landing/LandingInteracti
 import { PublicNavHeader } from "@/components/landing/PublicNavHeader";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { createSeedDemoSnapshot } from "@/lib/data/seed-fixtures";
+import { formatShortDate } from "@/lib/format";
 
 const POSTING_TYPE_LABEL: Record<string, string> = {
   thesis: "Thesis",
@@ -28,7 +29,8 @@ const FUNDING_LABEL: Record<string, string> = {
 
 export default function LandingPage() {
   const seed = createSeedDemoSnapshot("landing-static-preview");
-  const openPostings = seed.postings.filter((p) => p.status === "open").slice(0, 4);
+  const allOpenPostings = seed.postings.filter((p) => p.status === "open");
+  const featuredPostings = allOpenPostings.slice(0, 4);
   const skillMap = new Map(seed.skills.map((s) => [s.id, s.label]));
 
   return (
@@ -44,7 +46,7 @@ export default function LandingPage() {
             </h1>
 
             <p className="max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-              ResearchBridge connects students, faculty supervisors, and the Department of CSE Office at Independent University, Bangladesh. Browse 5 open Spring 2027 postings with transparent criteria checks, pitch an idea to a specific supervisor, and coordinate inside one communication channel.
+              ResearchBridge connects students, faculty supervisors, and the Department of CSE Office at Independent University, Bangladesh. Browse {allOpenPostings.length} open Spring 2027 postings with transparent criteria checks, pitch an idea to a specific supervisor, and coordinate inside one communication channel.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -164,24 +166,24 @@ export default function LandingPage() {
                 Open Spring 2027 postings in IUB CSE
               </h2>
               <p className="text-sm text-[var(--ink-secondary)] sm:text-base">
-                Sign in with your <span className="font-mono-id">@iub.edu.bd</span> account to check personal criteria eligibility and submit an application.
+                Showing {featuredPostings.length} of {allOpenPostings.length} active calls. Sign in with your <span className="font-mono-id">@iub.edu.bd</span> account to check personal criteria eligibility and apply.
               </p>
             </div>
 
             <Link
-              href="/signin"
+              href="/student#matched-postings"
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-4 text-sm font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)]"
             >
-              <span>Sign in to see your match</span>
+              <span>See all {allOpenPostings.length} postings in Student portal</span>
               <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
             </Link>
           </div>
 
           <div className="mt-8 grid gap-5 md:grid-cols-2">
-            {openPostings.map((posting) => (
+            {featuredPostings.map((posting) => (
               <article
                 key={posting.id}
-                className="rb-card flex flex-col justify-between gap-4 p-5 transition-transform duration-150 hover:-translate-y-0.5"
+                className="rb-card flex flex-col justify-between gap-4 p-5"
               >
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -236,16 +238,16 @@ export default function LandingPage() {
                     </span>
                     <span className="inline-flex items-center gap-1 font-mono-id">
                       <Calendar className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-                      Apply by {posting.applyBy}
+                      Apply by {formatShortDate(posting.applyBy)}
                     </span>
                     <span>{FUNDING_LABEL[posting.fundingType] ?? posting.fundingType}</span>
                   </div>
 
                   <Link
                     href="/signin"
-                    className="inline-flex min-h-[38px] items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
+                    className="inline-flex min-h-[44px] md:min-h-[38px] items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
                   >
-                    <span>Apply</span>
+                    <span>Sign in to apply</span>
                     <ArrowRight className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
                   </Link>
                 </div>
@@ -293,24 +295,21 @@ export default function LandingPage() {
               Independent University, Bangladesh · Bashundhara R/A, Dhaka
             </p>
           </div>
-          <nav aria-label="Footer links" className="flex flex-wrap items-center gap-4">
-            <Link href="/signin" className="py-1 hover:text-[var(--ink-primary)] hover:underline">
+          <nav aria-label="Footer links" className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Link href="/signin" className="inline-flex min-h-[44px] items-center hover:text-[var(--ink-primary)] hover:underline">
               Sign in
             </Link>
-            <Link href="/onboarding" className="py-1 hover:text-[var(--ink-primary)] hover:underline">
+            <Link href="/onboarding" className="inline-flex min-h-[44px] items-center hover:text-[var(--ink-primary)] hover:underline">
               Student onboarding
             </Link>
-            <Link href="/student" className="py-1 hover:text-[var(--ink-primary)] hover:underline">
+            <Link href="/student" className="inline-flex min-h-[44px] items-center hover:text-[var(--ink-primary)] hover:underline">
               Student demo
             </Link>
-            <Link href="/faculty" className="py-1 hover:text-[var(--ink-primary)] hover:underline">
+            <Link href="/faculty" className="inline-flex min-h-[44px] items-center hover:text-[var(--ink-primary)] hover:underline">
               Faculty demo
             </Link>
-            <Link href="/staff" className="py-1 hover:text-[var(--ink-primary)] hover:underline">
+            <Link href="/staff" className="inline-flex min-h-[44px] items-center hover:text-[var(--ink-primary)] hover:underline">
               Staff demo
-            </Link>
-            <Link href="/design-system-audit" className="py-1 hover:text-[var(--ink-primary)] hover:underline">
-              Design system
             </Link>
           </nav>
         </div>

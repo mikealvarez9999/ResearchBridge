@@ -75,5 +75,9 @@ describe("DemoStoreRepository (isolated stateful IUB CSE demo store)", () => {
     expect(
       emailsAfterReset.some((mail) => mail.triggeredByEvent === "staff.faculty_reminded")
     ).toBe(false);
+
+    const confirmed = await sessionA.confirmProposalAppointment("prop-tahsin-bangla-ocr");
+    expect(confirmed.status).toBe("appointment_confirmed");
+    expect(confirmed.appointment?.status).toBe("confirmed");
   });
 });

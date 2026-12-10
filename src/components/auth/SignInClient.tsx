@@ -60,12 +60,20 @@ export function SignInClient() {
     persona: string
   ) {
     setLoadingRole(role);
-    await repository.switchDemoRole(role);
-    notifyToast(`Signed in as ${persona}`, {
-      description: "Demo Mode session is isolated to this browser.",
-      variant: "accent",
-    });
-    router.push(route);
+    try {
+      await repository.switchDemoRole(role);
+      notifyToast(`Signed in as ${persona}`, {
+        description: "Demo Mode session is isolated to this browser.",
+        variant: "accent",
+      });
+      router.push(route);
+    } catch {
+      setLoadingRole(null);
+      notifyToast("Could not switch demo persona", {
+        description: "Try selecting the role again or refresh the page.",
+        variant: "danger",
+      });
+    }
   }
 
   function handleGoogleOAuthDemo() {
@@ -142,13 +150,13 @@ export function SignInClient() {
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-default)] pt-4 text-xs text-[var(--ink-muted)]">
           <Link
             href="/onboarding"
-            className="py-1 font-medium text-[var(--accent-primary)] hover:underline"
+            className="inline-flex min-h-[44px] items-center font-medium text-[var(--accent-primary)] hover:underline"
           >
             Preview student onboarding
           </Link>
           <Link
             href="/pending-verification"
-            className="py-1 font-medium text-[var(--accent-primary)] hover:underline"
+            className="inline-flex min-h-[44px] items-center font-medium text-[var(--accent-primary)] hover:underline"
           >
             Preview pending verification
           </Link>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Lock } from "lucide-react";
@@ -34,6 +34,7 @@ export function OnboardingClient() {
   const router = useRouter();
   const { snapshot, repository } = useDemoStore();
   const existingProfile = snapshot.studentProfiles["user-student-tahsin"];
+  const cgpaInputRef = useRef<HTMLInputElement | null>(null);
 
   const [semester, setSemester] = useState(
     String(existingProfile?.semesterNumber ?? 9)
@@ -56,12 +57,14 @@ export function OnboardingClient() {
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const parsedCgpa = Number(cgpaInput);
+  const cgpaInvalid =
+    cgpaInput.trim() === "" ||
+    Number.isNaN(parsedCgpa) ||
+    parsedCgpa < 0 ||
+    parsedCgpa > 4;
+
   const cgpaError =
-    touchedCgpa &&
-    (cgpaInput.trim() === "" ||
-      Number.isNaN(parsedCgpa) ||
-      parsedCgpa < 0 ||
-      parsedCgpa > 4)
+    touchedCgpa && cgpaInvalid
       ? "Enter a valid CGPA between 0.00 and 4.00 (for example, 3.65)."
       : undefined;
 
@@ -69,6 +72,9 @@ export function OnboardingClient() {
     touchedSkills && selectedSkillIds.length === 0
       ? "Choose at least one skill so postings can calculate your eligibility match."
       : undefined;
+
+  const coreCourses = snapshot.courses.filter((c) => !c.code.startsWith("CSE 4"));
+  const upperCourses = snapshot.courses.filter((c) => c.code.startsWith("CSE 4"));
 
   function toggleCourse(code: string) {
     setSelectedCourses((prev) =>
@@ -82,13 +88,12 @@ export function OnboardingClient() {
     setTouchedSkills(true);
     setSubmitError(null);
 
-    if (
-      cgpaInput.trim() === "" ||
-      Number.isNaN(parsedCgpa) ||
-      parsedCgpa < 0 ||
-      parsedCgpa > 4 ||
-      selectedSkillIds.length === 0
-    ) {
+    if (cgpaInvalid) {
+      cgpaInputRef.current?.focus();
+      return;
+    }
+
+    if (selectedSkillIds.length === 0) {
       return;
     }
 
@@ -174,18 +179,20 @@ export function OnboardingClient() {
               Current CGPA <span className="text-[var(--status-danger-fg)]">*</span>
             </label>
             <input
+              ref={cgpaInputRef}
               id="onboarding-cgpa"
-              type="number"
-              step="0.01"
-              min="0"
-              max="4"
+              type="text"
               inputMode="decimal"
+              autoComplete="off"
               value={cgpaInput}
-              onChange={(e) => setCgpaInput(e.target.value)}
+              onChange={(e) => {
+                const cleaned = e.target.value.replace(/[^0-9.]/g, "");
+                setCgpaInput(cleaned);
+              }}
               onBlur={() => setTouchedCgpa(true)}
               aria-invalid={Boolean(cgpaError)}
               aria-describedby={cgpaError ? "onboarding-cgpa-error" : "onboarding-cgpa-hint"}
-              className="min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 font-mono-id text-sm tabular-nums text-[var(--ink-primary)]"
+              className="min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 font-mono-id text-sm text-[var(--ink-primary)]"
             />
             {cgpaError ? (
               <p
@@ -211,55 +218,64 @@ export function OnboardingClient() {
           />
         </div>
 
-        {/* Curated Skills Multi-Select */}
-        <div className="space-y-1.5">
-          <AppSkillMultiSelect
-            label="Technical & research skills"
-            options={snapshot.skills}
-            selectedIds={selectedSkillIds}
-            onChange={(next) => {
-              setSelectedSkillIds(next);
-              setTouchedSkills(true);
-            }}
-            description="Search by name or shorthand alias (such as ML, CV, NLP, HCI, or SQL). Adding at least 3 skills unlocks accurate posting matches."
-          />
-          {skillsError ? (
-            <p role="alert" className="text-xs text-[var(--status-danger-fg)]">
-              {skillsError}
-            </p>
-          ) : null}
-        </div>
+        {/* Curated Skills Multi-Select with bound FieldError */}
+        <AppSkillMultiSelect
+          label="Technical & research skills"
+          options={snapshot.skills}
+          selectedIds={selectedSkillIds}
+          onChange={(next) => {
+            setSelectedSkillIds(next);
+            setTouchedSkills(true);
+          }}
+          errorMessage={skillsError}
+          description="Search by name or shorthand alias (such as ML, CV, NLP, HCI, or SQL). Adding at least 3 skills unlocks accurate posting matches."
+        />
 
-        {/* Completed IUB CSE Courses */}
-        <fieldset className="space-y-2.5">
+        {/* Completed IUB CSE Courses grouped cleanly with titles always visible on mobile */}
+        <fieldset className="space-y-4">
           <legend className="text-sm font-medium text-[var(--ink-primary)]">
             Completed IUB CSE courses (optional, improves prerequisite verification)
           </legend>
-          <div className="flex flex-wrap gap-2">
-            {snapshot.courses.map((course) => {
-              const checked = selectedCourses.includes(course.code);
-              return (
-                <button
-                  key={course.code}
-                  type="button"
-                  aria-pressed={checked}
-                  onClick={() => toggleCourse(course.code)}
-                  className={cn(
-                    "inline-flex min-h-[40px] sm:min-h-[34px] items-center gap-1.5 rounded-[var(--radius-pill)] border px-3 text-xs font-medium transition-colors duration-150",
-                    checked
-                      ? "border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)]"
-                      : "border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
-                  )}
-                >
-                  {checked ? (
-                    <Check className="size-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-                  ) : null}
-                  <span className="font-mono-id font-semibold">{course.code}</span>
-                  <span className="hidden sm:inline">{course.title}</span>
-                </button>
-              );
-            })}
-          </div>
+
+          {[
+            { heading: "Core CSE courses (200 to 300 level)", items: coreCourses },
+            { heading: "Upper-level CSE electives & capstone (400 level)", items: upperCourses },
+          ].map((group) => (
+            <div key={group.heading} className="space-y-2">
+              <p className="text-xs font-semibold text-[var(--ink-muted)]">
+                {group.heading}
+              </p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {group.items.map((course) => {
+                  const checked = selectedCourses.includes(course.code);
+                  return (
+                    <button
+                      key={course.code}
+                      type="button"
+                      aria-pressed={checked}
+                      onClick={() => toggleCourse(course.code)}
+                      className={cn(
+                        "flex min-h-[44px] items-center justify-between gap-2 rounded-[var(--radius-control)] border px-3 py-2 text-left text-xs font-medium transition-colors duration-150",
+                        checked
+                          ? "border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)]"
+                          : "border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+                      )}
+                    >
+                      <span className="min-w-0">
+                        <span className="font-mono-id font-semibold text-[var(--ink-primary)]">
+                          {course.code}
+                        </span>{" "}
+                        <span>{course.title}</span>
+                      </span>
+                      {checked ? (
+                        <Check className="size-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </fieldset>
 
         {submitError ? (

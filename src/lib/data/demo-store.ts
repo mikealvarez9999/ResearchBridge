@@ -352,9 +352,14 @@ export class DemoStoreRepository implements ResearchBridgeRepository {
           toEmail: faculty.email,
           toName: faculty.name,
           subject: `Reminder: ${app.studentName} awaiting review (${app.waitingDays} days)`,
+          paragraphs: [
+            `Dear ${faculty.name},`,
+            `${staff.name} (CSE Office) logged a friendly reminder that ${app.studentName} (${app.studentIubId}) has been waiting ${app.waitingDays} days on your posting ${app.postingTitle}.`,
+            "Open ResearchBridge to review the applicant eligibility breakdown and respond.",
+          ],
           htmlBody: `<p>Dear ${faculty.name},</p><p>${staff.name} (CSE Office) logged a friendly reminder that <strong>${app.studentName} (${app.studentIubId})</strong> has been waiting <strong>${app.waitingDays} days</strong> on your posting <strong>${app.postingTitle}</strong>.</p><p>Open ResearchBridge to review the applicant eligibility breakdown and respond.</p>`,
-          textBody: `Dear ${faculty.name}, ${staff.name} (CSE Office) logged a reminder for ${app.studentName} (${app.studentIubId}) waiting ${app.waitingDays} days on ${app.postingTitle}. Review at /faculty/applicants`,
-          deepLinkUrl: "/faculty/applicants",
+          textBody: `Dear ${faculty.name},\n\n${staff.name} (CSE Office) logged a reminder for ${app.studentName} (${app.studentIubId}) waiting ${app.waitingDays} days on ${app.postingTitle}.\n\nReview at /faculty#faculty-queue`,
+          deepLinkUrl: "/faculty#faculty-queue",
           triggeredByEvent: "staff.faculty_reminded",
           createdAt: nowIso,
           isRead: false,
@@ -383,6 +388,31 @@ export class DemoStoreRepository implements ResearchBridgeRepository {
         teammateIubIds: [...p.teammateIubIds],
         appointment: p.appointment ? { ...p.appointment } : undefined,
       }));
+  }
+
+  async confirmProposalAppointment(proposalId: string): Promise<IdeaProposal> {
+    const nowIso = new Date().toISOString();
+    let updated: IdeaProposal | null = null;
+
+    this.mutate((draft) => {
+      const target = draft.proposals.find((p) => p.id === proposalId);
+      if (!target || !target.appointment) {
+        throw new Error("NOT_FOUND");
+      }
+      target.status = "appointment_confirmed";
+      target.appointment.status = "confirmed";
+      target.updatedAt = nowIso;
+      updated = {
+        ...target,
+        teammateIubIds: [...target.teammateIubIds],
+        appointment: { ...target.appointment },
+      };
+    });
+
+    if (!updated) {
+      throw new Error("NOT_FOUND");
+    }
+    return updated;
   }
 
   async listChannels(filter?: {

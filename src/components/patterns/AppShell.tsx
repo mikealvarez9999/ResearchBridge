@@ -51,8 +51,11 @@ export interface AppShellProps {
   userSubtitle: string;
   navItems: AppShellNavItem[];
   unreadCount?: number;
+  onOpenNotifications?: () => void;
   isDemoMode?: boolean;
   onOpenDemoDrawer?: () => void;
+  /** When true, hides the desktop top-bar Demo Controls button so an inline DemoToolbar is the single desktop control surface. */
+  hasInlineDemoToolbar?: boolean;
   pageTitle?: string;
   children: ReactNode;
 }
@@ -99,10 +102,10 @@ interface QuickJumpEntry {
 /**
  * Responsive ResearchBridge AppShell:
  * - Animated collapsible desktop sidebar (248px expanded / 68px icon rail) via motion/react
- * - Prominent Current Role Indicator pill (sidebar on lg+, top bar on <lg or collapsed rail)
+ * - Prominent Current Role Indicator pill
+ * - Single-row sticky top bar across 390px, 768px, 1024px, and 1440px
  * - Cmd/Ctrl+K Quick-Jump command palette with ArrowUp/Down/Enter + theme switching
- * - Light / Dark / WCAG AAA High-Contrast theme switcher
- * - Accessible Tablet slide-over dialog + mobile fixed bottom nav (4 primary items + More sheet)
+ * - Focus-trapped Tablet slide-over dialog + mobile fixed bottom nav (4 primary items + More sheet)
  */
 export function AppShell({
   role,
@@ -111,8 +114,10 @@ export function AppShell({
   userSubtitle,
   navItems,
   unreadCount = 0,
+  onOpenNotifications,
   isDemoMode = false,
   onOpenDemoDrawer,
+  hasInlineDemoToolbar = false,
   pageTitle = "ResearchBridge",
   children,
 }: AppShellProps) {
@@ -134,6 +139,7 @@ export function AppShell({
 
   const tabletMenuButtonRef = useRef<HTMLButtonElement | null>(null);
   const tabletCloseButtonRef = useRef<HTMLButtonElement | null>(null);
+  const tabletDrawerRef = useRef<HTMLElement | null>(null);
   const wasTabletOpenRef = useRef(false);
 
   useEffect(() => {
@@ -144,6 +150,21 @@ export function AppShell({
       }
       if (event.key === "Escape" && tabletDrawerOpen) {
         setTabletDrawerOpen(false);
+      }
+      if (event.key === "Tab" && tabletDrawerOpen && tabletDrawerRef.current) {
+        const focusables = tabletDrawerRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0]!;
+        const last = focusables[focusables.length - 1]!;
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     }
     window.addEventListener("keydown", handleKeyDown);
@@ -225,6 +246,7 @@ export function AppShell({
   }
 
   function isRouteActive(href: string) {
+    if (href.includes("#")) return false;
     if (href === "/") return pathname === "/";
     return pathname === href || pathname.startsWith(`${href}/`);
   }
@@ -270,6 +292,7 @@ export function AppShell({
             onClick={() => setSidebarCollapsed((prev) => !prev)}
             aria-expanded={!sidebarCollapsed}
             aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
             className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--ink-secondary)] transition-colors duration-150 hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
           >
             {sidebarCollapsed ? (
@@ -283,6 +306,7 @@ export function AppShell({
         {/* Prominent Current Role Indicator inside sidebar */}
         <div className="border-b border-[var(--border-default)] p-3">
           <div
+            title={resolvedRoleLabel}
             className={cn(
               "flex items-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2.5 py-2 text-[var(--accent-soft-fg)]",
               sidebarCollapsed && "justify-center px-0"
@@ -314,6 +338,7 @@ export function AppShell({
               <Link
                 key={item.id}
                 href={item.href}
+                title={sidebarCollapsed ? collapsedAriaLabel : undefined}
                 aria-current={active ? "page" : undefined}
                 aria-label={sidebarCollapsed ? collapsedAriaLabel : undefined}
                 className={cn(
@@ -339,7 +364,7 @@ export function AppShell({
                 ) : hasBadge ? (
                   <span
                     aria-hidden="true"
-                    className="tabular-nums absolute right-1 top-1 flex min-w-4 items-center justify-center rounded-full bg-[var(--accent-primary)] px-1 text-[10px] font-semibold leading-4 text-[var(--accent-primary-fg)]"
+                    className="tabular-nums absolute right-0.5 top-0.5 flex min-w-5 items-center justify-center rounded-full bg-[var(--accent-primary)] px-1 text-xs font-semibold leading-4 text-[var(--accent-primary-fg)]"
                   >
                     {item.badgeCount}
                   </span>
@@ -360,6 +385,7 @@ export function AppShell({
             </div>
           ) : (
             <div
+              title={`${userName}, ${userSubtitle}`}
               className="mx-auto flex size-9 items-center justify-center rounded-full bg-[var(--surface-subtle)] text-xs font-semibold text-[var(--ink-primary)]"
               aria-label={`${userName}, ${userSubtitle}`}
             >
@@ -375,9 +401,9 @@ export function AppShell({
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Sticky Top Bar */}
-        <header className="sticky top-0 z-30 flex min-h-16 flex-wrap lg:flex-nowrap items-center justify-between gap-3 border-b border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2 lg:h-16 lg:px-6 lg:py-0">
-          <div className="flex min-w-0 items-center gap-3">
+        {/* Sticky Single-Row Top Bar */}
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2.5 border-b border-[var(--border-default)] bg-[var(--surface-card)] px-4 lg:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
             {/* Tablet drawer trigger (768px-1023px) */}
             <button
               ref={tabletMenuButtonRef}
@@ -386,30 +412,29 @@ export function AppShell({
               aria-expanded={tabletDrawerOpen}
               aria-haspopup="dialog"
               aria-label="Open navigation menu"
-              className="hidden md:inline-flex lg:hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--ink-primary)] transition-colors duration-150 hover:bg-[var(--surface-subtle)]"
+              className="hidden md:inline-flex lg:hidden min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--ink-primary)] transition-colors duration-150 hover:bg-[var(--surface-subtle)]"
             >
               <Menu className="size-5" strokeWidth={1.75} aria-hidden="true" />
             </button>
 
-            <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-              <span className="truncate font-heading text-lg font-semibold text-[var(--ink-primary)]">
-                {pageTitle}
-              </span>
-              {/* Show Role Pill in header on <lg viewports or when desktop sidebar is collapsed */}
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--accent-soft-fg)]",
-                  !sidebarCollapsed && "lg:hidden"
-                )}
-              >
-                {currentRole.icon}
-                <span>{resolvedRoleLabel}</span>
-              </span>
-            </div>
+            <span className="truncate font-heading text-lg font-semibold text-[var(--ink-primary)]">
+              {pageTitle}
+            </span>
+
+            {/* Show Role Pill in top bar when desktop sidebar is collapsed or on tablet/mobile */}
+            <span
+              className={cn(
+                "hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--accent-soft-fg)]",
+                !sidebarCollapsed && "lg:hidden"
+              )}
+            >
+              {currentRole.icon}
+              <span>{resolvedRoleLabel}</span>
+            </span>
           </div>
 
-          {/* Right Controls: Quick Jump, Theme Switcher, Notifications, Demo Mode */}
-          <div className="flex flex-wrap lg:flex-nowrap items-center gap-2">
+          {/* Right Controls: Quick Jump, Theme Switcher (md+), Notifications, Mobile Demo Trigger */}
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => setQuickJumpOpen(true)}
@@ -421,18 +446,18 @@ export function AppShell({
               <span>Quick jump</span>
               <kbd
                 aria-hidden="true"
-                className="rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-1.5 py-0.5 font-mono-id text-[11px] text-[var(--ink-muted)]"
+                className="hidden xl:inline rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-1.5 py-0.5 font-mono-id text-xs text-[var(--ink-muted)]"
               >
                 Cmd/Ctrl+K
               </kbd>
               <span className="sr-only"> (Cmd or Ctrl plus K)</span>
             </button>
 
-            {/* Theme switcher (Light / Dark / High-Contrast) */}
+            {/* Theme switcher visible md+ (on <md mobile, lives inside Mobile More sheet to avoid chrome crowding) */}
             <div
               role="group"
               aria-label="Color theme"
-              className="inline-flex items-center rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-subtle)] p-0.5"
+              className="hidden md:inline-flex items-center rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-subtle)] p-0.5"
             >
               {THEME_OPTIONS.map((opt) => {
                 const selected = activeTheme === opt.id;
@@ -443,40 +468,61 @@ export function AppShell({
                     onClick={() => setTheme(opt.id)}
                     aria-pressed={selected}
                     aria-label={opt.label}
+                    title={opt.label}
                     className={cn(
-                      "inline-flex min-h-[44px] md:min-h-[34px] items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-control)] px-2.5 text-xs font-medium transition-colors duration-150",
+                      "inline-flex min-h-[34px] items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-control)] px-2.5 text-xs font-medium transition-colors duration-150",
                       selected
                         ? "bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
                         : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                     )}
                   >
                     {opt.icon}
-                    <span className="hidden md:inline">{opt.label}</span>
+                    <span className="hidden xl:inline">{opt.label}</span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Notification Bell */}
-            <Link
-              href="/notifications"
-              className="relative inline-flex min-h-[44px] min-w-[44px] md:min-h-[38px] md:min-w-[38px] items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--ink-primary)] transition-colors duration-150 hover:bg-[var(--surface-subtle)]"
-            >
-              <Bell className="size-4" strokeWidth={1.75} aria-hidden="true" />
-              <span className="sr-only">Notifications</span>
-              {unreadCount > 0 ? (
-                <span className="tabular-nums absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-[var(--accent-primary)] px-1 text-[11px] font-semibold text-[var(--accent-primary-fg)]">
-                  {unreadCount}
-                  <span className="sr-only"> unread</span>
-                </span>
-              ) : null}
-            </Link>
+            {/* Notification Bell: opens inline Notifications modal when handler supplied */}
+            {onOpenNotifications ? (
+              <button
+                type="button"
+                onClick={onOpenNotifications}
+                className="relative inline-flex min-h-[44px] min-w-[44px] md:min-h-[38px] md:min-w-[38px] items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--ink-primary)] transition-colors duration-150 hover:bg-[var(--surface-subtle)]"
+              >
+                <Bell className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                <span className="sr-only">Notifications</span>
+                {unreadCount > 0 ? (
+                  <span className="tabular-nums absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-[var(--accent-primary)] px-1 text-xs font-semibold leading-4 text-[var(--accent-primary-fg)]">
+                    {unreadCount}
+                    <span className="sr-only"> unread</span>
+                  </span>
+                ) : null}
+              </button>
+            ) : (
+              <Link
+                href="/signin"
+                className="relative inline-flex min-h-[44px] min-w-[44px] md:min-h-[38px] md:min-w-[38px] items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--ink-primary)] transition-colors duration-150 hover:bg-[var(--surface-subtle)]"
+              >
+                <Bell className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                <span className="sr-only">Notifications</span>
+                {unreadCount > 0 ? (
+                  <span className="tabular-nums absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-[var(--accent-primary)] px-1 text-xs font-semibold leading-4 text-[var(--accent-primary-fg)]">
+                    {unreadCount}
+                    <span className="sr-only"> unread</span>
+                  </span>
+                ) : null}
+              </Link>
+            )}
 
             {isDemoMode && onOpenDemoDrawer ? (
               <button
                 type="button"
                 onClick={onOpenDemoDrawer}
-                className="inline-flex min-h-[44px] md:min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-control)] border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] px-3 text-xs font-semibold text-[var(--status-warning-fg)] transition-opacity duration-150 hover:opacity-90"
+                className={cn(
+                  "inline-flex min-h-[44px] md:min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-control)] border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] px-3 text-xs font-semibold text-[var(--status-warning-fg)] transition-opacity duration-150 hover:opacity-90",
+                  hasInlineDemoToolbar && "md:hidden"
+                )}
               >
                 Demo Controls
               </button>
@@ -493,7 +539,7 @@ export function AppShell({
         </main>
       </div>
 
-      {/* Tablet Slide-Over Dialog Drawer (768px - 1023px) */}
+      {/* Tablet Slide-Over Focus-Trapped Dialog Drawer (768px - 1023px) */}
       <AnimatePresence>
         {tabletDrawerOpen ? (
           <div className="fixed inset-0 z-50 hidden md:flex lg:hidden">
@@ -506,6 +552,7 @@ export function AppShell({
               aria-hidden="true"
             />
             <m.aside
+              ref={tabletDrawerRef}
               role="dialog"
               aria-modal="true"
               aria-label="Tablet navigation menu"
@@ -596,11 +643,11 @@ export function AppShell({
               )}
             >
               <span aria-hidden="true">{item.icon}</span>
-              <span className="text-[12px] leading-tight">
+              <span className="text-xs leading-tight">
                 {item.shortLabel ?? item.label}
               </span>
               {hasBadge ? (
-                <span className="tabular-nums absolute right-1 top-0.5 flex min-w-4 items-center justify-center rounded-full bg-[var(--accent-primary)] px-1 text-[10px] font-semibold leading-4 text-[var(--accent-primary-fg)]">
+                <span className="tabular-nums absolute right-0.5 top-0 flex min-w-5 items-center justify-center rounded-full bg-[var(--accent-primary)] px-1 text-xs font-semibold leading-4 text-[var(--accent-primary-fg)]">
                   {item.badgeCount}
                 </span>
               ) : null}
@@ -617,7 +664,7 @@ export function AppShell({
           className="flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-control)] px-2 text-xs font-medium text-[var(--ink-secondary)]"
         >
           <MoreHorizontal className="size-5" strokeWidth={1.75} aria-hidden="true" />
-          <span className="text-[12px] leading-tight">More</span>
+          <span className="text-xs leading-tight">More</span>
         </button>
       </nav>
 
@@ -630,9 +677,9 @@ export function AppShell({
         size="sm"
       >
         <div className="space-y-4">
-          <div className="space-y-1">
-            {(secondaryMobileNav.length > 0 ? secondaryMobileNav : navItems).map(
-              (item) => {
+          {secondaryMobileNav.length > 0 ? (
+            <div className="space-y-1">
+              {secondaryMobileNav.map((item) => {
                 const active = isRouteActive(item.href);
                 const hasBadge =
                   typeof item.badgeCount === "number" && item.badgeCount > 0;
@@ -658,9 +705,9 @@ export function AppShell({
                     ) : null}
                   </Link>
                 );
-              }
-            )}
-          </div>
+              })}
+            </div>
+          ) : null}
 
           <div className="space-y-2 border-t border-[var(--border-default)] pt-3">
             <p className="text-xs font-semibold text-[var(--ink-muted)]">Color theme</p>
@@ -699,6 +746,14 @@ export function AppShell({
             <Search className="size-4" strokeWidth={1.75} aria-hidden="true" />
             <span>Open Quick Jump</span>
           </button>
+
+          <Link
+            href="/signin"
+            onClick={() => setMobileMoreOpen(false)}
+            className="flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-card)] px-3 text-sm font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]"
+          >
+            Switch account or sign out
+          </Link>
         </div>
       </AppModal>
 

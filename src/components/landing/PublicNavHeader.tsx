@@ -2,8 +2,9 @@
 
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { BookMarked, Contrast, Moon, Sun } from "lucide-react";
+import { ArrowLeft, BookMarked, Contrast, Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const THEME_OPTIONS = [
@@ -19,6 +20,7 @@ export interface PublicNavHeaderProps {
 export function PublicNavHeader({
   showAnchorLinks = true,
 }: PublicNavHeaderProps) {
+  const pathname = usePathname();
   const { theme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -26,10 +28,20 @@ export function PublicNavHeader({
     () => false
   );
   const activeTheme = mounted ? theme ?? "light" : "light";
+  const isSignInPage = pathname === "/signin";
+
+  const activeThemeIndex = Math.max(
+    0,
+    THEME_OPTIONS.findIndex((opt) => opt.id === activeTheme)
+  );
+  const ActiveThemeIcon = THEME_OPTIONS[activeThemeIndex]?.icon ?? Sun;
+  const nextThemeOption =
+    THEME_OPTIONS[(activeThemeIndex + 1) % THEME_OPTIONS.length] ??
+    THEME_OPTIONS[0];
 
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--border-default)] bg-[var(--surface-card)]">
-      <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-2 sm:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
         <Link
           href="/"
           className="inline-flex min-h-[44px] items-center gap-2.5 rounded-[var(--radius-control)] text-[var(--ink-primary)]"
@@ -71,11 +83,22 @@ export function PublicNavHeader({
           </nav>
         ) : null}
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
+          {/* Compact 44x44px cycle button on <sm mobile so the header stays on one crisp row */}
+          <button
+            type="button"
+            onClick={() => setTheme(nextThemeOption.id)}
+            aria-label={`Switch theme to ${nextThemeOption.label}`}
+            className="inline-flex min-h-[44px] min-w-[44px] sm:hidden items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-subtle)] text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-card-hover)]"
+          >
+            <ActiveThemeIcon className="size-4" strokeWidth={1.75} aria-hidden="true" />
+          </button>
+
+          {/* Full 3-mode switcher on sm+ */}
           <div
             role="group"
             aria-label="Color theme"
-            className="inline-flex items-center rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-subtle)] p-0.5"
+            className="hidden sm:inline-flex items-center rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-subtle)] p-0.5"
           >
             {THEME_OPTIONS.map((opt) => {
               const Icon = opt.icon;
@@ -88,7 +111,7 @@ export function PublicNavHeader({
                   aria-pressed={selected}
                   aria-label={opt.label}
                   className={cn(
-                    "inline-flex min-h-[40px] min-w-[40px] sm:min-h-[34px] sm:min-w-0 items-center justify-center gap-1.5 rounded-[var(--radius-control)] px-2 text-xs font-medium transition-colors duration-150",
+                    "inline-flex min-h-[34px] items-center justify-center gap-1.5 rounded-[var(--radius-control)] px-2.5 text-xs font-medium transition-colors duration-150",
                     selected
                       ? "bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
                       : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
@@ -101,12 +124,22 @@ export function PublicNavHeader({
             })}
           </div>
 
-          <Link
-            href="/signin"
-            className="inline-flex min-h-[44px] sm:min-h-[38px] items-center justify-center rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-4 text-sm font-medium text-[var(--accent-primary-fg)] transition-colors duration-150 hover:bg-[var(--accent-primary-hover)]"
-          >
-            Sign in
-          </Link>
+          {isSignInPage ? (
+            <Link
+              href="/"
+              className="inline-flex min-h-[44px] sm:min-h-[38px] items-center justify-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-3.5 text-sm font-medium text-[var(--ink-primary)] transition-colors duration-150 hover:bg-[var(--surface-subtle)]"
+            >
+              <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              <span>Home</span>
+            </Link>
+          ) : (
+            <Link
+              href="/signin"
+              className="inline-flex min-h-[44px] sm:min-h-[38px] items-center justify-center rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-4 text-sm font-medium text-[var(--accent-primary-fg)] transition-colors duration-150 hover:bg-[var(--accent-primary-hover)]"
+            >
+              Sign in
+            </Link>
+          )}
         </div>
       </div>
     </header>

@@ -159,10 +159,21 @@
     font-family: var(--font-heading), Georgia, var(--font-bengali), serif;
   }
 
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
   code,
   pre,
   .font-mono-id {
     font-family: var(--font-mono), ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
   }
 
   :focus-visible {
@@ -187,6 +198,13 @@
 .rb-card {
   background-color: var(--surface-card);
   border: var(--border-width-surface) solid var(--border-default);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.rb-card-warm {
+  background-color: var(--accent-warm-bg);
+  border: var(--border-width-surface) solid var(--accent-warm-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
 }

@@ -57,9 +57,10 @@ const ROLE_OPTIONS: Array<{
 
 /**
  * Isolated Demo Mode Controls:
- * - 1-click role switcher (Student / Faculty / Staff) navigating cleanly to that portal
- * - Demo Mail Inspector modal showing locally intercepted transactional emails
- * - 1-click Reset Demo Data restoring deterministic IUB CSE fixtures
+ * - On md+ desktop/tablet, renders a single compact inline toolbar with 1-click role switch,
+ *   Mail Inspector, and Reset separated by 16px (`gap-4`) to prevent accidental slips.
+ * - On <md mobile, hides the inline strip to keep primary content above the fold; users tap
+ *   the single top-bar "Demo Controls" button to open the modal.
  */
 export function DemoToolbar({
   currentRole,
@@ -99,7 +100,7 @@ export function DemoToolbar({
       {variant === "inline" ? (
         <aside
           aria-label="Demo Mode toolbar"
-          className="mb-5 flex flex-wrap items-center justify-between gap-2.5 rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-card)] px-3.5 py-2"
+          className="mb-5 hidden md:flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-card)] px-3.5 py-2"
         >
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center rounded-[var(--radius-pill)] border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] px-2.5 py-0.5 text-xs font-semibold text-[var(--status-warning-fg)]">
@@ -120,7 +121,7 @@ export function DemoToolbar({
                     aria-pressed={active}
                     onClick={() => handleRoleSwitch(item.role, item.route, item.label)}
                     className={cn(
-                      "inline-flex min-h-[44px] md:min-h-[34px] items-center gap-1.5 rounded-[var(--radius-control)] border px-2.5 text-xs font-medium transition-colors duration-150",
+                      "inline-flex min-h-[34px] items-center gap-1.5 rounded-[var(--radius-control)] border px-2.5 text-xs font-medium transition-colors duration-150",
                       active
                         ? "border-[var(--border-strong)] bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
                         : "border-[var(--border-default)] bg-[var(--surface-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
@@ -134,15 +135,16 @@ export function DemoToolbar({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          {/* 16px+ (`gap-4`) destructive separation before Reset */}
+          <div className="flex flex-wrap items-center gap-4">
             <button
               type="button"
               onClick={() => setMailOpen(true)}
-              className="inline-flex min-h-[44px] md:min-h-[34px] items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-3 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-card-hover)]"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-3 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-card-hover)]"
             >
               <Mail className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>Mail Inspector</span>
-              <span className="font-mono-id tabular-nums rounded-full bg-[var(--accent-soft)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--accent-soft-fg)]">
+              <span className="font-mono-id tabular-nums rounded-full bg-[var(--accent-soft)] px-1.5 py-0.5 text-xs font-semibold text-[var(--accent-soft-fg)]">
                 {snapshot.demoEmails.length}
               </span>
             </button>
@@ -150,7 +152,7 @@ export function DemoToolbar({
             <button
               type="button"
               onClick={() => setResetOpen(true)}
-              className="inline-flex min-h-[44px] md:min-h-[34px] items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--status-danger-border)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--status-danger-fg)] transition-colors hover:bg-[var(--status-danger-bg)]"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--status-danger-border)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--status-danger-fg)] transition-colors hover:bg-[var(--status-danger-bg)]"
             >
               <RotateCcw className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>Reset</span>
@@ -201,7 +203,7 @@ export function DemoToolbar({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-default)] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-default)] pt-4">
             <AppButton
               variant="outline"
               onPress={() => {

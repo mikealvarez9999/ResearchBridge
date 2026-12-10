@@ -1,7 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Chip, ComboBox, Description, Input, Label, ListBox } from "@heroui/react";
+import {
+  Chip,
+  ComboBox,
+  Description,
+  FieldError,
+  Input,
+  Label,
+  ListBox,
+} from "@heroui/react";
 import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -19,6 +27,7 @@ export interface AppSkillMultiSelectProps {
   onChange: (nextIds: string[]) => void;
   placeholder?: string;
   description?: string;
+  errorMessage?: string;
   maxSelections?: number;
   className?: string;
 }
@@ -35,6 +44,7 @@ export function AppSkillMultiSelect({
   onChange,
   placeholder = "Search skills or aliases (e.g. ML, React, CSE)...",
   description,
+  errorMessage,
   maxSelections,
   className,
 }: AppSkillMultiSelectProps) {
@@ -100,9 +110,10 @@ export function AppSkillMultiSelect({
         menuTrigger="focus"
         allowsEmptyCollection
         isDisabled={atLimit}
+        isInvalid={Boolean(errorMessage)}
         fullWidth
       >
-        <Label>{label}</Label>
+        <Label isInvalid={Boolean(errorMessage)}>{label}</Label>
         <ComboBox.InputGroup className="min-h-[44px] rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-3">
           <Search
             className="size-4 shrink-0 text-[var(--ink-muted)]"
@@ -115,10 +126,15 @@ export function AppSkillMultiSelect({
           />
           <ComboBox.Trigger aria-label={`Toggle ${label} options`} />
         </ComboBox.InputGroup>
-        {description ? (
+        {description && !errorMessage ? (
           <Description className="text-xs text-[var(--ink-muted)]">
             {description}
           </Description>
+        ) : null}
+        {errorMessage ? (
+          <FieldError className="text-xs text-[var(--status-danger-fg)]">
+            {errorMessage}
+          </FieldError>
         ) : null}
         <ComboBox.Popover className="rb-overlay border border-[var(--border-strong)] bg-[var(--surface-overlay)]">
           <ListBox
@@ -164,7 +180,7 @@ export function AppSkillMultiSelect({
                   type="button"
                   onClick={() => removeSkill(opt.id)}
                   aria-label={`Remove ${opt.label}`}
-                  className="inline-flex min-h-[36px] min-w-[36px] md:min-h-[24px] md:min-w-[24px] items-center justify-center rounded-full hover:bg-[var(--surface-card)]"
+                  className="inline-flex min-h-[44px] min-w-[44px] md:min-h-[26px] md:min-w-[26px] items-center justify-center rounded-full hover:bg-[var(--surface-card)]"
                 >
                   <X className="size-3.5 md:size-3" strokeWidth={2} aria-hidden="true" />
                 </button>

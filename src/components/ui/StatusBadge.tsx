@@ -257,7 +257,9 @@ export function StatusBadge({
       variant="soft"
       className={cn(
         "inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border px-2.5 font-medium",
-        size === "md" ? "py-1 text-[var(--text-caption)]" : "py-0.5 text-[var(--text-caption)]",
+        size === "md"
+          ? "px-3 py-1 text-[length:var(--text-ui)]"
+          : "px-2.5 py-0.5 text-[length:var(--text-caption)]",
         config.toneClass,
         className
       )}

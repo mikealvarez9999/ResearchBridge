@@ -18,10 +18,27 @@ test.describe("Design System Audit & AppShell", () => {
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
         // Switch theme using the accessible theme switcher control
-        const themeBtn = page.getByRole("button", {
-          name: new RegExp(`^${theme.replace("-", "[- ]")}$`, "i"),
-        });
-        await themeBtn.click();
+        // On mobile (< 768px), theme controls live inside the bottom-nav "More" sheet
+        if (vp.width < 768) {
+          await page
+            .getByRole("button", { name: /more navigation and settings/i })
+            .click();
+          const moreDialog = page.getByRole("dialog", {
+            name: /menu & preferences/i,
+          });
+          await moreDialog
+            .getByRole("button", {
+              name: new RegExp(`^${theme.replace("-", "[- ]")}$`, "i"),
+            })
+            .click();
+          await page.keyboard.press("Escape");
+          await expect(moreDialog).toBeHidden();
+        } else {
+          const themeBtn = page.getByRole("button", {
+            name: new RegExp(`^${theme.replace("-", "[- ]")}$`, "i"),
+          });
+          await themeBtn.click();
+        }
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
 
         // Verify zero horizontal overflow
