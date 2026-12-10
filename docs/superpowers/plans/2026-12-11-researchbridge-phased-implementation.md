@@ -377,3 +377,35 @@ Stop execution and hand back to re-plan if any of the following occur:
 2. User requests visual direction changes at the Phase 1 Dashboard & Landing checkpoint before Phase 2 subagent fan-out.
 3. Supabase project credentials, Storage bucket permissions, or `GOOGLE_GENERATIVE_AI_API_KEY` are unavailable when entering Phase 4 (in which case we decide between provisioning via Supabase MCP vs. keeping Demo Mode active while deferring live cloud bindings).
 4. Any `/impeccable` gate surfaces a cross-cutting structural defect requiring updates to `AppShell` or shared layout primitives.
+
+---
+
+## GitHub Tracking Map (Milestones, Issues & Kanban)
+
+* **Kanban Board:** [ResearchBridge Kanban](https://github.com/users/mikealvarez9999/projects/1) (`Project ID: PVT_kwHOBIB8A84BvYup`)
+* **Status Field:** `PVTSSF_lAHOBIB8A84BvYupzhtZIt0` (`Todo: f75ad846`, `In Progress: 47fc9ee4`, `Done: 98236657`)
+* **Workflow Convention:** Move an issue to `In Progress` via `gh project item-edit` when starting the task, and include `Closes #N` in the final commit message for that task so GitHub closes the issue and moves the Kanban card to `Done` automatically.
+
+| Task ID | Issue | Milestone | Summary |
+| :--- | :--- | :--- | :--- |
+| `0.1` | `#1` | Phase 0: Foundation & Design System | Install `pnpm` & scaffold Next.js, HeroUI v3, Tailwind v4, and test tooling |
+| `0.2` | `#2` | Phase 0: Foundation & Design System | Implement 3-layer IUB design tokens (Light, Dark, High-Contrast) & token CI check |
+| `0.3` | `#3` | Phase 0: Foundation & Design System | Build Shneiderman error mapper, HeroUI v3 HCI wrappers & geometry-matched skeletons |
+| `0.4` | `#4` | Phase 0: Foundation & Design System | Build animated collapsible `AppShell`, `EmptyStateCard`, `/design-system-audit` & Phase 0 gate |
+| `1.1` | `#5` | Phase 1: Landing, Auth UX & Editorial Dashboards | Define domain types, `ResearchBridgeRepository` contract & stateful IUB CSE demo store |
+| `1.2` | `#6` | Phase 1: Landing, Auth UX & Editorial Dashboards | Craft editorial `00 Landing`, `01 Sign in` & `01b Onboarding` screens |
+| `1.3` | `#7` | Phase 1: Landing, Auth UX & Editorial Dashboards | Build all 3 anti-slop editorial dashboards (Student, Faculty, Staff) & Phase 1 gate |
+| `2.1` | `#8` | Phase 2: Student Flows, Eligibility & Idea Proposal | Implement deterministic system-side eligibility engine & `https:` URL validator |
+| `2.2` | `#9` | Phase 2: Student Flows, Eligibility & Idea Proposal | Build Student Profile (`S14`), Browse (`S2`) & Project Details w/ Circular Download (`S3`) |
+| `2.3` | `#10` | Phase 2: Student Flows, Eligibility & Idea Proposal | Build Student Apply (`S4`) w/ eligibility pre-flight & My Applications (`S5`) |
+| `2.4` | `#11` | Phase 2: Student Flows, Eligibility & Idea Proposal | Revamp 3-step faculty-targeted Propose an Idea (`S6`), My Proposals (`S7`) & Phase 2 gate |
+| `3.1` | `#12` | Phase 3: Faculty, Staff & Communication Channel | Build Faculty Postings (`F2`/`F3`) & Faculty-only AI PDF Circular Import Studio (`HCI G1-G11`) |
+| `3.2` | `#13` | Phase 3: Faculty, Staff & Communication Channel | Build Faculty Applicants (`F4`/`F5`) w/ Exceptional Enrolment & Faculty Proposals (`F6`/`F7`) |
+| `3.3` | `#14` | Phase 3: Faculty, Staff & Communication Channel | Build Faculty Ongoing Research Students Intake & Staff Proxy-Posting Portal |
+| `3.4` | `#15` | Phase 3: Faculty, Staff & Communication Channel | Build Faculty-Student Communication Channel, Notifications Center (`S15`) & Phase 3 gate |
+| `4.1` | `#16` | Phase 4: Production Backend, Auth, Storage & Gemini PDF | Configure env safety guard, Drizzle ORM schema (Supavisor `6543`) & IUB CSE seeders |
+| `4.2` | `#17` | Phase 4: Production Backend, Auth, Storage & Gemini PDF | Wire Better Auth (`@iub.edu.bd` Google OAuth), line-1 RBAC guards & isolated `demoSessionId` |
+| `4.3` | `#18` | Phase 4: Production Backend, Auth, Storage & Gemini PDF | Integrate Supabase Storage (`posting-circulars`) & live Gemini 2.5 Flash PDF extraction API |
+| `4.4` | `#19` | Phase 4: Production Backend, Auth, Storage & Gemini PDF | Wire production `DrizzleRepository`, atomic `SELECT ... FOR UPDATE` accept & Resend/Demo Mail |
+| `5.1` | `#20` | Phase 5: E2E Verification, Impeccable Polish & Report | Implement & pass all 5 cross-role Playwright + `axe-core` E2E suites (3 themes + mobile) |
+| `5.2` | `#21` | Phase 5: E2E Verification, Impeccable Polish & Report | Run final `/impeccable` audit/polish pass & compile `FINAL-REPORT-SUMMARY.md` |
