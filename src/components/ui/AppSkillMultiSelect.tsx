@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import {
-  Chip,
   ComboBox,
   Description,
   FieldError,
@@ -170,21 +169,17 @@ export function AppSkillMultiSelect({
         <div className="flex flex-wrap gap-2 pt-1" role="list" aria-label={`Selected ${label}`}>
           {selectedOptions.map((opt) => (
             <div key={opt.id} role="listitem">
-              <Chip
-                size="sm"
-                variant="soft"
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-medium text-[var(--accent-soft-fg)]"
-              >
-                <Chip.Label>{opt.label}</Chip.Label>
+              <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--border-strong)] bg-[var(--accent-soft)] py-1 pl-3 pr-1.5 text-xs font-medium leading-none text-[var(--accent-soft-fg)]">
+                <span>{opt.label}</span>
                 <button
                   type="button"
                   onClick={() => removeSkill(opt.id)}
                   aria-label={`Remove ${opt.label}`}
-                  className="inline-flex min-h-[44px] min-w-[44px] md:min-h-[26px] md:min-w-[26px] items-center justify-center rounded-full hover:bg-[var(--surface-card)]"
+                  className="inline-flex min-h-[44px] min-w-[44px] md:min-h-[24px] md:min-w-[24px] items-center justify-center rounded-full transition-colors hover:bg-[var(--surface-card)]"
                 >
                   <X className="size-3.5 md:size-3" strokeWidth={2} aria-hidden="true" />
                 </button>
-              </Chip>
+              </span>
             </div>
           ))}
         </div>

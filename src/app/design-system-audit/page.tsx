@@ -69,10 +69,10 @@ const DEMO_NAV: AppShellNavItem[] = [
   },
 ];
 
-const SEMESTER_OPTIONS: SelectOption[] = [
-  { id: "spring-2027", label: "Spring 2027", description: "Active recruitment term" },
-  { id: "summer-2027", label: "Summer 2027", description: "Upcoming term" },
-  { id: "autumn-2027", label: "Autumn 2027", description: "Planning" },
+const TRACK_OPTIONS: SelectOption[] = [
+  { id: "research-assistant", label: "Research Assistant", description: "Paid or volunteer lab role" },
+  { id: "thesis", label: "Thesis", description: "Faculty-supervised undergraduate thesis" },
+  { id: "senior-project", label: "Senior Project", description: "CSE 498 / CSE 499 capstone track" },
 ];
 
 const SKILL_OPTIONS: SkillOption[] = [
@@ -136,7 +136,7 @@ const STATUS_GROUPS: Array<{ title: string; statuses: CanonicalStatus[] }> = [
 
 export default function DesignSystemAuditPage() {
   const [role, setRole] = useState<AppShellRole>("faculty");
-  const [semester, setSemester] = useState("spring-2027");
+  const [track, setTrack] = useState("research-assistant");
   const [skills, setSkills] = useState<string[]>(["ml", "hci"]);
   const [deadline, setDeadline] = useState("2027-01-20");
 
@@ -293,11 +293,11 @@ export default function DesignSystemAuditPage() {
               Form & Selection Controls
             </h2>
             <AppSelect
-              label="Target Semester"
-              options={SEMESTER_OPTIONS}
-              value={semester}
-              onChange={setSemester}
-              description="Select the target recruitment term for this posting."
+              label="Research track"
+              options={TRACK_OPTIONS}
+              value={track}
+              onChange={setTrack}
+              description="Select the research track for this posting."
             />
             <AppSkillMultiSelect
               label="Required Research Skills"

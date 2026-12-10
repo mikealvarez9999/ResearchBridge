@@ -115,7 +115,6 @@ export interface Posting {
   postedByStaffName?: string;
   proxyChannel?: ProxyChannel;
   proxyReference?: string;
-  semester: string;
   title: string;
   type: PostingType;
   stage: ProjectStage;

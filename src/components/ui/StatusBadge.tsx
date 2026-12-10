@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Chip } from "@heroui/react";
 import {
   AlertTriangle,
   Ban,
@@ -252,20 +251,18 @@ export function StatusBadge({
   const config = STATUS_MAP[status];
 
   return (
-    <Chip
-      size={size === "md" ? "md" : "sm"}
-      variant="soft"
+    <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border px-2.5 font-medium",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-pill)] border font-medium leading-none",
         size === "md"
-          ? "px-3 py-1 text-[length:var(--text-ui)]"
-          : "px-2.5 py-0.5 text-[length:var(--text-caption)]",
+          ? "px-3 py-1.5 text-[length:var(--text-caption)]"
+          : "px-2.5 py-1 text-xs",
         config.toneClass,
         className
       )}
     >
       {config.icon}
-      <Chip.Label className="leading-none">{labelOverride ?? config.label}</Chip.Label>
-    </Chip>
+      <span>{labelOverride ?? config.label}</span>
+    </span>
   );
 }

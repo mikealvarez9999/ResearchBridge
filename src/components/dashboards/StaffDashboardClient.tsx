@@ -69,7 +69,7 @@ export function StaffDashboardClient() {
         role="staff"
         heading={`CSE Office coordination, ${staffProfile?.name.split(" ")[0] ?? "Nabila"}`}
         subtitle="Publish postings on behalf of faculty, monitor applications waiting more than 5 days, and log reminders while keeping admissions decisions strictly with supervisors."
-        metaLine={`${staffProfile?.designation ?? "Program Officer, Department of CSE"} · Room ${staffProfile?.officeRoom ?? "BC 5002"} · Spring 2027`}
+        metaLine={`${staffProfile?.designation ?? "Program Officer, Department of CSE"} · Room ${staffProfile?.officeRoom ?? "BC 5002"}`}
         actions={
           <AppButton
             variant="primary"
@@ -233,7 +233,7 @@ export function StaffDashboardClient() {
                 Active department postings
               </h2>
               <span className="font-mono-id text-xs text-[var(--ink-muted)]">
-                Spring 2027
+                {snapshot.postings.length} active
               </span>
             </div>
 
@@ -246,7 +246,7 @@ export function StaffDashboardClient() {
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <StatusBadge status={posting.status} />
-                      <span className="rounded-[var(--radius-pill)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--ink-secondary)]">
+                      <span className="inline-flex items-center rounded-[var(--radius-pill)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-medium leading-none text-[var(--ink-secondary)]">
                         {posting.postedByStaffName
                           ? `Posted by ${posting.postedByStaffName} (${posting.proxyChannel === "email" ? "Email" : "In person"})`
                           : "Posted directly by faculty"}

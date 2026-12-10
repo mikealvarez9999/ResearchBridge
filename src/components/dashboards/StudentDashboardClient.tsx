@@ -223,7 +223,7 @@ export function StudentDashboardClient() {
       <RoleBannerHeader
         role="student"
         heading={`Welcome back, ${user?.name.split(" ")[0] ?? "Tahsin"}`}
-        subtitle="Review your offered supervision meeting, check transparent criteria matches across Spring 2027 postings, and keep your research channel current."
+        subtitle="Review your offered supervision meeting, check transparent criteria matches across open postings, and keep your research channel current."
         metaLine={`IUB ID ${profile?.iubId ?? "2111471"} · Semester ${profile?.semesterNumber ?? 9} · CGPA ${(profile?.cgpa ?? 3.74).toFixed(2)} · ${profile?.hoursPerWeek ?? 12} hrs/week available`}
         actions={
           <Link
@@ -320,7 +320,7 @@ export function StudentDashboardClient() {
                     id="matched-postings-heading"
                     className="font-heading text-xl font-semibold text-[var(--ink-primary)]"
                   >
-                    Matched postings for Spring 2027
+                    Matched postings
                   </h2>
                   <InlineHelpPopover
                     title="How posting matches are calculated"
@@ -384,7 +384,7 @@ export function StudentDashboardClient() {
 
             {visiblePostings.length === 0 ? (
               <div className="py-8 text-center text-sm text-[var(--ink-secondary)]">
-                No postings match this filter right now. Switch back to All to inspect every open Spring 2027 opportunity.
+                No postings match this filter right now. Switch back to All to inspect every open research opportunity.
               </div>
             ) : (
               <div className="divide-y divide-[var(--border-default)]">
@@ -463,24 +463,24 @@ export function StudentDashboardClient() {
                           {item.matchedRequiredLabels.map((label) => (
                             <span
                               key={label}
-                              className="inline-flex items-center gap-1 rounded-[var(--radius-pill)] border border-[var(--status-success-border)] bg-[var(--status-success-bg)] px-2.5 py-0.5 text-xs font-medium text-[var(--status-success-fg)]"
+                              className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--status-success-border)] bg-[var(--status-success-bg)] px-2.5 py-1 text-xs font-medium leading-none text-[var(--status-success-fg)]"
                             >
-                              <CheckCircle2 className="size-3" strokeWidth={1.75} aria-hidden="true" />
-                              {label}
+                              <CheckCircle2 className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                              <span>{label}</span>
                             </span>
                           ))}
                           {item.missingRequiredLabels.map((label) => (
                             <span
                               key={label}
-                              className="rounded-[var(--radius-pill)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--ink-muted)]"
+                              className="inline-flex items-center rounded-[var(--radius-pill)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-medium leading-none text-[var(--ink-muted)]"
                             >
                               Missing: {label}
                             </span>
                           ))}
                           {posting.circularPdf ? (
-                            <span className="inline-flex items-center gap-1 rounded-[var(--radius-pill)] border border-[var(--status-info-border)] bg-[var(--status-info-bg)] px-2.5 py-0.5 text-xs font-medium text-[var(--status-info-fg)]">
-                              <FileText className="size-3" strokeWidth={1.75} aria-hidden="true" />
-                              Circular PDF
+                            <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--status-info-border)] bg-[var(--status-info-bg)] px-2.5 py-1 text-xs font-medium leading-none text-[var(--status-info-fg)]">
+                              <FileText className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                              <span>Circular PDF</span>
                             </span>
                           ) : null}
                         </div>
@@ -687,9 +687,7 @@ export function StudentDashboardClient() {
         onOpenChange={setChannelModalOpen}
         title={activeChannel?.title ?? "Research channel"}
         subtitle={
-          activeChannel
-            ? `${activeChannel.facultyName} · ${activeChannel.semester}`
-            : undefined
+          activeChannel ? `Supervisor: ${activeChannel.facultyName}` : undefined
         }
         size="md"
       >

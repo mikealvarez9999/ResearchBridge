@@ -144,7 +144,7 @@ export function FacultyDashboardClient() {
         role="faculty"
         heading={`Welcome back, ${facultyProfile?.name ?? "Dr. Farhana Hossain"}`}
         subtitle="Manage your live availability, triage unread applicants with criteria breakdowns, and coordinate active and ongoing research students."
-        metaLine={`${facultyProfile?.designation ?? "Associate Professor"} · Room ${facultyProfile?.officeRoom ?? "BC 5014"} · Spring 2027`}
+        metaLine={`${facultyProfile?.designation ?? "Associate Professor"} · Room ${facultyProfile?.officeRoom ?? "BC 5014"}`}
         actions={
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-card)] px-2.5 py-1.5">
             <AvailabilityToggle
@@ -342,7 +342,7 @@ export function FacultyDashboardClient() {
                 id="faculty-postings-heading"
                 className="font-heading text-xl font-semibold text-[var(--ink-primary)]"
               >
-                Your Spring 2027 postings
+                Your research postings
               </h2>
               <span className="font-mono-id text-xs text-[var(--ink-muted)]">
                 {myPostings.length} postings
