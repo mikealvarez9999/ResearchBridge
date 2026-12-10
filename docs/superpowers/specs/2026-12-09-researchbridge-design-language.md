@@ -10,14 +10,20 @@
 
 ## 1. Design Intent & Brand Personality
 
-**Aesthetic Direction: Warm Approachable Campus**
+**Aesthetic Direction: Sleek Modern IUB Academic**
 
-ResearchBridge lowers the psychological and logistical barrier between Independent University, Bangladesh (IUB) CSE students and faculty supervisors. Most university portals feel bureaucratic, cramped, or intimidating to junior students. ResearchBridge counters that with:
+ResearchBridge lowers the psychological and logistical barrier between Independent University, Bangladesh (IUB) CSE students and faculty supervisors while carrying an unmistakable, modern resemblance to IUB's institutional colors (`https://iub.ac.bd/news-and-events/brand-kit`).
 
-* **Calm warm-stone surfaces** instead of harsh stark-white clinical tables.
-* **Deep Teal primary accents** that signal academic focus and trustworthiness without mimicking legacy university portal clichés.
-* **Softer rounded geometry** (`10px`-`16px` cards and controls) paired with crisp `1px` borders for clear affordance without drop-shadow clutter.
-* **Warm editorial serif headings (`Newsreader`)** paired with clean humanist UI typography (`Manrope`) and sharp monospace academic identifiers (`JetBrains Mono`), making long abstracts, meeting notes, and structured requirements calm and scannable.
+**Color DNA vs. Anti-Reference (Critical Distinction):**
+* **What we adopt from IUB:** IUB's official **Royal Indigo (`#2F3391`)**, soft **Ice-Indigo tint (`#EDF1FF`)**, **Midnight Navy ink (`#04062D`)**, and restrained accents drawn from the IUB crest's **Torch Amber (`#F7941D`)** and **Torch Plum (`#812990`)**.
+* **What we explicitly reject from the legacy `iub.ac.bd` site:** Heavy full-width solid `#2F3391` navigation bars and footers, flat boxy `#F7F7F7` gray containers, cluttered multi-row top headers, and small-caps `Alegreya` nav links. ResearchBridge looks like a sleek, contemporary product workspace (airy surfaces, sharp typography, crisp `1px` borders, quiet motion), never a legacy university portal.
+
+Key visual pillars:
+* **Airy indigo-tinted alabaster surfaces (`#F7F8FC`)** and pure white elevated cards (`#FFFFFF`) in Light mode, paired with a **sleek midnight-navy Dark mode (`#0B0D1C`)** derived from IUB's `#04062D` ink.
+* **IUB Royal Indigo (`#2F3391`)** as the primary action, link, and active-navigation accent (scoring `10.48:1` WCAG AAA with white text), softened by `#EDF1FF` active pills and hover states.
+* **Restrained crest warmth (`#F7941D` Torch Amber and `#812990` Torch Plum):** Amber provides subtle warmth for pending/attention indicators and duotone landing accents; Plum is strictly capped at `<= 5%` visual budget (reserved for Senior Project `CSE 498/499` track badges and minimal crest-inspired accents, never generic purple UI sprawl).
+* **Crisp rounded geometry** (`10px`-`14px` cards and controls) paired with indigo-tinted `1px` hairline borders (`#E2E6F3`) and whisper-light shadows for clear affordance without clutter.
+* **Editorial serif headings (`Newsreader`)** paired with clean humanist UI typography (`Manrope`) and sharp monospace academic identifiers (`JetBrains Mono`), making long abstracts, meeting notes, and structured requirements calm and scannable.
 * **Restrained duotone line-art illustrations** strictly for `00 Landing`, first-login onboarding, and empty states (zero decorative clutter inside active data workflows, satisfying Nielsen H-8 and Norman/Ortony/Revelle's Emotional Model).
 
 ### Voice, Tone & Microcopy (Reeves & Nass + Shneiderman Section 4)
@@ -53,10 +59,11 @@ Layer 3: Component tokens (HeroUI v3 & app wrapper bindings) -> src/styles/token
 
 | Family | Scale & Values | Usage |
 | :--- | :--- | :--- |
-| **Warm Stone** | `50: #FAF8F5`, `100: #F2EFEA`, `200: #E5E0D8`, `300: #D1C9BE`, `400: #A8A095`, `500: #78716C`, `600: #57534E`, `700: #44403C`, `800: #282522`, `850: #1E1C1A`, `900: #141312`, `950: #0C0B0A` | Surfaces, hairline borders, and neutral ink across Light and Dark modes |
-| **Deep Teal (Brand)** | `50: #F0FDFA`, `100: #E6F4F1`, `200: #B2E0D8`, `300: #5EEAD4`, `400: #2DD4BF`, `500: #14B8A6`, `600: #0D9488`, `700: #0F766E`, `800: #115E59`, `900: #134E4A`, `950: #042F2E`, `hc: #004447` | Primary actions, active navigation markers, links, focus indicators |
+| **IUB Slate (Indigo Neutrals)** | `50: #F7F8FC`, `100: #EEF1FA`, `150: #EDF1FF` (IUB `primary2`), `200: #E2E6F3`, `300: #CBD1E6`, `400: #9DA5C4`, `500: #6E7699`, `600: #464B6B`, `700: #272C4F`, `800: #1C203D`, `850: #13162B`, `900: #0B0D1C`, `950: #04062D` (IUB midnight ink) | Airy Light surfaces, hairline borders, crisp navy ink, and sleek midnight Dark surfaces |
+| **IUB Royal Indigo (Primary)** | `50: #F5F7FF`, `100: #EDF1FF`, `200: #D8E0FF`, `300: #B4C1FF`, `400: #8A94FF`, `500: #5B63D6`, `600: #3D42B0`, `700: #2F3391` (IUB official primary), `800: #232673`, `900: #181B54`, `950: #07091F`, `hc: #1B1E6E` | Primary actions, active navigation markers, links, focus indicators |
+| **IUB Torch Amber (Warmth)** | `50: #FFF6EB`, `200: #FDE0B6`, `400: #FBBF24`, `500: #F7941D` (IUB crest flame), `700: #9A4A00`, `900: #5C2B00`, `hc: #6E3200` | Pending, Awaiting sign-off, Unread >5 days, Returned for changes, restrained duotone warmth |
+| **IUB Torch Plum (Track Accent)** | `50: #FAF0FC`, `200: #E9C6F0`, `400: #D98AE6`, `500: #812990` (IUB crest flame), `700: #6F1F7D`, `900: #3D1047`, `hc: #541261` | Strictly capped (`<= 5%` budget): Senior Project (`CSE 498/499`) track pill and subtle illustration accents |
 | **Semantic Green** | `50: #F0FDF4`, `200: #BBF7D0`, `400: #4ADE80`, `700: #15803D`, `900: #14532D`, `hc: #005221` | Accepted, Signed off, Approved, Active Senior Project |
-| **Semantic Amber** | `50: #FFFBEB`, `200: #FDE68A`, `400: #FBBF24`, `700: #B45309`, `900: #78350F`, `hc: #6E3200` | Pending, Awaiting sign-off, Unread >5 days, Returned for changes |
 | **Semantic Crimson** | `50: #FEF2F2`, `200: #FECACA`, `400: #F87171`, `700: #B91C1C`, `900: #7F1D1D`, `hc: #8B0000` | Declined, Destructive confirmation, Overdue deadline, Validation error |
 | **Semantic Cobalt** | `50: #EFF6FF`, `200: #BFDBFE`, `400: #60A5FA`, `700: #1D4ED8`, `900: #1E3A8A`, `hc: #002D85` | Shortlisted, Appointment offered, Info banner, Admin-posted badge |
 
@@ -64,29 +71,31 @@ Layer 3: Component tokens (HeroUI v3 & app wrapper bindings) -> src/styles/token
 
 Theme state is controlled via `next-themes` with `attribute="data-theme"` on `<html>` (`light` default, `dark`, `high-contrast`), plus `suppressHydrationWarning` to prevent SSR hydration mismatch.
 
-| Semantic Token | Light (`default`, WCAG AA+) | Dark (`[data-theme="dark"]`, WCAG AA+) | High-Contrast (`[data-theme="high-contrast"]`, WCAG AAA >= 7:1) |
+| Semantic Token | Light (`default`, WCAG AA+/AAA) | Dark (`[data-theme="dark"]`, WCAG AA+/AAA) | High-Contrast (`[data-theme="high-contrast"]`, WCAG AAA >= 7:1) |
 | :--- | :--- | :--- | :--- |
-| `--surface-canvas` | `#FAF8F5` (Stone 50) | `#141312` (Stone 900) | `#FFFFFF` |
-| `--surface-card` | `#FFFFFF` | `#1E1C1A` (Stone 850) | `#FFFFFF` |
-| `--surface-subtle` | `#F2EFEA` (Stone 100) | `#282522` (Stone 800) | `#F4F4F4` |
-| `--surface-overlay` | `#FFFFFF` | `#282522` (Stone 800) | `#FFFFFF` |
-| `--ink-primary` | `#1C1917` (16.8:1 on canvas) | `#F5F3EF` (15.2:1 on card) | `#000000` (21:1) |
-| `--ink-secondary` | `#57534E` (7.0:1 on canvas) | `#B8B2AA` (8.2:1 on card) | `#1A1A1A` (17.4:1) |
-| `--ink-muted` | `#6B6560` (5.5:1 on canvas) | `#9C968E` (5.8:1 on card) | `#262626` (15.1:1) |
-| `--border-default` | `#E5E0D8` (`1px`) | `#35312D` (`1px`) | `#000000` (`2px`) |
-| `--border-strong` | `#C7BFB4` (`1px`) | `#524C46` (`1px`) | `#000000` (`2px`) |
-| `--accent-primary` | `#0F766E` (5.47:1 w/ white) | `#2DD4BF` (10.7:1 w/ `#042F2E`) | `#004447` (11.1:1 w/ white) |
-| `--accent-primary-hover` | `#115E59` (7.64:1 w/ white) | `#5EEAD4` | `#002D30` |
-| `--accent-primary-fg` | `#FFFFFF` | `#042F2E` | `#FFFFFF` |
-| `--accent-soft` | `#E6F4F1` | `#113230` | `#E0F2F1` (with `2px solid #004447`) |
-| `--accent-soft-fg` | `#115E59` | `#5EEAD4` | `#002D30` |
+| `--surface-canvas` | `#F7F8FC` (IUB Slate 50) | `#0B0D1C` (IUB Slate 900) | `#FFFFFF` |
+| `--surface-card` | `#FFFFFF` | `#13162B` (IUB Slate 850) | `#FFFFFF` |
+| `--surface-subtle` | `#EEF1FA` (IUB Slate 100) | `#1C203D` (IUB Slate 800) | `#F4F4F4` |
+| `--surface-overlay` | `#FFFFFF` | `#1C203D` (IUB Slate 800) | `#FFFFFF` |
+| `--ink-primary` | `#0B0E2E` (17.72:1 on canvas) | `#F3F5FC` (16.37:1 on card) | `#000000` (21:1) |
+| `--ink-secondary` | `#464B6B` (7.98:1 on canvas) | `#B4B9D6` (9.22:1 on card) | `#1A1A1A` (17.4:1) |
+| `--ink-muted` | `#5E6487` (5.42:1 on canvas) | `#8E95BA` (6.08:1 on card) | `#262626` (15.1:1) |
+| `--border-default` | `#E2E6F3` (`1px`) | `#272C4F` (`1px`) | `#000000` (`2px`) |
+| `--border-strong` | `#CBD1E6` (`1px`) | `#3C4373` (`1px`) | `#000000` (`2px`) |
+| `--accent-primary` | `#2F3391` (10.48:1 w/ white) | `#8A94FF` (7.27:1 w/ `#07091F`) | `#1B1E6E` (14.41:1 w/ white) |
+| `--accent-primary-hover` | `#232673` (13.16:1 w/ white) | `#A5AEFF` | `#11134D` |
+| `--accent-primary-fg` | `#FFFFFF` | `#07091F` | `#FFFFFF` |
+| `--accent-soft` | `#EDF1FF` (IUB `primary2`) | `#1C2152` | `#E8ECFF` (with `2px solid #1B1E6E`) |
+| `--accent-soft-fg` | `#25287A` (11.20:1 on soft) | `#C4CCFF` (9.67:1 on soft) | `#141757` (13.86:1 on soft) |
+| `--accent-warm-bg / fg` | `#FFF6EB` / `#9A4A00` (5.85:1) | `#2E1E0B` / `#FBBF24` | `#FFFFFF` / `#6E3200` (`2px` border) |
+| `--accent-track-bg / fg` | `#FAF0FC` / `#6F1F7D` (8.73:1) | `#2B1433` / `#E5A8F0` | `#FFFFFF` / `#541261` (`2px` border) |
 | `--status-success-bg / fg` | `#F0FDF4` / `#15803D` | `#0E2918` / `#4ADE80` | `#FFFFFF` / `#005221` (`2px` border) |
-| `--status-warning-bg / fg` | `#FFFBEB` / `#B45309` | `#2E2008` / `#FBBF24` | `#FFFFFF` / `#6E3200` (`2px` border) |
+| `--status-warning-bg / fg` | `#FFF6EB` / `#9A4A00` | `#2E1E0B` / `#FBBF24` | `#FFFFFF` / `#6E3200` (`2px` border) |
 | `--status-danger-bg / fg` | `#FEF2F2` / `#B91C1C` | `#2F1012` / `#F87171` | `#FFFFFF` / `#8B0000` (`2px` border) |
 | `--status-info-bg / fg` | `#EFF6FF` / `#1D4ED8` | `#0E1F3D` / `#60A5FA` | `#FFFFFF` / `#002D85` (`2px` border) |
-| `--focus-ring` | `2px solid #0F766E` (`2px` offset) | `2px solid #5EEAD4` (`2px` offset) | `3px solid #000000` (`2px` offset) |
+| `--focus-ring` | `2px solid #2F3391` (`2px` offset) | `2px solid #8A94FF` (`2px` offset) | `3px solid #000000` (`2px` offset) |
 
-**Intentional Polarity Shift Rule:** Light mode delivers Warm Approachable Campus aesthetics at WCAG AA+. `[data-theme="high-contrast"]` swaps strictly through CSS variables to pure `#FFFFFF` surfaces, `#000000` ink, `2px` explicit borders on cards/inputs/badges, and `>= 9.4:1` status inks with **zero JSX branching**.
+**Intentional Polarity Shift Rule:** Light mode delivers Sleek Modern IUB Academic aesthetics at WCAG AA+/AAA (`#2F3391` on white exceeds 10:1). `[data-theme="high-contrast"]` swaps strictly through CSS variables to pure `#FFFFFF` surfaces, `#000000` ink, `2px` explicit borders on cards/inputs/badges, and `>= 9.4:1` status inks with **zero JSX branching**.
 
 ### 2.3 Layer 3: Component Tokens & CSS Cascade Order
 
@@ -108,8 +117,8 @@ Key Layer 3 component bindings mapped in `component.css`:
 * `--radius-card: 0.875rem` (`14px`, cards/panels/modals)
 * `--radius-pill: 9999px` (skill tags, status badges, filter chips)
 * `--border-width-surface`: `1px` in Light/Dark, `2px` in High-Contrast
-* `--shadow-card`: `0 1px 2px rgb(28 25 23 / 0.05)` in Light, `none` in Dark and High-Contrast
-* `--shadow-overlay`: `0 12px 32px rgb(28 25 23 / 0.12)` in Light, `0 12px 32px rgb(0 0 0 / 0.45)` in Dark, `none` (with `2px solid #000000`) in High-Contrast
+* `--shadow-card`: `0 1px 2px rgb(4 6 45 / 0.05)` in Light, `none` in Dark and High-Contrast
+* `--shadow-overlay`: `0 12px 32px rgb(4 6 45 / 0.12)` in Light, `0 12px 32px rgb(0 0 0 / 0.50)` in Dark, `none` (with `2px solid #000000`) in High-Contrast
 
 ---
 
@@ -216,7 +225,7 @@ Every pull request and screen review MUST verify compliance against [hci_princip
 | **2. Steve Krug** | Don't Make Me Think; 8 Dimensions; Novice/Casual/Expert tiers | Guided inline checklists & contextual popovers for **novices** (`S1` incomplete-profile prompt, `S11` unlock roadmap); clear sidebar/tab hierarchy for **casual users**; `Cmd/Ctrl+K` command palette + keyboard shortcuts (`/` to search, `n` for new task in workspace, `Esc` to close) for **frequent/expert users**. |
 | **3. Jakob Nielsen** | H-1 through H-10 | **H-1:** Skeletons, progress bars (`4 of 10 milestones`), auto-save timestamps (`Draft saved 12s ago`). **H-2:** IUB CSE domain terminology (`CSE 498/499`, `Supervisor`, `SoD`, `Defence`), zero raw DB UUIDs in UI. **H-3:** Student `Withdraw application`, `Cancel`/`Back` on all forms, `Undo` toast on task moves & draft discards, cancel trigger on any operation >10s. **H-4:** Shared vocabulary & HeroUI v3 wrappers. **H-5:** Explicit `ConfirmActionDialog` before Accept, Decline, Close Posting, Remove Member, Mark Complete, Approve/Return Stage 2. **H-6:** Visible filter chips, auto-attached profile preview on `S4`, inline formatting hints. **H-7:** `Cmd/Ctrl+K`, keyboard shortcuts, posting duplication (`F2`). **H-8:** Zero decorative noise or wireframe yellow NOTE banners in production UI. **H-9:** Centralized Shneiderman error mapper with recovery actions. **H-10:** Click/focus `InlineHelpPopover` on `CSE 498/499`, `Authorship`, `Stage 1/2 unlock`, and `Link sharing`. |
 | **4. Ben Shneiderman** | Error Message Guidelines | Centralized `src/lib/errors/user-messages.ts` maps all Zod, Better Auth, Postgres, and network failures to polite, neutral, actionable copy; on-blur validation on all forms; auto-saved drafts on `S6` and `S12`. |
-| **5. Emotional & Social** | Calm affect & Social etiquette | Warm stone + Deep Teal calm palette, generous whitespace, zero dead links, zero patronizing pop-ups, respectful institutional phrasing. |
+| **5. Emotional & Social** | Calm affect & Social etiquette | Airy alabaster + IUB Royal Indigo (`#2F3391`) + restrained Torch Amber calm palette, generous whitespace, zero dead links, zero patronizing pop-ups, respectful institutional phrasing. |
 | **6. Microsoft Inclusive** | Permanent, temporary, situational barriers | Zero mouse-only hover interactions; zero color-only indicators; `44px` touch targets for one-handed mobile use; full keyboard navigation; built-in WCAG AAA High-Contrast mode (`data-theme="high-contrast"`). |
 | **7. Universal Design** | All 7 Principles | Identical capability across mouse, keyboard, touch, and screen readers (VoiceOver, NVDA, TalkBack via React Aria); semantic landmarks (`<header>`, `<nav>`, `<main>`, `<h1>`-`<h3>`), skip-to-content link, `aria-live` status updates. |
 | **8. Multimodal & Input** | Midas Touch, Sensory Redundancy, Voice/Audio Scope | Passive hover/focus never triggers state changes (Midas Touch); visual states paired with ARIA live announcements and icons. **Explicit v1 Scope Boundary:** Voice/speech 6-stage controls and non-vocal audio earcons are intentionally deferred to v2 (documented in HCI evaluation notes); if added in v2, all 6 stages and mute/volume controls are mandatory. |

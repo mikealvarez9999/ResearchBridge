@@ -31,7 +31,7 @@ This file is the binding engineering contract for every human developer and AI c
 * **NO `<HeroUIProvider>`:** Wire SPA navigation with `<RouterProvider navigate={router.push}>` from `@heroui/react` and `<ThemeProvider attribute="data-theme" defaultTheme="light" themes={["light", "dark", "high-contrast"]}>` from `next-themes`.
 * **HeroUI v3 Compound APIs:** Use `useOverlayState` (never v2 `useDisclosure`), compound slots (`Modal.Backdrop`, `Table.Content`, `Tabs.List`), and ALWAYS pass `id` + `textValue` separately from React `key` on collection items (`Select`, `Dropdown`, `ListBox`, `Table`).
 * **Use App Wrappers:** Prefer `src/components/ui/` wrappers (`AppButton`, `AppModal`, `ConfirmActionDialog`, `AppTable`, `AppSelect`, `AppDatePicker`, `StatusBadge`, `InlineHelpPopover`) over repeating raw HeroUI boilerplate.
-* **Zero Hardcoded Colors in JSX:** Never write raw hex/RGB values or Tailwind palette colors (`bg-teal-700`, `text-gray-500`) directly in feature components. Use only Layer 2/3 semantic tokens (`bg-[var(--surface-card)]`, `text-[var(--ink-primary)]`, or mapped Tailwind theme tokens) so Light, Dark, and WCAG AAA High-Contrast modes stay consistent.
+* **Zero Hardcoded Colors in JSX:** Never write raw hex/RGB values or Tailwind palette colors (`bg-indigo-800`, `text-gray-500`) directly in feature components. Use only Layer 2/3 semantic tokens (`bg-[var(--surface-card)]`, `text-[var(--ink-primary)]`, or mapped Tailwind theme tokens) so Light, Dark, and WCAG AAA High-Contrast modes stay consistent.
 * **Mandatory CSS Cascade Order in `src/app/globals.css`:** `@import "tailwindcss";` -> `@import "@heroui/styles";` -> `primitive.css` -> `semantic.css` -> `component.css`.
 
 ## 5. Security, RBAC & Data Integrity Non-Negotiables

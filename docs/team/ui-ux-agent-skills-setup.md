@@ -249,7 +249,7 @@ ck init -g --kit marketing
 | `design-taste-frontend` | `Leonxlnx/taste-skill` | Anti-slop layout restraint, typography hierarchy, micro-interactions, browser gate |
 | `design-system` | ClaudeKit (MIT) | 3-layer CSS tokens (`primitive -> semantic -> component`), spacing/type scales, token scripts |
 | `ui-styling` | ClaudeKit (MIT) | Responsive layouts, dark/high-contrast theming, component state specs (apply with HeroUI v3) |
-| `brand` | ClaudeKit | Brand voice, Warm Approachable Campus identity, messaging consistency |
+| `brand` | ClaudeKit | Brand voice, Sleek Modern IUB Academic identity, messaging consistency |
 | `design` | ClaudeKit (MIT) | Umbrella skill for brand identity, tokens, icons, banners, and slide decks |
 | `banner-design` | ClaudeKit (MIT) | Hero/banner art direction for `00 Landing` and demo assets |
 | `slides` | ClaudeKit | HTML presentations with Chart.js and design tokens for capstone/HCI defense |
