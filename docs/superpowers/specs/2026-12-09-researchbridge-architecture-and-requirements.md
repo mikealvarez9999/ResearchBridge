@@ -1,8 +1,8 @@
 # ResearchBridge System Architecture, Domain Contracts & Requirements Specification
 
-* **Version:** 1.0 (Baseline Specification)
-* **Date:** 2026-12-09
-* **Status:** Draft for Approval (Pre-Implementation)
+* **Version:** 1.1 (Updated 2026-12-11 - Frontend-First Prototype Scope + Faculty Review Additions)
+* **Date:** 2026-12-09 (Addendum: 2026-12-11)
+* **Status:** Approved Scope Addendum (See Section 9)
 * **Author:** mikealvarez9999
 * **Companion Documents:**
   * Visual Design Language & HCI Matrix: [2026-12-09-researchbridge-design-language.md](./2026-12-09-researchbridge-design-language.md)
@@ -251,3 +251,28 @@ Build vertically so every milestone ships a working, tested end-to-end slice:
 * Exact Drizzle migration filenames, seed dataset personas/titles for Demo Mode, and Zod schema file decomposition inside `src/lib/validators/`.
 * Choice of email template library (`react-email` vs. typed HTML string builders) for Resend templates, provided both HTML and plain-text versions include the direct deep link and pass Demo Mail Inspector rendering.
 * Internal folder grouping for Server Actions (`actions.ts` colocated per route vs. `src/server/actions/`), provided every action starts with a guard from `src/lib/auth/guards.ts` and maps errors through `src/lib/errors/user-messages.ts`.
+
+---
+
+## 9. v1.1 Scope & Architecture Addendum (2026-12-11)
+
+Following faculty prototype review and inspection of the high-fidelity Figma reference (`aTWBkaIFdD4mvBjeV3qfXX`), the following refinements take precedence over conflicting v1.0 baseline items:
+
+1. **v1.1 Scope Alignment (Prototype + Lightweight Communication Channel):**
+   * v1.1 delivers all functionalities from the 26-screen prototype plus a **lightweight Faculty-Student Communication Channel** (`/channels/[projectId]`, `/student/channels`, `/faculty/channels`) automatically provisioned when a faculty accepts an applicant, accepts an idea proposal, or adds an ongoing student.
+   * Full Shared Workspace tabs (`Milestones`, `Tasks` Kanban, `Meeting notes`, `Files & links`, `Members`) and the 2-stage **Senior Project (`CSE 498/499`)** unlock and `S13` defence workflows are deferred to v2.
+   * Database tables (`projects`, `project_members`, `channel_messages`, `channel_links`) are structured so v2 workspace tabs attach to `projects.id` without breaking migrations.
+2. **Role Naming Alignment (`Staff`):**
+   * The third user role is consistently labeled **Staff** (`/staff/*`, CSE Office personnel posting on behalf of busy faculty and nudging faculty on waiting applicants).
+   * Staff accounts retain read-only visibility into applicants (`Mark faculty updated` audit logging) and are strictly blocked from Accept/Decline decisions and from the Faculty-only AI PDF Circular Import endpoint.
+3. **System-Side Criteria Verification & Exceptional Enrolment:**
+   * `evaluateEligibility(student, posting)` deterministically evaluates Minimum CGPA, Required Courses, Required & Preferred Skills, and Weekly Hours Availability, surfacing a transparent match score, tier (`eligible | partial | unmet`), and per-criterion breakdown on `S3`, `S4`, `F4`, and `F5`.
+   * When an applicant has `tier !== 'eligible'`, Faculty may still admit them via **Exceptional Enrolment** (`enrolmentType: 'exceptional'`), which requires an explicit non-empty `exceptionalReason` captured in a confirmation modal and logged to `audit_events`.
+4. **Faculty Ongoing Research Students Intake (`/faculty/students`):**
+   * Faculty can onboard students who are already midway through ongoing research by 7-digit IUB ID or `@iub.edu.bd` email, topic, type, current stage, and start semester.
+   * If the student has not yet signed in, an `invited` user record and active project channel are created and auto-bind to the real Google OAuth account on first `@iub.edu.bd` sign-in.
+5. **Faculty-Only AI PDF Circular Auto-Import & Supabase Storage (`posting-circulars`):**
+   * `POST /api/postings/import-pdf` is strictly gated to `faculty` (`403` for Staff and Students), validates `%PDF-` magic bytes and `<= 10 MB` size, stores the original PDF in Supabase Storage (`posting-circulars` bucket, isolated under `demo/<demoSessionId>/` in Demo Mode), and invokes **Google Gemini 2.5 Flash (`gemini-2.5-flash`)** via Vercel AI SDK (`ai` + `@ai-sdk/google`) with `generateObject` + Zod schema validation.
+   * Postings store `circularPdfPath` and `circularPdfName` so students can view/download the original circular from `S3 Project Details` via an authenticated route (`GET /api/postings/[postingId]/circular`).
+6. **Frontend-First 6-Phase Delivery Order:**
+   * Supersedes the backend-first M1-M4 sequence in Section 6. Execution proceeds through **Phases 0-1 (Native)** -> **Phases 2-5 (Subagent-Driven)** using a typed `ResearchBridgeRepository` abstraction (`src/lib/data/`) so all UI/HCI flows are verified in-browser before production Supabase/Better Auth/Gemini wiring in Phase 4. See [2026-12-11-researchbridge-phased-implementation.md](../plans/2026-12-11-researchbridge-phased-implementation.md).

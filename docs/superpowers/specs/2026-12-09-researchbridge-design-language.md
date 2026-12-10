@@ -1,8 +1,8 @@
 # ResearchBridge Design Language & UI Specification
 
-* **Version:** 1.0 (Baseline Specification)
-* **Date:** 2026-12-09
-* **Status:** Draft for Approval (Pre-Implementation)
+* **Version:** 1.1 (Updated 2026-12-11 - Faculty Review UX & Anti-Slop Dashboard Standards)
+* **Date:** 2026-12-09 (Addendum: 2026-12-11)
+* **Status:** Approved Design Addendum (See Section 9)
 * **Author:** mikealvarez9999
 * **Scope:** Visual identity, three-layer design token architecture, typography, HeroUI v3 + Tailwind CSS v4 component standards, responsive layout rules, and binding HCI compliance rules ([hci_principles.md](../../../hci_principles.md)).
 
@@ -237,3 +237,23 @@ Every pull request and screen review MUST verify compliance against [hci_princip
 
 * Exact SVG paths for the restrained duotone illustrations on `00 Landing`, onboarding, and empty states (must use `var(--accent-primary)` and `var(--surface-subtle)` CSS variables so they adapt across Light, Dark, and High-Contrast themes).
 * Micro-layout spacing fine-tuning inside card interiors, provided the `4px` grid, `44px` mobile hit targets, `16px+` destructive spacing, and WCAG contrast invariants pass automated `axe-core` checks.
+
+---
+
+## 9. v1.1 Visual & Interaction Addendum (2026-12-11)
+
+Incorporating faculty review feedback on the initial high-fidelity prototype (`aTWBkaIFdD4mvBjeV3qfXX`), the following visual and interaction standards are binding across all v1.1 screens:
+
+1. **Anti-Slop Editorial Dashboards (No 4-KPI-Card Grids):**
+   * Generic 4-card KPI metric rows (`Applications | Proposals | Active | Saved`) are **banned** on `Student Home`, `Faculty Home`, and `Staff Home`.
+   * Dashboards use attention-weighted editorial layouts: a prominent **Current Role Header/Badge** (`Student · CSE`, `Faculty Supervisor · CSE`, `Department Staff · CSE`), 1-2 high-impact priority focus cards with clear `Newsreader` + `Manrope` typography (large scannable figures and decisive next actions, never dense generic prose), and live action queues.
+2. **Animated Collapsible Navigation:**
+   * `AppShell` uses `motion/react` (`LazyMotion` + `<MotionConfig reducedMotion="user">`) to smoothly animate desktop sidebar collapse/expansion (`248px` expanded / `68px` icon rail) and mobile drawer transitions, honoring `prefers-reduced-motion`.
+3. **Zero Awkward Empty Spaces (Purposeful Fillers):**
+   * Sparse or empty regions must never leave large blank canvas voids. Use `EmptyStateCard` and contextual side-rail modules (Profile Readiness checklist, Upcoming Deadlines/Meetings strip, Active Semester Spotlight) to keep every viewport balanced and helpful.
+4. **Lazy Loading & Geometry-Matched Skeletons:**
+   * Every async route and data panel must pair `<Suspense>` streaming boundaries and `loading.tsx` with geometry-matched shimmer skeletons (`Skeletons.tsx`), and lazy-load heavy secondary drawers/modals via `next/dynamic`.
+5. **Active Human-AI Interaction Compliance (`hci_principles.md` Section 9, `G1`-`G11`):**
+   * Because v1.1 introduces Faculty AI PDF Circular Auto-Import (`gemini-2.5-flash`), the import studio must display: `G1` clear capability scope, `G2` per-field confidence badges and "Not found in circular" prompts, `G8` 1-click discard/reset, `G9` mandatory inline faculty review/editing before publishing, `G11` source-quote citations explaining why each field was populated, and a cancelable progress indicator (Nielsen H-3).
+6. **Mandatory `/impeccable` Phase Gates:**
+   * Every implementation phase concludes with an `/impeccable` critique, layout/typography/contrast audit, and `@axe-core/playwright` verification across Light, Dark, and High-Contrast themes at desktop and mobile (`390px`) viewports.
