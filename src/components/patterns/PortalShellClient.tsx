@@ -73,10 +73,10 @@ export function PortalShellClient({
           icon: <Home className="size-4" strokeWidth={1.75} />,
         },
         {
-          id: "student-matched",
-          label: "Matched postings",
-          shortLabel: "Postings",
-          href: "/student#matched-postings",
+          id: "student-browse",
+          label: "Browse projects",
+          shortLabel: "Browse",
+          href: "/student/browse",
           icon: <Compass className="size-4" strokeWidth={1.75} />,
         },
         {
@@ -106,7 +106,7 @@ export function PortalShellClient({
           id: "student-profile",
           label: "Profile & setup",
           shortLabel: "Profile",
-          href: "/onboarding",
+          href: "/student/profile",
           icon: <UserCircle className="size-4" strokeWidth={1.75} />,
         },
       ];

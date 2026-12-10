@@ -24,6 +24,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { notifyToast } from "@/components/ui/ToastRegion";
 import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
+import { evaluateEligibility } from "@/lib/eligibility/evaluate";
 import { mapUserError } from "@/lib/errors/user-messages";
 import { formatShortDate, formatTime24To12 } from "@/lib/format";
 import type { Posting } from "@/lib/types/domain";
@@ -38,11 +39,8 @@ const TYPE_LABELS: Record<Posting["type"], string> = {
 
 interface RankedPosting {
   posting: Posting;
-  matchedRequiredLabels: string[];
-  missingRequiredLabels: string[];
-  cgpaMet: boolean;
-  coursesMet: boolean;
-  hoursMet: boolean;
+  matchedLabels: string[];
+  missingLabels: string[];
   tier: "eligible" | "partial" | "unmet";
   score: number;
 }
@@ -65,8 +63,8 @@ export function StudentDashboardClient() {
     [snapshot.savedPostingIdsByStudent, studentId]
   );
 
-  const skillMap = useMemo(
-    () => new Map(snapshot.skills.map((s) => [s.id, s.label])),
+  const skillLabels = useMemo(
+    () => Object.fromEntries(snapshot.skills.map((s) => [s.id, s.label])),
     [snapshot.skills]
   );
 
@@ -82,58 +80,27 @@ export function StudentDashboardClient() {
   const activeChannel = myChannels[0] ?? null;
 
   const rankedPostings = useMemo<RankedPosting[]>(() => {
-    const studentSkills = new Set(profile?.skillIds ?? []);
-    const studentCourses = new Set(profile?.completedCourses ?? []);
-    const cgpa = profile?.cgpa ?? 0;
-    const hours = profile?.hoursPerWeek ?? 0;
+    const studentInput = {
+      cgpa: profile?.cgpa ?? 0,
+      hoursPerWeek: profile?.hoursPerWeek ?? 0,
+      completedCourses: profile?.completedCourses ?? [],
+      skillIds: profile?.skillIds ?? [],
+    };
 
     return snapshot.postings
       .filter((p) => p.status === "open")
       .map((posting) => {
-        const matchedRequiredLabels = posting.requiredSkillIds
-          .filter((id) => studentSkills.has(id))
-          .map((id) => skillMap.get(id) ?? id);
-        const missingRequiredLabels = posting.requiredSkillIds
-          .filter((id) => !studentSkills.has(id))
-          .map((id) => skillMap.get(id) ?? id);
-
-        const reqTotal = posting.requiredSkillIds.length;
-        const reqRatio = reqTotal > 0 ? matchedRequiredLabels.length / reqTotal : 1;
-
-        const prefMatched = posting.preferredSkillIds.filter((id) =>
-          studentSkills.has(id)
-        ).length;
-        const prefTotal = posting.preferredSkillIds.length;
-        const prefRatio = prefTotal > 0 ? prefMatched / prefTotal : 1;
-
-        const cgpaMet = !posting.minCgpa || cgpa >= posting.minCgpa;
-        const coursesMet = posting.requiredCourses.every((code) =>
-          studentCourses.has(code)
-        );
-        const hoursMet = hours >= posting.hoursPerWeek;
-
-        const score = Math.round((reqRatio * 0.8 + prefRatio * 0.2) * 100);
-        const allHardMet =
-          cgpaMet && coursesMet && hoursMet && missingRequiredLabels.length === 0;
-        const tier: RankedPosting["tier"] = allHardMet
-          ? "eligible"
-          : reqRatio >= 0.5 && cgpaMet
-            ? "partial"
-            : "unmet";
-
+        const result = evaluateEligibility(studentInput, posting, skillLabels);
         return {
           posting,
-          matchedRequiredLabels,
-          missingRequiredLabels,
-          cgpaMet,
-          coursesMet,
-          hoursMet,
-          tier,
-          score,
+          matchedLabels: result.matchedSkillLabels,
+          missingLabels: result.missingSkillLabels,
+          tier: result.tier,
+          score: result.score,
         };
       })
       .sort((a, b) => b.score - a.score);
-  }, [profile, skillMap, snapshot.postings]);
+  }, [profile, skillLabels, snapshot.postings]);
 
   const visiblePostings = useMemo(() => {
     if (postingFilter === "eligible") {
@@ -226,12 +193,20 @@ export function StudentDashboardClient() {
         subtitle="Review your offered supervision meeting, check transparent criteria matches across open postings, and keep your research channel current."
         metaLine={`IUB ID ${profile?.iubId ?? "2111471"} · Semester ${profile?.semesterNumber ?? 9} · CGPA ${(profile?.cgpa ?? 3.74).toFixed(2)} · ${profile?.hoursPerWeek ?? 12} hrs/week available`}
         actions={
-          <Link
-            href="/onboarding"
-            className="inline-flex min-h-[44px] md:min-h-[38px] items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-4 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)]"
-          >
-            Edit academic profile
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/student/browse"
+              className="inline-flex min-h-[44px] md:min-h-[38px] items-center justify-center rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-4 text-sm font-medium text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
+            >
+              Browse all projects
+            </Link>
+            <Link
+              href="/student/profile"
+              className="inline-flex min-h-[44px] md:min-h-[38px] items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-4 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)]"
+            >
+              Edit academic profile
+            </Link>
+          </div>
         }
       />
 
@@ -302,7 +277,7 @@ export function StudentDashboardClient() {
                 title="Ready to pitch your own research topic?"
                 description="Compare your coursework against open postings below, or update your profile so supervisors see your latest skills."
                 actionLabel="Update your research profile"
-                actionHref="/onboarding"
+                actionHref="/student/profile"
               />
             )}
           </div>
@@ -376,7 +351,7 @@ export function StudentDashboardClient() {
                 <span>
                   Add at least 3 skills to your profile so required skill matching reflects your real background.
                 </span>
-                <Link href="/onboarding" className="font-semibold underline">
+                <Link href="/student/profile" className="font-semibold underline">
                   Add skills now
                 </Link>
               </div>
@@ -424,7 +399,12 @@ export function StudentDashboardClient() {
                             />
                           </div>
                           <h3 className="text-[length:var(--text-card-title)] font-semibold leading-snug text-[var(--ink-primary)]">
-                            {posting.title}
+                            <Link
+                              href={`/student/projects/${posting.id}`}
+                              className="hover:text-[var(--accent-primary)] hover:underline"
+                            >
+                              {posting.title}
+                            </Link>
                           </h3>
                           <p className="text-[length:var(--text-caption)] text-[var(--ink-secondary)]">
                             {posting.facultyName} · {posting.hoursPerWeek} hrs/week · Apply by{" "}
@@ -460,7 +440,7 @@ export function StudentDashboardClient() {
 
                       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          {item.matchedRequiredLabels.map((label) => (
+                          {item.matchedLabels.map((label) => (
                             <span
                               key={label}
                               className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--status-success-border)] bg-[var(--status-success-bg)] px-2.5 py-1 text-xs font-medium leading-none text-[var(--status-success-fg)]"
@@ -469,7 +449,7 @@ export function StudentDashboardClient() {
                               <span>{label}</span>
                             </span>
                           ))}
-                          {item.missingRequiredLabels.map((label) => (
+                          {item.missingLabels.map((label) => (
                             <span
                               key={label}
                               className="inline-flex items-center rounded-[var(--radius-pill)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-medium leading-none text-[var(--ink-muted)]"
@@ -485,9 +465,17 @@ export function StudentDashboardClient() {
                           ) : null}
                         </div>
 
-                        <span className="font-mono-id text-xs text-[var(--ink-muted)]">
-                          {posting.openings - posting.filledCount} of {posting.openings} seats open
-                        </span>
+                        <div className="flex items-center gap-3">
+                          <span className="font-mono-id text-xs text-[var(--ink-muted)]">
+                            {posting.openings - posting.filledCount} of {posting.openings} seats open
+                          </span>
+                          <Link
+                            href={`/student/projects/${posting.id}`}
+                            className="inline-flex min-h-[44px] md:min-h-[36px] items-center text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+                          >
+                            View details
+                          </Link>
+                        </div>
                       </div>
                     </article>
                   );
@@ -610,9 +598,12 @@ export function StudentDashboardClient() {
                   className="flex items-start justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
                 >
                   <div className="min-w-0 flex-1 space-y-0.5">
-                    <p className="truncate font-medium text-[var(--ink-primary)]">
+                    <Link
+                      href={`/student/projects/${posting.id}`}
+                      className="block truncate font-medium text-[var(--ink-primary)] hover:text-[var(--accent-primary)] hover:underline"
+                    >
                       {posting.title}
-                    </p>
+                    </Link>
                     <p className="text-[var(--ink-muted)]">{posting.facultyName}</p>
                   </div>
                   <span className="font-mono-id inline-flex shrink-0 items-center gap-1 font-semibold text-[var(--ink-secondary)]">

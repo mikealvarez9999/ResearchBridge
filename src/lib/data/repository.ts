@@ -28,6 +28,10 @@ export interface StudentOnboardingPatch {
   completedCourses: string[];
   researchInterests: string[];
   bio?: string;
+  githubUrl?: string;
+  linkedinUrl?: string;
+  cvUrl?: string;
+  emailNotificationsEnabled?: boolean;
 }
 
 /**

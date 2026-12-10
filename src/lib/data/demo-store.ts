@@ -193,17 +193,18 @@ export class DemoStoreRepository implements ResearchBridgeRepository {
       draft.studentProfiles[userId] = {
         userId,
         iubId,
-        bio: patch.bio ?? existing?.bio ?? "",
+        bio: patch.bio !== undefined ? patch.bio : (existing?.bio ?? ""),
         cgpa: patch.cgpa,
         semesterNumber: patch.semesterNumber,
         hoursPerWeek: patch.hoursPerWeek,
         skillIds: [...patch.skillIds],
         completedCourses: [...patch.completedCourses],
         researchInterests: [...patch.researchInterests],
-        githubUrl: existing?.githubUrl,
-        linkedinUrl: existing?.linkedinUrl,
-        cvUrl: existing?.cvUrl,
-        emailNotificationsEnabled: existing?.emailNotificationsEnabled ?? true,
+        githubUrl: "githubUrl" in patch ? patch.githubUrl || undefined : existing?.githubUrl,
+        linkedinUrl: "linkedinUrl" in patch ? patch.linkedinUrl || undefined : existing?.linkedinUrl,
+        cvUrl: "cvUrl" in patch ? patch.cvUrl || undefined : existing?.cvUrl,
+        emailNotificationsEnabled:
+          patch.emailNotificationsEnabled ?? existing?.emailNotificationsEnabled ?? true,
       };
       if (user) {
         user.status = "active";

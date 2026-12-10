@@ -1,3 +1,5 @@
+import type { FundingType, PostingType, ProjectStage } from "@/lib/types/domain";
+
 /**
  * Human-friendly academic date and domain label formatters (Nielsen H-2).
  * Prevents raw ISO strings and snake_case enum keys from leaking into the UI.
@@ -86,4 +88,44 @@ const EMAIL_EVENT_LABELS: Record<string, string> = {
 
 export function formatEmailEventLabel(eventKey: string): string {
   return EMAIL_EVENT_LABELS[eventKey] ?? "Platform notification";
+}
+
+const POSTING_TYPE_LABELS: Record<PostingType, string> = {
+  thesis: "Thesis",
+  senior_project: "Senior Project",
+  research_assistant: "Research Assistant",
+  volunteer: "Volunteer Research",
+};
+
+export function formatPostingTypeLabel(type: PostingType): string {
+  return POSTING_TYPE_LABELS[type];
+}
+
+const PROJECT_STAGE_LABELS: Record<ProjectStage, string> = {
+  just_starting: "Just starting",
+  literature_review: "Literature review",
+  data_collection: "Data collection",
+  implementation: "Implementation",
+  writing: "Writing & defense",
+};
+
+export function formatProjectStageLabel(stage: ProjectStage): string {
+  return PROJECT_STAGE_LABELS[stage];
+}
+
+const FUNDING_TYPE_LABELS: Record<FundingType, string> = {
+  unpaid_credit: "Course credit / unpaid",
+  paid: "Paid stipend",
+  volunteer: "Volunteer",
+};
+
+export function formatFundingTypeLabel(funding: FundingType): string {
+  return FUNDING_TYPE_LABELS[funding];
+}
+
+export function formatFileSize(sizeBytes: number): string {
+  if (sizeBytes < 1024) return `${sizeBytes} B`;
+  const kb = sizeBytes / 1024;
+  if (kb < 1024) return `${Math.round(kb)} KB`;
+  return `${(kb / 1024).toFixed(1)} MB`;
 }

@@ -80,4 +80,30 @@ describe("DemoStoreRepository (isolated stateful IUB CSE demo store)", () => {
     expect(confirmed.status).toBe("appointment_confirmed");
     expect(confirmed.appointment?.status).toBe("confirmed");
   });
+
+  it("persists extended student profile links and notification preference", async () => {
+    const repo = createDemoStoreRepository("session-profile-patch");
+    const updated = await repo.updateStudentOnboarding("user-student-tahsin", {
+      semesterNumber: 10,
+      cgpa: 3.81,
+      hoursPerWeek: 14,
+      skillIds: ["skill-python", "skill-pytorch"],
+      completedCourses: ["CSE 203", "CSE 317"],
+      researchInterests: ["Bangla NLP"],
+      bio: "Updated research bio",
+      githubUrl: "https://github.com/tahsin-updated",
+      linkedinUrl: "https://linkedin.com/in/tahsin-updated",
+      cvUrl: "https://drive.google.com/file/d/updated-cv/view",
+      emailNotificationsEnabled: false,
+    });
+
+    expect(updated.githubUrl).toBe("https://github.com/tahsin-updated");
+    expect(updated.linkedinUrl).toBe("https://linkedin.com/in/tahsin-updated");
+    expect(updated.cvUrl).toBe("https://drive.google.com/file/d/updated-cv/view");
+    expect(updated.emailNotificationsEnabled).toBe(false);
+
+    const fetched = await repo.getStudentProfile("user-student-tahsin");
+    expect(fetched?.githubUrl).toBe("https://github.com/tahsin-updated");
+    expect(fetched?.emailNotificationsEnabled).toBe(false);
+  });
 });
