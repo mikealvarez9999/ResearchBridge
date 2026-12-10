@@ -1,7 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { FilterableList } from "@/components/patterns/FilterableList";
 import { PostingCard } from "@/components/patterns/PostingCard";
+import { ApplyProjectClient } from "@/components/student/ApplyProjectClient";
+import { StudentApplicationsClient } from "@/components/student/StudentApplicationsClient";
+import { createDemoStoreRepository } from "@/lib/data/demo-store";
 import { evaluateEligibility } from "@/lib/eligibility/evaluate";
 import type { Posting } from "@/lib/types/domain";
 
@@ -100,5 +103,168 @@ describe("PostingCard & FilterableList", () => {
     const resetBtn = screen.getByRole("button", { name: "Reset filters" });
     fireEvent.click(resetBtn);
     expect(onReset).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("ApplyProjectClient", () => {
+  beforeEach(async () => {
+    await createDemoStoreRepository().resetDemoData();
+  });
+
+  it("renders on-blur validation errors, invalid http:// URL error, and Exceptional Enrolment notice", () => {
+    render(<ApplyProjectClient postingId="post-campus-air-iot" />);
+
+    expect(
+      screen.getByText("Exceptional Enrolment notice")
+    ).toBeInTheDocument();
+
+    const motivationInput = screen.getByLabelText(
+      /Why are you interested in this project\?/i
+    );
+    fireEvent.change(motivationInput, { target: { value: "Too short" } });
+    fireEvent.blur(motivationInput);
+    expect(
+      screen.getByText(/Write at least 20 characters explaining your interest/i)
+    ).toBeInTheDocument();
+
+    const experienceInput = screen.getByLabelText(
+      /Relevant coursework, labs, or technical experience/i
+    );
+    fireEvent.change(experienceInput, { target: { value: "Short" } });
+    fireEvent.blur(experienceInput);
+    expect(
+      screen.getByText(
+        /Write at least 15 characters describing relevant coursework/i
+      )
+    ).toBeInTheDocument();
+
+    const portfolioInput = screen.getByLabelText(
+      /Portfolio, GitHub, or CV link/i
+    );
+    fireEvent.change(portfolioInput, {
+      target: { value: "http://example.com/cv" },
+    });
+    fireEvent.blur(portfolioInput);
+    expect(
+      screen.getByText(/Use a secure link that starts with https:\/\//i)
+    ).toBeInTheDocument();
+  });
+
+  it("submits a valid application and displays the confirmation view with StatusTimeline", async () => {
+    render(<ApplyProjectClient postingId="post-bangla-factcheck" />);
+
+    fireEvent.change(
+      screen.getByLabelText(/Why are you interested in this project\?/i),
+      {
+        target: {
+          value:
+            "I want to build retrieval-grounded Bangla claim verification pipelines.",
+        },
+      }
+    );
+    fireEvent.change(
+      screen.getByLabelText(
+        /Relevant coursework, labs, or technical experience/i
+      ),
+      {
+        target: {
+          value: "Implemented BM25 and dense retrieval in CSE 425.",
+        },
+      }
+    );
+    fireEvent.change(
+      screen.getByLabelText(/Portfolio, GitHub, or CV link/i),
+      { target: { value: "https://github.com/tahsin-iub/bangla-rag" } }
+    );
+    fireEvent.click(
+      screen.getByLabelText(/I confirm that my attached IUB academic record/i)
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Submit application/i })
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("heading", { name: "Application submitted" })
+      ).toBeInTheDocument();
+    });
+    expect(screen.getByText("What happens next")).toBeInTheDocument();
+    expect(
+      screen.getByRole("list", { name: "Application progress timeline" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /View my applications/i })
+    ).toHaveAttribute("href", "/student/applications");
+  });
+});
+
+describe("StudentApplicationsClient", () => {
+  beforeEach(async () => {
+    await createDemoStoreRepository().resetDemoData();
+  });
+
+  it("supports tab filtering, See message modal, and Withdraw confirmation dialog", async () => {
+    const repo = createDemoStoreRepository();
+    await repo.submitApplication({
+      postingId: "post-campus-air-iot",
+      studentId: "user-student-tahsin",
+      motivation:
+        "Interested in embedded sensor telemetry and rooftop calibration.",
+      relevantExperience: "Built MQTT sensor dashboards in CSE 309.",
+      hoursPerWeek: 10,
+    });
+
+    render(<StudentApplicationsClient />);
+
+    // Both seeded accepted app and newly submitted pending app are visible under All
+    expect(
+      screen.getAllByText(
+        "Lightweight Diabetic Retinopathy Screening for Rural Clinics"
+      ).length
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(
+        "Solar-Powered Air Quality Sensor Mesh for Bashundhara Campus"
+      ).length
+    ).toBeGreaterThan(0);
+
+    // Filter to Active tab
+    const activeTab = screen.getByRole("tab", { name: /Active/i });
+    fireEvent.click(activeTab);
+    expect(activeTab).toHaveAttribute("aria-selected", "true");
+    expect(
+      screen.queryByText(
+        "Lightweight Diabetic Retinopathy Screening for Rural Clinics"
+      )
+    ).not.toBeInTheDocument();
+
+    // Open Withdraw ConfirmActionDialog
+    const withdrawButtons = screen.getAllByRole("button", {
+      name: /^Withdraw$/i,
+    });
+    fireEvent.click(withdrawButtons[0]!);
+    expect(
+      screen.getByText("Withdraw this application?")
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Keep application" })
+    );
+
+    // Switch to Accepted tab and open See message modal
+    const acceptedTab = screen.getByRole("tab", { name: /Accepted/i });
+    fireEvent.click(acceptedTab);
+    const seeMessageButtons = screen.getAllByRole("button", {
+      name: /See message/i,
+    });
+    fireEvent.click(seeMessageButtons[0]!);
+    expect(
+      screen.getByText(/Message from Dr\. Farhana Hossain/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Strong PyTorch background and clear clinical framing/i
+      )
+    ).toBeInTheDocument();
   });
 });

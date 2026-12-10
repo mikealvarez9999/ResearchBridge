@@ -69,6 +69,8 @@ export function formatTimestamp(iso: string): string {
 
 const AUDIT_ACTION_LABELS: Record<string, string> = {
   "proxy_posting.created": "Proxy posting published",
+  "application.submitted": "Application submitted",
+  "application.withdrawn": "Application withdrawn",
   "application.accepted": "Application accepted",
   "ongoing_student.invited": "Ongoing student added",
   "staff.faculty_reminded": "Faculty reminder logged",
@@ -82,6 +84,7 @@ export function formatAuditActionLabel(action: string): string {
 const EMAIL_EVENT_LABELS: Record<string, string> = {
   "proposal.appointment_offered": "Meeting slot offered",
   "proxy_posting.created": "Proxy posting copy",
+  "application.submitted": "New application received",
   "application.accepted": "Application accepted",
   "staff.faculty_reminded": "Faculty follow-up reminder",
 };

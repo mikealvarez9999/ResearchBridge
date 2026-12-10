@@ -2,11 +2,13 @@ import type {
   FacultyAvailabilityPatch,
   ResearchBridgeRepository,
   StudentOnboardingPatch,
+  SubmitApplicationInput,
 } from "@/lib/data/repository";
 import {
   createSeedDemoSnapshot,
   DEMO_ROLE_USER_IDS,
 } from "@/lib/data/seed-fixtures";
+import { evaluateEligibility } from "@/lib/eligibility/evaluate";
 import type {
   Application,
   AppNotification,
@@ -312,6 +314,184 @@ export class DemoStoreRepository implements ResearchBridgeRepository {
         return true;
       })
       .map((a) => ({ ...a }));
+  }
+
+  async submitApplication(input: SubmitApplicationInput): Promise<Application> {
+    const nowIso = new Date().toISOString();
+    const activeStatuses = new Set<Application["status"]>([
+      "submitted",
+      "under_review",
+      "shortlisted",
+      "accepted",
+    ]);
+    let createdApp: Application | null = null;
+
+    this.mutate((draft) => {
+      const posting = draft.postings.find((p) => p.id === input.postingId);
+      const student = draft.users.find((u) => u.id === input.studentId);
+      const profile = draft.studentProfiles[input.studentId];
+
+      if (!posting || !student || !profile) {
+        throw new Error("NOT_FOUND");
+      }
+
+      if (posting.status !== "open") {
+        throw new Error("This posting is no longer open for applications.");
+      }
+
+      const hasDuplicate = draft.applications.some(
+        (a) =>
+          a.studentId === input.studentId &&
+          a.postingId === input.postingId &&
+          activeStatuses.has(a.status)
+      );
+      if (hasDuplicate) {
+        throw new Error("DUPLICATE_APPLICATION");
+      }
+
+      const skillLabels = Object.fromEntries(
+        draft.skills.map((s) => [s.id, s.label])
+      );
+      const eligibility = evaluateEligibility(
+        {
+          cgpa: profile.cgpa,
+          hoursPerWeek: input.hoursPerWeek,
+          completedCourses: profile.completedCourses,
+          skillIds: profile.skillIds,
+        },
+        posting,
+        skillLabels
+      );
+
+      const newId = `app-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const trimmedPortfolio = input.portfolioUrl?.trim();
+
+      const application: Application = {
+        id: newId,
+        postingId: posting.id,
+        postingTitle: posting.title,
+        facultyId: posting.facultyId,
+        facultyName: posting.facultyName,
+        studentId: student.id,
+        studentName: student.name,
+        studentIubId: profile.iubId,
+        studentCgpa: profile.cgpa,
+        studentSemester: profile.semesterNumber,
+        motivation: input.motivation.trim(),
+        relevantExperience: input.relevantExperience.trim(),
+        portfolioUrl: trimmedPortfolio ? trimmedPortfolio : undefined,
+        hoursPerWeek: input.hoursPerWeek,
+        status: "submitted",
+        enrolmentType:
+          eligibility.tier === "eligible" ? "standard" : "exceptional",
+        waitingDays: 0,
+        eligibilityTier: eligibility.tier,
+        eligibilityScore: eligibility.score,
+        matchedSkillsCount: eligibility.requiredSkillsMatched,
+        requiredSkillsCount: eligibility.requiredSkillsTotal,
+        createdAt: nowIso,
+      };
+
+      draft.applications.unshift(application);
+      createdApp = { ...application };
+
+      draft.auditEvents.unshift({
+        id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        actorId: student.id,
+        actorName: student.name,
+        actorRole: "student",
+        action: "application.submitted",
+        summary: `${student.name} (${profile.iubId}) applied to ${posting.title}.`,
+        targetType: "application",
+        targetId: application.id,
+        createdAt: nowIso,
+      });
+
+      draft.notifications.unshift({
+        id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        userId: posting.facultyId,
+        category: "applications",
+        title: `New application from ${student.name}`,
+        body: `${student.name} (${profile.iubId}) applied for ${posting.title} (${eligibility.score}% match).`,
+        actionUrl: "/faculty#faculty-queue",
+        isRead: false,
+        createdAt: nowIso,
+      });
+
+      const faculty = draft.facultyProfiles[posting.facultyId];
+      if (faculty) {
+        draft.demoEmails.unshift({
+          id: `mail-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+          toEmail: faculty.email,
+          toName: faculty.name,
+          subject: `New application: ${student.name} for ${posting.title}`,
+          paragraphs: [
+            `Dear ${faculty.name},`,
+            `${student.name} (${profile.iubId}, CGPA ${profile.cgpa.toFixed(2)}) submitted an application for ${posting.title} (${eligibility.score}% match).`,
+            "Open ResearchBridge to review the eligibility breakdown, motivation, and portfolio.",
+          ],
+          htmlBody: `<p>Dear ${faculty.name},</p><p><strong>${student.name} (${profile.iubId}, CGPA ${profile.cgpa.toFixed(2)})</strong> submitted an application for <strong>${posting.title}</strong> (${eligibility.score}% match).</p><p>Open ResearchBridge to review the eligibility breakdown, motivation, and portfolio.</p>`,
+          textBody: `Dear ${faculty.name},\n\n${student.name} (${profile.iubId}, CGPA ${profile.cgpa.toFixed(2)}) applied for ${posting.title} (${eligibility.score}% match).\n\nReview at /faculty#faculty-queue`,
+          deepLinkUrl: "/faculty#faculty-queue",
+          triggeredByEvent: "application.submitted",
+          createdAt: nowIso,
+          isRead: false,
+        });
+      }
+    });
+
+    if (!createdApp) {
+      throw new Error("NOT_FOUND");
+    }
+    return createdApp;
+  }
+
+  async withdrawApplication(
+    applicationId: string,
+    studentId: string
+  ): Promise<Application> {
+    const nowIso = new Date().toISOString();
+    const pendingStatuses = new Set<Application["status"]>([
+      "submitted",
+      "under_review",
+      "shortlisted",
+    ]);
+    let updatedApp: Application | null = null;
+
+    this.mutate((draft) => {
+      const app = draft.applications.find((a) => a.id === applicationId);
+      if (!app) {
+        throw new Error("NOT_FOUND");
+      }
+      if (app.studentId !== studentId) {
+        throw new Error("FORBIDDEN");
+      }
+      if (!pendingStatuses.has(app.status)) {
+        throw new Error("Only pending applications can be withdrawn.");
+      }
+
+      app.status = "withdrawn";
+      app.decidedAt = nowIso;
+      updatedApp = { ...app };
+
+      const student = draft.users.find((u) => u.id === studentId);
+      draft.auditEvents.unshift({
+        id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        actorId: studentId,
+        actorName: student?.name ?? app.studentName,
+        actorRole: "student",
+        action: "application.withdrawn",
+        summary: `${app.studentName} withdrew their application for ${app.postingTitle}.`,
+        targetType: "application",
+        targetId: app.id,
+        createdAt: nowIso,
+      });
+    });
+
+    if (!updatedApp) {
+      throw new Error("NOT_FOUND");
+    }
+    return updatedApp;
   }
 
   async markFacultyNotifiedByStaff(

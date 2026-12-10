@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   Briefcase,
   CheckCheck,
+  ClipboardList,
   Clock,
   Compass,
   FilePlus2,
@@ -60,6 +61,13 @@ export function PortalShellClient({
           p.studentId === userId &&
           (p.status === "appointment_offered" || p.status === "sent")
       ).length;
+      const activeApplications = snapshot.applications.filter(
+        (a) =>
+          a.studentId === userId &&
+          (a.status === "submitted" ||
+            a.status === "under_review" ||
+            a.status === "shortlisted")
+      ).length;
       const unreadChannels = snapshot.channels
         .filter((c) => c.studentId === userId)
         .reduce((sum, c) => sum + c.unreadCount, 0);
@@ -78,6 +86,14 @@ export function PortalShellClient({
           shortLabel: "Browse",
           href: "/student/browse",
           icon: <Compass className="size-4" strokeWidth={1.75} />,
+        },
+        {
+          id: "student-applications",
+          label: "Applications",
+          shortLabel: "Apps",
+          href: "/student/applications",
+          icon: <ClipboardList className="size-4" strokeWidth={1.75} />,
+          badgeCount: activeApplications,
         },
         {
           id: "student-proposals",
@@ -267,7 +283,7 @@ export function PortalShellClient({
                         void repository.markNotificationRead(notif.id);
                         setNotificationsOpen(false);
                       }}
-                      className="inline-flex min-h-[36px] items-center text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+                      className="inline-flex min-h-[44px] md:min-h-[36px] items-center text-xs font-semibold text-[var(--accent-primary)] hover:underline"
                     >
                       Jump to item
                     </Link>

@@ -34,6 +34,15 @@ export interface StudentOnboardingPatch {
   emailNotificationsEnabled?: boolean;
 }
 
+export interface SubmitApplicationInput {
+  postingId: string;
+  studentId: string;
+  motivation: string;
+  relevantExperience: string;
+  portfolioUrl?: string;
+  hoursPerWeek: number;
+}
+
 /**
  * Typed Repository Data & Action Contract.
  * Backed by DemoStoreRepository in Phases 1-3 and DrizzleRepository in Phase 4
@@ -80,6 +89,11 @@ export interface ResearchBridgeRepository {
     facultyId?: string;
     postingId?: string;
   }): Promise<Application[]>;
+  submitApplication(input: SubmitApplicationInput): Promise<Application>;
+  withdrawApplication(
+    applicationId: string,
+    studentId: string
+  ): Promise<Application>;
   markFacultyNotifiedByStaff(
     applicationId: string,
     staffUserId: string

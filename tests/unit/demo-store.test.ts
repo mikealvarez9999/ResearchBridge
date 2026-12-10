@@ -106,4 +106,104 @@ describe("DemoStoreRepository (isolated stateful IUB CSE demo store)", () => {
     expect(fetched?.githubUrl).toBe("https://github.com/tahsin-updated");
     expect(fetched?.emailNotificationsEnabled).toBe(false);
   });
+
+  it("submits an application, evaluates eligibility, logs audit/notification/email, and blocks duplicates", async () => {
+    const repo = createDemoStoreRepository("session-submit-app");
+
+    const created = await repo.submitApplication({
+      postingId: "post-bangla-factcheck",
+      studentId: "user-student-tahsin",
+      motivation: "I have built Bangla NLP retrieval pipelines and want to evaluate claim verification.",
+      relevantExperience: "Implemented BM25 and dense passage retrieval in CSE 425.",
+      portfolioUrl: "https://github.com/tahsin-iub/bangla-rag",
+      hoursPerWeek: 12,
+    });
+
+    expect(created.status).toBe("submitted");
+    expect(created.postingId).toBe("post-bangla-factcheck");
+    expect(created.studentId).toBe("user-student-tahsin");
+    expect(created.eligibilityTier).toBeDefined();
+    expect(created.eligibilityScore).toBeGreaterThanOrEqual(0);
+    expect(created.waitingDays).toBe(0);
+
+    const apps = await repo.listApplications({ studentId: "user-student-tahsin" });
+    expect(apps.some((a) => a.id === created.id)).toBe(true);
+
+    const auditEvents = await repo.listAuditEvents(5);
+    expect(
+      auditEvents.some(
+        (ev) => ev.action === "application.submitted" && ev.targetId === created.id
+      )
+    ).toBe(true);
+
+    const notifications = await repo.listNotifications("user-faculty-nusrat");
+    expect(
+      notifications.some(
+        (n) => n.category === "applications" && n.body.includes("Tahsin Ahmed")
+      )
+    ).toBe(true);
+
+    const emails = await repo.listDemoEmails();
+    expect(
+      emails.some(
+        (m) =>
+          m.triggeredByEvent === "application.submitted" &&
+          m.toEmail === "nusrat.jahan@iub.edu.bd"
+      )
+    ).toBe(true);
+
+    // Duplicate active application for same student + posting should be blocked
+    await expect(
+      repo.submitApplication({
+        postingId: "post-bangla-factcheck",
+        studentId: "user-student-tahsin",
+        motivation: "Trying to submit a second active application for the same posting.",
+        relevantExperience: "Same relevant experience text for duplicate check.",
+        hoursPerWeek: 10,
+      })
+    ).rejects.toThrow(/duplicate/i);
+  });
+
+  it("withdraws a pending application with ownership and status guards and logs an audit event", async () => {
+    const repo = createDemoStoreRepository("session-withdraw-app");
+
+    const created = await repo.submitApplication({
+      postingId: "post-campus-air-iot",
+      studentId: "user-student-tahsin",
+      motivation: "Interested in embedded telemetry and solar node calibration on campus.",
+      relevantExperience: "Built MQTT sensor dashboards in CSE 309.",
+      hoursPerWeek: 10,
+    });
+
+    // Wrong student cannot withdraw
+    await expect(
+      repo.withdrawApplication(created.id, "user-student-raisa")
+    ).rejects.toThrow(/forbidden/i);
+
+    // Accepted application cannot be withdrawn
+    await expect(
+      repo.withdrawApplication("app-tahsin-retinal", "user-student-tahsin")
+    ).rejects.toThrow(/pending/i);
+
+    const withdrawn = await repo.withdrawApplication(created.id, "user-student-tahsin");
+    expect(withdrawn.status).toBe("withdrawn");
+    expect(withdrawn.decidedAt).toBeDefined();
+
+    const auditEvents = await repo.listAuditEvents(5);
+    expect(
+      auditEvents.some(
+        (ev) => ev.action === "application.withdrawn" && ev.targetId === created.id
+      )
+    ).toBe(true);
+
+    // Withdrawn application no longer blocks re-applying to the same posting
+    const reapplied = await repo.submitApplication({
+      postingId: "post-campus-air-iot",
+      studentId: "user-student-tahsin",
+      motivation: "Re-applying after updating my availability for the sensor mesh project.",
+      relevantExperience: "Built MQTT sensor dashboards and ESP32 prototypes.",
+      hoursPerWeek: 12,
+    });
+    expect(reapplied.status).toBe("submitted");
+  });
 });
