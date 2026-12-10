@@ -1,0 +1,114 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import Link from "next/link";
+import { useTheme } from "next-themes";
+import { BookMarked, Contrast, Moon, Sun } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const THEME_OPTIONS = [
+  { id: "light", label: "Light", icon: Sun },
+  { id: "dark", label: "Dark", icon: Moon },
+  { id: "high-contrast", label: "High-Contrast", icon: Contrast },
+] as const;
+
+export interface PublicNavHeaderProps {
+  showAnchorLinks?: boolean;
+}
+
+export function PublicNavHeader({
+  showAnchorLinks = true,
+}: PublicNavHeaderProps) {
+  const { theme, setTheme } = useTheme();
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+  const activeTheme = mounted ? theme ?? "light" : "light";
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-[var(--border-default)] bg-[var(--surface-card)]">
+      <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-2 sm:px-8">
+        <Link
+          href="/"
+          className="inline-flex min-h-[44px] items-center gap-2.5 rounded-[var(--radius-control)] text-[var(--ink-primary)]"
+        >
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]">
+            <BookMarked className="size-4" strokeWidth={1.75} aria-hidden="true" />
+          </span>
+          <span className="font-heading text-lg font-semibold tracking-tight">
+            ResearchBridge
+          </span>
+          <span className="hidden rounded-[var(--radius-pill)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono-id text-xs font-medium text-[var(--ink-secondary)] sm:inline-block">
+            IUB CSE
+          </span>
+        </Link>
+
+        {showAnchorLinks ? (
+          <nav
+            aria-label="Primary landing navigation"
+            className="hidden items-center gap-1 md:flex"
+          >
+            <a
+              href="#how-it-works"
+              className="inline-flex min-h-[40px] items-center rounded-[var(--radius-control)] px-3 text-sm font-medium text-[var(--ink-secondary)] transition-colors duration-150 hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+            >
+              How it works
+            </a>
+            <a
+              href="#open-postings"
+              className="inline-flex min-h-[40px] items-center rounded-[var(--radius-control)] px-3 text-sm font-medium text-[var(--ink-secondary)] transition-colors duration-150 hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+            >
+              Open postings
+            </a>
+            <Link
+              href="/student"
+              className="inline-flex min-h-[40px] items-center rounded-[var(--radius-control)] px-3 text-sm font-medium text-[var(--ink-secondary)] transition-colors duration-150 hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+            >
+              Live demo
+            </Link>
+          </nav>
+        ) : null}
+
+        <div className="flex items-center gap-2">
+          <div
+            role="group"
+            aria-label="Color theme"
+            className="inline-flex items-center rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-subtle)] p-0.5"
+          >
+            {THEME_OPTIONS.map((opt) => {
+              const Icon = opt.icon;
+              const selected = activeTheme === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setTheme(opt.id)}
+                  aria-pressed={selected}
+                  aria-label={opt.label}
+                  className={cn(
+                    "inline-flex min-h-[40px] min-w-[40px] sm:min-h-[34px] sm:min-w-0 items-center justify-center gap-1.5 rounded-[var(--radius-control)] px-2 text-xs font-medium transition-colors duration-150",
+                    selected
+                      ? "bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
+                      : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                  )}
+                >
+                  <Icon className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  <span className="hidden lg:inline">{opt.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <Link
+            href="/signin"
+            className="inline-flex min-h-[44px] sm:min-h-[38px] items-center justify-center rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-4 text-sm font-medium text-[var(--accent-primary-fg)] transition-colors duration-150 hover:bg-[var(--accent-primary-hover)]"
+          >
+            Sign in
+          </Link>
+        </div>
+      </div>
+    </header>
+  );
+}
