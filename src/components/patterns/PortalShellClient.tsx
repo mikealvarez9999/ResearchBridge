@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   Briefcase,
   CheckCheck,
@@ -32,16 +33,28 @@ export interface PortalShellClientProps {
   children: ReactNode;
 }
 
+function resolvePortalPageTitle(pathname: string, fallback: string): string {
+  if (pathname === "/student/browse") return "Browse projects";
+  if (pathname === "/student/profile") return "Profile & setup";
+  if (pathname === "/student/applications") return "My applications";
+  if (pathname === "/student/proposals/new") return "Propose an idea";
+  if (pathname === "/student/proposals") return "My proposals";
+  if (/^\/student\/projects\/[^/]+\/apply$/.test(pathname)) return "Apply to project";
+  if (/^\/student\/projects\/[^/]+$/.test(pathname)) return "Project details";
+  return fallback;
+}
+
 /**
  * Shared client portal wrapper binding AppShell, inline/modal DemoToolbar,
  * and a live Notifications drawer to the reactive DemoStore.
- * All Phase 1 navigation destinations route to real, live in-portal anchors/pages (zero 404s).
+ * All Phase 1-2 navigation destinations route to real, live in-portal anchors/pages (zero 404s).
  */
 export function PortalShellClient({
   role,
   pageTitle,
   children,
 }: PortalShellClientProps) {
+  const pathname = usePathname();
   const { snapshot, repository } = useDemoStore();
   const [demoDrawerOpen, setDemoDrawerOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -97,11 +110,18 @@ export function PortalShellClient({
         },
         {
           id: "student-proposals",
-          label: "Meeting offer",
-          shortLabel: "Meeting",
-          href: "/student#meeting-offer",
+          label: "Proposals",
+          shortLabel: "Proposals",
+          href: "/student/proposals",
           icon: <Lightbulb className="size-4" strokeWidth={1.75} />,
           badgeCount: pendingProposals,
+        },
+        {
+          id: "student-propose-new",
+          label: "Propose idea",
+          shortLabel: "Propose",
+          href: "/student/proposals/new",
+          icon: <FilePlus2 className="size-4" strokeWidth={1.75} />,
         },
         {
           id: "student-channels",
@@ -231,7 +251,7 @@ export function PortalShellClient({
       isDemoMode
       hasInlineDemoToolbar
       onOpenDemoDrawer={() => setDemoDrawerOpen(true)}
-      pageTitle={pageTitle}
+      pageTitle={resolvePortalPageTitle(pathname, pageTitle)}
     >
       <div className="mx-auto max-w-6xl">
         <DemoToolbar

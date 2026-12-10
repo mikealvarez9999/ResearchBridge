@@ -74,7 +74,11 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   "application.accepted": "Application accepted",
   "ongoing_student.invited": "Ongoing student added",
   "staff.faculty_reminded": "Faculty reminder logged",
+  "proposal.sent": "Idea proposal sent",
   "proposal.appointment_confirmed": "Meeting slot confirmed",
+  "proposal.reschedule_requested": "Meeting reschedule requested",
+  "proposal.accepted": "Idea proposal accepted",
+  "proposal.declined": "Idea proposal declined",
 };
 
 export function formatAuditActionLabel(action: string): string {
@@ -82,7 +86,11 @@ export function formatAuditActionLabel(action: string): string {
 }
 
 const EMAIL_EVENT_LABELS: Record<string, string> = {
+  "proposal.sent": "New idea proposal received",
   "proposal.appointment_offered": "Meeting slot offered",
+  "proposal.reschedule_requested": "Meeting reschedule requested",
+  "proposal.accepted": "Idea proposal accepted",
+  "proposal.declined": "Idea proposal update",
   "proxy_posting.created": "Proxy posting copy",
   "application.submitted": "New application received",
   "application.accepted": "Application accepted",

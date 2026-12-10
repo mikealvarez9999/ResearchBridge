@@ -1,9 +1,12 @@
 import type {
+  ClonedProposalDraft,
   FacultyAvailabilityPatch,
   ResearchBridgeRepository,
   StudentOnboardingPatch,
   SubmitApplicationInput,
+  SubmitProposalInput,
 } from "@/lib/data/repository";
+import { validateSafeHttpsUrl } from "@/lib/validators/url";
 import {
   createSeedDemoSnapshot,
   DEMO_ROLE_USER_IDS,
@@ -571,6 +574,145 @@ export class DemoStoreRepository implements ResearchBridgeRepository {
       }));
   }
 
+  async submitIdeaProposal(input: SubmitProposalInput): Promise<IdeaProposal> {
+    const nowIso = new Date().toISOString();
+    const trimmedTitle = input.title.trim();
+    const trimmedProblem = input.problem.trim();
+    const trimmedApproach = input.approach.trim();
+    const trimmedOutcome = input.expectedOutcome.trim();
+    const trimmedAvailability = input.availabilitySummary.trim();
+
+    if (
+      !trimmedTitle ||
+      !trimmedProblem ||
+      !trimmedApproach ||
+      !trimmedOutcome ||
+      !trimmedAvailability
+    ) {
+      throw new Error(
+        "Complete all required proposal sections and availability before sending."
+      );
+    }
+
+    let safeSupportingUrl: string | undefined;
+    if (input.supportingUrl && input.supportingUrl.trim().length > 0) {
+      const urlCheck = validateSafeHttpsUrl(input.supportingUrl);
+      if (!urlCheck.ok) {
+        throw new Error(urlCheck.message);
+      }
+      safeSupportingUrl = urlCheck.url;
+    }
+
+    const cleanedTeammates = Array.from(
+      new Set(input.teammateIubIds.map((id) => id.trim()).filter(Boolean))
+    );
+    for (const id of cleanedTeammates) {
+      if (!/^\d{7}$/.test(id)) {
+        throw new Error(
+          "Teammate IUB IDs must be 7-digit numbers (for example, 2120843)."
+        );
+      }
+    }
+
+    let createdProposal: IdeaProposal | null = null;
+
+    this.mutate((draft) => {
+      const student = draft.users.find((u) => u.id === input.studentId);
+      const profile = draft.studentProfiles[input.studentId];
+      const faculty = draft.facultyProfiles[input.facultyId];
+
+      if (!student || !profile || !faculty) {
+        throw new Error("NOT_FOUND");
+      }
+
+      if (!faculty.acceptingProposals) {
+        throw new Error(
+          `${faculty.name} is not accepting new proposals right now.`
+        );
+      }
+
+      const hasActiveDuplicate = draft.proposals.some(
+        (p) => p.draftId === input.draftId && p.status !== "declined"
+      );
+      if (hasActiveDuplicate) {
+        throw new Error("DUPLICATE_PROPOSAL");
+      }
+
+      const proposal: IdeaProposal = {
+        id: `prop-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        draftId: input.draftId,
+        studentId: student.id,
+        studentName: student.name,
+        studentIubId: profile.iubId,
+        facultyId: faculty.userId,
+        facultyName: faculty.name,
+        title: trimmedTitle,
+        problem: trimmedProblem,
+        approach: trimmedApproach,
+        expectedOutcome: trimmedOutcome,
+        supportingUrl: safeSupportingUrl,
+        teammateIubIds: cleanedTeammates,
+        availabilitySummary: trimmedAvailability,
+        status: "sent",
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+
+      draft.proposals.unshift(proposal);
+      createdProposal = {
+        ...proposal,
+        teammateIubIds: [...proposal.teammateIubIds],
+      };
+
+      draft.auditEvents.unshift({
+        id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        actorId: student.id,
+        actorName: student.name,
+        actorRole: "student",
+        action: "proposal.sent",
+        summary: `${student.name} (${profile.iubId}) sent idea proposal "${proposal.title}" privately to ${faculty.name}.`,
+        targetType: "proposal",
+        targetId: proposal.id,
+        createdAt: nowIso,
+      });
+
+      draft.notifications.unshift({
+        id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        userId: faculty.userId,
+        category: "proposals",
+        title: `New idea proposal from ${student.name}`,
+        body: `"${proposal.title}" was sent privately to you (${trimmedAvailability}).`,
+        actionUrl: "/faculty#faculty-queue",
+        isRead: false,
+        createdAt: nowIso,
+      });
+
+      draft.demoEmails.unshift({
+        id: `mail-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        toEmail: faculty.email,
+        toName: faculty.name,
+        subject: `New idea proposal: ${proposal.title}`,
+        paragraphs: [
+          `Dear ${faculty.name},`,
+          `${student.name} (${profile.iubId}) sent you a private research idea proposal: "${proposal.title}".`,
+          `Student availability: ${trimmedAvailability}.`,
+          "Open ResearchBridge to review the problem statement and offer a 20-minute meeting if it fits your lab.",
+        ],
+        htmlBody: `<p>Dear ${faculty.name},</p><p><strong>${student.name} (${profile.iubId})</strong> sent you a private research idea proposal: <strong>${proposal.title}</strong>.</p><p>Student availability: ${trimmedAvailability}.</p>`,
+        textBody: `Dear ${faculty.name},\n\n${student.name} (${profile.iubId}) sent you a private research idea proposal: "${proposal.title}".\n\nReview at /faculty#faculty-queue`,
+        deepLinkUrl: "/faculty#faculty-queue",
+        triggeredByEvent: "proposal.sent",
+        createdAt: nowIso,
+        isRead: false,
+      });
+    });
+
+    if (!createdProposal) {
+      throw new Error("NOT_FOUND");
+    }
+    return createdProposal;
+  }
+
   async confirmProposalAppointment(proposalId: string): Promise<IdeaProposal> {
     const nowIso = new Date().toISOString();
     let updated: IdeaProposal | null = null;
@@ -587,6 +729,164 @@ export class DemoStoreRepository implements ResearchBridgeRepository {
         ...target,
         teammateIubIds: [...target.teammateIubIds],
         appointment: { ...target.appointment },
+      };
+
+      draft.auditEvents.unshift({
+        id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        actorId: target.studentId,
+        actorName: target.studentName,
+        actorRole: "student",
+        action: "proposal.appointment_confirmed",
+        summary: `${target.studentName} confirmed the meeting slot with ${target.facultyName} for "${target.title}".`,
+        targetType: "proposal",
+        targetId: target.id,
+        createdAt: nowIso,
+      });
+    });
+
+    if (!updated) {
+      throw new Error("NOT_FOUND");
+    }
+    return updated;
+  }
+
+  async requestProposalReschedule(
+    proposalId: string,
+    studentId: string,
+    note: string
+  ): Promise<IdeaProposal> {
+    const nowIso = new Date().toISOString();
+    const trimmedNote = note.trim();
+    if (trimmedNote.length < 5) {
+      throw new Error(
+        "Enter at least 5 characters explaining when you are available to meet."
+      );
+    }
+
+    let updated: IdeaProposal | null = null;
+
+    this.mutate((draft) => {
+      const target = draft.proposals.find((p) => p.id === proposalId);
+      if (!target || !target.appointment) {
+        throw new Error("NOT_FOUND");
+      }
+      if (target.studentId !== studentId) {
+        throw new Error("FORBIDDEN");
+      }
+
+      target.status = "reschedule_requested";
+      target.appointment.status = "reschedule_requested";
+      target.appointment.note = trimmedNote;
+      target.updatedAt = nowIso;
+      updated = {
+        ...target,
+        teammateIubIds: [...target.teammateIubIds],
+        appointment: { ...target.appointment },
+      };
+
+      draft.auditEvents.unshift({
+        id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        actorId: target.studentId,
+        actorName: target.studentName,
+        actorRole: "student",
+        action: "proposal.reschedule_requested",
+        summary: `${target.studentName} requested another meeting time with ${target.facultyName} for "${target.title}".`,
+        targetType: "proposal",
+        targetId: target.id,
+        createdAt: nowIso,
+      });
+
+      draft.notifications.unshift({
+        id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        userId: target.facultyId,
+        category: "proposals",
+        title: `Reschedule requested by ${target.studentName}`,
+        body: `${target.studentName} asked for another time on "${target.title}": ${trimmedNote}`,
+        actionUrl: "/faculty#faculty-queue",
+        isRead: false,
+        createdAt: nowIso,
+      });
+
+      const faculty = draft.facultyProfiles[target.facultyId];
+      if (faculty) {
+        draft.demoEmails.unshift({
+          id: `mail-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+          toEmail: faculty.email,
+          toName: faculty.name,
+          subject: `Reschedule request: ${target.title}`,
+          paragraphs: [
+            `Dear ${faculty.name},`,
+            `${target.studentName} (${target.studentIubId}) asked to reschedule the proposed meeting for "${target.title}".`,
+            `Student note: "${trimmedNote}"`,
+          ],
+          htmlBody: `<p>Dear ${faculty.name},</p><p><strong>${target.studentName} (${target.studentIubId})</strong> asked to reschedule the meeting for <strong>${target.title}</strong>.</p><p>Note: ${trimmedNote}</p>`,
+          textBody: `Dear ${faculty.name},\n\n${target.studentName} asked to reschedule the meeting for "${target.title}".\nNote: ${trimmedNote}`,
+          deepLinkUrl: "/faculty#faculty-queue",
+          triggeredByEvent: "proposal.reschedule_requested",
+          createdAt: nowIso,
+          isRead: false,
+        });
+      }
+    });
+
+    if (!updated) {
+      throw new Error("NOT_FOUND");
+    }
+    return updated;
+  }
+
+  async cloneDeclinedProposal(
+    proposalId: string,
+    studentId: string
+  ): Promise<ClonedProposalDraft> {
+    const proposal = this.read().proposals.find((p) => p.id === proposalId);
+    if (!proposal) {
+      throw new Error("NOT_FOUND");
+    }
+    if (proposal.studentId !== studentId) {
+      throw new Error("FORBIDDEN");
+    }
+    if (proposal.status !== "declined") {
+      throw new Error(
+        "Only declined proposals can be cloned and sent to another faculty member."
+      );
+    }
+
+    return {
+      draftId: `draft-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      clonedFromProposalId: proposal.id,
+      previousFacultyId: proposal.facultyId,
+      previousFacultyName: proposal.facultyName,
+      title: proposal.title,
+      problem: proposal.problem,
+      approach: proposal.approach,
+      expectedOutcome: proposal.expectedOutcome,
+      supportingUrl: proposal.supportingUrl,
+      teammateIubIds: [...proposal.teammateIubIds],
+      availabilitySummary: proposal.availabilitySummary,
+    };
+  }
+
+  async declineProposalForTest(
+    proposalId: string,
+    facultyMessage?: string
+  ): Promise<IdeaProposal> {
+    const nowIso = new Date().toISOString();
+    let updated: IdeaProposal | null = null;
+
+    this.mutate((draft) => {
+      const target = draft.proposals.find((p) => p.id === proposalId);
+      if (!target) {
+        throw new Error("NOT_FOUND");
+      }
+      target.status = "declined";
+      target.facultyMessage =
+        facultyMessage ?? "Unable to supervise this topic this semester.";
+      target.updatedAt = nowIso;
+      updated = {
+        ...target,
+        teammateIubIds: [...target.teammateIubIds],
+        appointment: target.appointment ? { ...target.appointment } : undefined,
       };
     });
 

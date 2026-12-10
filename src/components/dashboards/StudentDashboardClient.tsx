@@ -201,6 +201,12 @@ export function StudentDashboardClient() {
               Browse all projects
             </Link>
             <Link
+              href="/student/proposals/new"
+              className="inline-flex min-h-[44px] md:min-h-[38px] items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-4 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)]"
+            >
+              Propose an idea
+            </Link>
+            <Link
               href="/student/profile"
               className="inline-flex min-h-[44px] md:min-h-[38px] items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-4 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)]"
             >
@@ -260,24 +266,32 @@ export function StudentDashboardClient() {
                   },
                 ]}
                 actions={
-                  <AppButton
-                    variant={isMeetingConfirmed ? "outline" : "primary"}
-                    onPress={() => setMeetingModalOpen(true)}
-                    rightIcon={<ArrowRight className="size-4" strokeWidth={1.75} />}
-                  >
-                    {isMeetingConfirmed
-                      ? "View confirmed meeting"
-                      : "Review & confirm slot"}
-                  </AppButton>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <AppButton
+                      variant={isMeetingConfirmed ? "outline" : "primary"}
+                      onPress={() => setMeetingModalOpen(true)}
+                      rightIcon={<ArrowRight className="size-4" strokeWidth={1.75} />}
+                    >
+                      {isMeetingConfirmed
+                        ? "View confirmed meeting"
+                        : "Review & confirm slot"}
+                    </AppButton>
+                    <Link
+                      href="/student/proposals"
+                      className="inline-flex min-h-[44px] md:min-h-[38px] items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-3.5 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)]"
+                    >
+                      All proposals
+                    </Link>
+                  </div>
                 }
               />
             ) : (
               <EmptyStateCard
                 icon={<Lightbulb className="size-5" strokeWidth={1.75} />}
                 title="Ready to pitch your own research topic?"
-                description="Compare your coursework against open postings below, or update your profile so supervisors see your latest skills."
-                actionLabel="Update your research profile"
-                actionHref="/student/profile"
+                description="Send a private proposal to one open CSE faculty supervisor, or compare your coursework against open postings below."
+                actionLabel="Propose an idea"
+                actionHref="/student/proposals/new"
               />
             )}
           </div>

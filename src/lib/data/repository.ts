@@ -43,6 +43,33 @@ export interface SubmitApplicationInput {
   hoursPerWeek: number;
 }
 
+export interface SubmitProposalInput {
+  draftId: string;
+  studentId: string;
+  facultyId: string;
+  title: string;
+  problem: string;
+  approach: string;
+  expectedOutcome: string;
+  supportingUrl?: string;
+  teammateIubIds: string[];
+  availabilitySummary: string;
+}
+
+export interface ClonedProposalDraft {
+  draftId: string;
+  clonedFromProposalId: string;
+  previousFacultyId: string;
+  previousFacultyName: string;
+  title: string;
+  problem: string;
+  approach: string;
+  expectedOutcome: string;
+  supportingUrl?: string;
+  teammateIubIds: string[];
+  availabilitySummary: string;
+}
+
 /**
  * Typed Repository Data & Action Contract.
  * Backed by DemoStoreRepository in Phases 1-3 and DrizzleRepository in Phase 4
@@ -104,7 +131,17 @@ export interface ResearchBridgeRepository {
     studentId?: string;
     facultyId?: string;
   }): Promise<IdeaProposal[]>;
+  submitIdeaProposal(input: SubmitProposalInput): Promise<IdeaProposal>;
   confirmProposalAppointment(proposalId: string): Promise<IdeaProposal>;
+  requestProposalReschedule(
+    proposalId: string,
+    studentId: string,
+    note: string
+  ): Promise<IdeaProposal>;
+  cloneDeclinedProposal(
+    proposalId: string,
+    studentId: string
+  ): Promise<ClonedProposalDraft>;
 
   // Faculty-Student Communication Channels
   listChannels(filter?: {
