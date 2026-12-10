@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Label, TextArea, Description, FieldError } from "@heroui/react";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { mapUserError, type UserErrorMessage } from "@/lib/errors/user-messages";
 import { AppButton } from "./AppButton";
 import { AppModal } from "./AppModal";
 
@@ -23,8 +24,8 @@ export interface ConfirmActionDialogProps {
 /**
  * Nielsen H-5 & Norman slip-prevention confirmation modal.
  * Enforces plain-English consequence summary, optional required rationale
- * (e.g. Exceptional Enrolment or Decline feedback), and 16px+ (`gap-4`)
- * button separation.
+ * (e.g. Exceptional Enrolment or Decline feedback), inline async error recovery,
+ * and 16px+ (`gap-4`) button separation.
  */
 export function ConfirmActionDialog({
   isOpen,
@@ -42,19 +43,24 @@ export function ConfirmActionDialog({
   const [reason, setReason] = useState("");
   const [touched, setTouched] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<UserErrorMessage | null>(null);
 
   const trimmedReason = reason.trim();
   const reasonInvalid = requireReason && trimmedReason.length < 5;
 
   async function handleConfirm() {
     setTouched(true);
+    setSubmitError(null);
     if (reasonInvalid) return;
     setIsSubmitting(true);
     try {
       await onConfirm(requireReason ? trimmedReason : undefined);
       setReason("");
       setTouched(false);
+      setSubmitError(null);
       onOpenChange(false);
+    } catch (error) {
+      setSubmitError(mapUserError(error));
     } finally {
       setIsSubmitting(false);
     }
@@ -64,6 +70,7 @@ export function ConfirmActionDialog({
     if (!open && !isSubmitting) {
       setReason("");
       setTouched(false);
+      setSubmitError(null);
     }
     onOpenChange(open);
   }
@@ -114,6 +121,16 @@ export function ConfirmActionDialog({
         >
           {consequence}
         </div>
+
+        {submitError ? (
+          <div
+            role="alert"
+            className="rounded-[var(--radius-control)] border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] p-3 text-sm text-[var(--status-danger-fg)]"
+          >
+            <p className="font-semibold">{submitError.title}</p>
+            <p className="mt-0.5 text-xs">{submitError.action}</p>
+          </div>
+        ) : null}
 
         {requireReason ? (
           <div className="flex flex-col gap-1.5">

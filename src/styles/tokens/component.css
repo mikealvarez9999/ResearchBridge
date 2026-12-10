@@ -169,6 +169,15 @@
     outline: var(--focus-ring);
     outline-offset: 2px;
   }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--accent-soft-fg);
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
 }
 
 .tabular-nums {

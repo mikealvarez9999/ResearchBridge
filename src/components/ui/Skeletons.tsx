@@ -9,6 +9,7 @@ import { Skeleton } from "@heroui/react";
 export function DashboardSpotlightSkeleton() {
   return (
     <div
+      role="status"
       className="rb-card p-5 space-y-4"
       aria-busy="true"
       aria-label="Loading dashboard spotlight"
@@ -30,6 +31,7 @@ export function DashboardSpotlightSkeleton() {
 export function PostingCardSkeleton() {
   return (
     <div
+      role="status"
       className="rb-card p-5 space-y-3"
       aria-busy="true"
       aria-label="Loading project posting"
@@ -56,7 +58,7 @@ export function PostingCardSkeleton() {
 
 export function PostingListSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <div className="grid gap-4" aria-busy="true" aria-label="Loading project list">
+    <div role="status" className="grid gap-4" aria-busy="true" aria-label="Loading project list">
       {Array.from({ length: count }).map((_, idx) => (
         <PostingCardSkeleton key={idx} />
       ))}
@@ -66,7 +68,7 @@ export function PostingListSkeleton({ count = 3 }: { count?: number }) {
 
 export function DetailPageSkeleton() {
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_320px]" aria-busy="true" aria-label="Loading project details">
+    <div role="status" className="grid gap-6 lg:grid-cols-[1fr_320px]" aria-busy="true" aria-label="Loading project details">
       <div className="rb-card p-6 space-y-4">
         <Skeleton animationType="shimmer" className="h-6 w-32 rounded-full" />
         <Skeleton animationType="shimmer" className="h-8 w-5/6 rounded-md" />
@@ -90,7 +92,7 @@ export function DetailPageSkeleton() {
 
 export function ChannelThreadSkeleton() {
   return (
-    <div className="rb-card p-5 space-y-4" aria-busy="true" aria-label="Loading communication channel">
+    <div role="status" className="rb-card p-5 space-y-4" aria-busy="true" aria-label="Loading communication channel">
       <div className="flex items-center gap-3 border-b border-[var(--border-default)] pb-3">
         <Skeleton animationType="shimmer" className="size-10 rounded-full" />
         <div className="space-y-2">

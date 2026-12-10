@@ -64,7 +64,7 @@ Every critique gathered during faculty review of the initial high-fidelity proto
 
 ## 5. Phase Logs Index
 
-* **Phase 0:** `docs/methodology/phase-logs/phase-0.md` *(Pending completion of Phase 0)*
+* **Phase 0:** [phase-logs/phase-0.md](./phase-logs/phase-0.md) *(Completed 2026-12-11: Next.js + HeroUI v3 + Tailwind v4 scaffold, 3-layer IUB tokens, Shneiderman error mapper, 11 UI wrappers, animated `AppShell`, `/design-system-audit` + `axe-core` & `/impeccable` gate passed)*
 * **Phase 1:** `docs/methodology/phase-logs/phase-1.md` *(Pending completion of Phase 1)*
 * **Phase 2:** `docs/methodology/phase-logs/phase-2.md` *(Pending completion of Phase 2)*
 * **Phase 3:** `docs/methodology/phase-logs/phase-3.md` *(Pending completion of Phase 3)*

@@ -20,6 +20,7 @@ export interface AppTableProps<T extends { id: string }> {
   ariaLabel: string;
   rows: T[];
   columns: AppTableColumn<T>[];
+  getRowTextValue?: (row: T) => string;
   emptyTitle?: string;
   emptyDescription?: string;
   onRowAction?: (row: T) => void;
@@ -35,6 +36,7 @@ export function AppTable<T extends { id: string }>({
   ariaLabel,
   rows,
   columns,
+  getRowTextValue,
   emptyTitle = "No entries yet",
   emptyDescription = "Matching items will appear here once added.",
   onRowAction,
@@ -125,13 +127,12 @@ export function AppTable<T extends { id: string }>({
               </Table.Header>
               <Table.Body>
                 {sortedRows.map((row) => {
-                  const firstCol = columns[0];
-                  const fallbackText = firstCol ? String(firstCol.header) : row.id;
+                  const rowText = getRowTextValue ? getRowTextValue(row) : row.id;
                   return (
                     <Table.Row
                       key={row.id}
                       id={row.id}
-                      textValue={fallbackText}
+                      textValue={rowText}
                       className={onRowAction ? "cursor-pointer hover:bg-[var(--surface-card-hover)]" : undefined}
                     >
                       {columns.map((col) => (
@@ -174,6 +175,15 @@ export function AppTable<T extends { id: string }>({
                 </div>
               </div>
             ))}
+            {onRowAction ? (
+              <button
+                type="button"
+                onClick={() => onRowAction(row)}
+                className="mt-1 inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-3 text-sm font-medium text-[var(--ink-primary)]"
+              >
+                Open details
+              </button>
+            ) : null}
           </div>
         ))}
       </div>

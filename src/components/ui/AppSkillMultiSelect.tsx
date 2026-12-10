@@ -164,9 +164,9 @@ export function AppSkillMultiSelect({
                   type="button"
                   onClick={() => removeSkill(opt.id)}
                   aria-label={`Remove ${opt.label}`}
-                  className="inline-flex size-5 items-center justify-center rounded-full hover:bg-[var(--surface-card)] focus-visible:outline-none"
+                  className="inline-flex min-h-[36px] min-w-[36px] md:min-h-[24px] md:min-w-[24px] items-center justify-center rounded-full hover:bg-[var(--surface-card)]"
                 >
-                  <X className="size-3" strokeWidth={2} aria-hidden="true" />
+                  <X className="size-3.5 md:size-3" strokeWidth={2} aria-hidden="true" />
                 </button>
               </Chip>
             </div>

@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Button, type ButtonProps, Spinner } from "@heroui/react";
+import { InlineHelpPopover } from "@/components/ui/InlineHelpPopover";
 import { cn } from "@/lib/utils";
 
 export interface AppButtonProps extends Omit<ButtonProps, "children" | "className"> {
@@ -18,7 +19,7 @@ export interface AppButtonProps extends Omit<ButtonProps, "children" | "classNam
  * Thin HCI wrapper around HeroUI v3 Button:
  * - Minimum 44x44px touch target on mobile viewports (`min-h-[44px] md:min-h-[38px]`)
  * - Accessible `aria-busy` + spinner state during async work
- * - Optional `disabledReason` explaining why a constrained action is inactive
+ * - Optional `disabledReason` surfaced via keyboard/touch-accessible InlineHelpPopover
  */
 export function AppButton({
   children,
@@ -74,8 +75,13 @@ export function AppButton({
 
   if (effectiveDisabled && disabledReason) {
     return (
-      <span className="inline-flex" title={disabledReason}>
+      <span className="inline-flex items-center gap-1">
         {buttonNode}
+        <InlineHelpPopover
+          title="Why this action is inactive"
+          body={disabledReason}
+          ariaLabel={`Why ${typeof children === "string" ? children : "this action"} is inactive`}
+        />
       </span>
     );
   }

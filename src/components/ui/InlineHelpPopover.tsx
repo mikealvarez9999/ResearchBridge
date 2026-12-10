@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Button, Popover } from "@heroui/react";
+import { Popover } from "@heroui/react";
 import { HelpCircle } from "lucide-react";
 
 export interface InlineHelpPopoverProps {
@@ -21,16 +21,11 @@ export function InlineHelpPopover({
 }: InlineHelpPopoverProps) {
   return (
     <Popover>
-      <Popover.Trigger className="inline-flex">
-        <Button
-          variant="ghost"
-          size="sm"
-          isIconOnly
-          aria-label={ariaLabel ?? `Explain ${title}`}
-          className="min-h-[44px] min-w-[44px] md:min-h-[32px] md:min-w-[32px] rounded-full text-[var(--ink-muted)] hover:text-[var(--accent-primary)]"
-        >
-          <HelpCircle className="size-4" strokeWidth={1.75} aria-hidden="true" />
-        </Button>
+      <Popover.Trigger
+        aria-label={ariaLabel ?? `Explain ${title}`}
+        className="inline-flex min-h-[44px] min-w-[44px] md:min-h-[32px] md:min-w-[32px] cursor-pointer items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors duration-150 hover:bg-[var(--surface-subtle)] hover:text-[var(--accent-primary)]"
+      >
+        <HelpCircle className="size-4" strokeWidth={1.75} aria-hidden="true" />
       </Popover.Trigger>
       <Popover.Content
         placement="top"

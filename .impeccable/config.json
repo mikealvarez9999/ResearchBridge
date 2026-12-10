@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gray-on-color",
+        "value": "*",
+        "files": [
+          "tests/unit/check-tokens.test.ts"
+        ],
+        "createdAt": "2026-12-10T19:41:32.676Z",
+        "reason": "Agent: intentional negative test fixture asserting check-tokens.mjs rejects bg-indigo-800 text-gray-500"
+      }
+    ]
+  }
+}
