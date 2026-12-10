@@ -69,7 +69,7 @@
   --iub-green-50: #f0fdf4;
   --iub-green-200: #bbf7d0;
   --iub-green-400: #4ade80;
-  --iub-green-700: #15803d;
+  --iub-green-700: #147236;
   --iub-green-900: #14532d;
   --iub-green-950: #0e2918;
   --iub-green-hc: #005221;
@@ -104,13 +104,13 @@
   --dark-ink-muted: #8e95ba;
 
   /* Type Scale */
-  --text-hero: clamp(2rem, 3.5vw, 2.75rem);
-  --text-page-title: 1.75rem;
-  --text-section: 1.25rem;
+  --text-hero: clamp(2.25rem, 4.2vw, 3.25rem);
+  --text-page-title: 1.875rem;
+  --text-section: 1.3125rem;
   --text-card-title: 1.0625rem;
-  --text-body: 0.9375rem;
-  --text-ui: 0.875rem;
-  --text-caption: 0.8125rem;
+  --text-body: 0.96875rem;
+  --text-ui: 0.90625rem;
+  --text-caption: 0.84375rem;
   --text-mono-meta: 0.8125rem;
 
   /* Motion Scale */

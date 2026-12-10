@@ -263,29 +263,24 @@ export function AppShell({
       >
         <div
           className={cn(
-            "flex items-center border-b border-[var(--border-default)] px-3",
-            sidebarCollapsed
-              ? "flex-col justify-center gap-2 py-2.5"
-              : "h-16 justify-between gap-2"
+            "flex h-16 items-center border-b border-[var(--border-default)] px-3",
+            sidebarCollapsed ? "justify-center" : "justify-between gap-2"
           )}
         >
-          <Link
-            href="/"
-            className={cn(
-              "flex items-center gap-2.5 rounded-[var(--radius-control)] px-2 py-1.5 text-[var(--ink-primary)]",
-              sidebarCollapsed && "justify-center px-0"
-            )}
-            aria-label="ResearchBridge home"
-          >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]">
-              <BookMarked className="size-4" strokeWidth={1.75} aria-hidden="true" />
-            </span>
-            {!sidebarCollapsed ? (
-              <span className="font-heading text-lg font-semibold tracking-tight">
+          {!sidebarCollapsed ? (
+            <Link
+              href={navItems[0]?.href ?? "/"}
+              className="flex items-center gap-2.5 rounded-[var(--radius-control)] px-2 py-1.5 text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)]"
+              aria-label="ResearchBridge workspace home"
+            >
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]">
+                <BookMarked className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              </span>
+              <span className="font-heading text-lg font-bold tracking-tight">
                 ResearchBridge
               </span>
-            ) : null}
-          </Link>
+            </Link>
+          ) : null}
 
           <button
             type="button"

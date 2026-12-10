@@ -63,16 +63,16 @@ export function PublicNavHeader({
             className="hidden items-center gap-1 md:flex"
           >
             <a
-              href="#how-it-works"
+              href="#workflow"
               className="inline-flex min-h-[40px] items-center rounded-[var(--radius-control)] px-3 text-sm font-medium text-[var(--ink-secondary)] transition-colors duration-150 hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
             >
-              How it works
+              Workflow
             </a>
             <a
-              href="#open-postings"
+              href="#iub-access"
               className="inline-flex min-h-[40px] items-center rounded-[var(--radius-control)] px-3 text-sm font-medium text-[var(--ink-secondary)] transition-colors duration-150 hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
             >
-              Open postings
+              IUB Access
             </a>
             <Link
               href="/student"

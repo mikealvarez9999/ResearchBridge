@@ -8,7 +8,7 @@ const SHOT_DIR =
   "/home/raiyan/.gemini/antigravity/brain/798c54c8-d09c-45e1-97b2-d47c1999bc15/scratch/phase1-shots";
 
 const ROUTES = [
-  { path: "/", slug: "landing", heading: /find your next research project/i },
+  { path: "/", slug: "landing", heading: /research discovery and supervision, built for iub cse/i },
   { path: "/signin", slug: "signin", heading: /sign in with your iub google account/i },
   { path: "/student", slug: "student", heading: /welcome back, tahsin/i },
   { path: "/faculty", slug: "faculty", heading: /welcome back, dr\. farhana/i },

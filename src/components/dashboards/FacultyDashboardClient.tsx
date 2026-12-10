@@ -231,51 +231,66 @@ export function FacultyDashboardClient() {
             </div>
 
             <div className="divide-y divide-[var(--border-default)]">
-              {unreadApplicants.map((app) => (
-                <article
-                  key={app.id}
-                  className="flex flex-col justify-between gap-4 py-4 sm:flex-row sm:items-center"
-                >
-                  <div className="min-w-0 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <StatusBadge status={app.eligibilityTier} />
-                      <span className="font-mono-id text-xs font-semibold text-[var(--ink-primary)]">
-                        {app.eligibilityScore}% match ({app.matchedSkillsCount}/
-                        {app.requiredSkillsCount} skills)
+              {unreadApplicants.map((app) => {
+                const initials = app.studentName
+                  .split(" ")
+                  .map((p) => p[0])
+                  .slice(0, 2)
+                  .join("");
+                return (
+                  <article
+                    key={app.id}
+                    className="flex flex-col justify-between gap-4 py-4 sm:flex-row sm:items-center"
+                  >
+                    <div className="flex min-w-0 items-start gap-3.5">
+                      <span
+                        aria-hidden="true"
+                        className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] text-xs font-bold text-[var(--accent-soft-fg)]"
+                      >
+                        {initials}
                       </span>
-                      {app.eligibilityTier !== "eligible" ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-track-fg)]">
-                          <ShieldAlert className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                          Requires Exceptional Enrolment rationale
-                        </span>
-                      ) : null}
+                      <div className="min-w-0 space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <StatusBadge status={app.eligibilityTier} />
+                          <span className="font-mono-id text-xs font-semibold text-[var(--ink-primary)]">
+                            {app.eligibilityScore}% match ({app.matchedSkillsCount}/
+                            {app.requiredSkillsCount} skills)
+                          </span>
+                          {app.eligibilityTier !== "eligible" ? (
+                            <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-track-fg)]">
+                              <ShieldAlert className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                              Requires Exceptional Enrolment rationale
+                            </span>
+                          ) : null}
+                        </div>
+
+                        <h3 className="text-[length:var(--text-card-title)] font-semibold leading-snug text-[var(--ink-primary)]">
+                          {app.studentName}{" "}
+                          <span className="font-mono-id text-xs font-normal text-[var(--ink-muted)]">
+                            {app.studentIubId} · CGPA {app.studentCgpa.toFixed(2)} · Sem{" "}
+                            {app.studentSemester}
+                          </span>
+                        </h3>
+
+                        <p className="text-[length:var(--text-caption)] text-[var(--ink-secondary)]">
+                          Applied {app.waitingDays} days ago to{" "}
+                          <strong className="font-medium text-[var(--ink-primary)]">
+                            {app.postingTitle}
+                          </strong>
+                        </p>
+                      </div>
                     </div>
 
-                    <h3 className="text-[length:var(--text-card-title)] font-semibold leading-snug text-[var(--ink-primary)]">
-                      {app.studentName}{" "}
-                      <span className="font-mono-id text-xs font-normal text-[var(--ink-muted)]">
-                        {app.studentIubId} · CGPA {app.studentCgpa.toFixed(2)} · Sem{" "}
-                        {app.studentSemester}
-                      </span>
-                    </h3>
-
-                    <p className="text-xs text-[var(--ink-secondary)]">
-                      Applied {app.waitingDays} days ago to{" "}
-                      <strong className="font-medium text-[var(--ink-primary)]">
-                        {app.postingTitle}
-                      </strong>
-                    </p>
-                  </div>
-
-                  <AppButton
-                    variant="outline"
-                    onPress={() => setSelectedApplication(app)}
-                    className="shrink-0"
-                  >
-                    Inspect applicant
-                  </AppButton>
-                </article>
-              ))}
+                    <AppButton
+                      variant="outline"
+                      onPress={() => setSelectedApplication(app)}
+                      className="shrink-0"
+                    >
+                      Inspect applicant
+                    </AppButton>
+                  </article>
+                );
+              })}
 
               {incomingProposals.map((proposal) => (
                 <article

@@ -158,36 +158,44 @@ export function StaffDashboardClient() {
                     key={app.id}
                     className="flex flex-col justify-between gap-4 py-4 sm:flex-row sm:items-center"
                   >
-                    <div className="min-w-0 space-y-1.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1 rounded-[var(--radius-pill)] border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] px-2.5 py-0.5 font-mono-id text-xs font-semibold text-[var(--status-warning-fg)]">
-                          <Clock className="size-3" strokeWidth={1.75} aria-hidden="true" />
-                          {app.waitingDays} days waiting
-                        </span>
-                        {alreadyNotified ? (
-                          <StatusBadge
-                            status="confirmed"
-                            labelOverride="Faculty updated"
-                          />
-                        ) : (
-                          <StatusBadge status="submitted" labelOverride="Unread" />
-                        )}
+                    <div className="flex min-w-0 items-start gap-3.5">
+                      <span
+                        aria-hidden="true"
+                        className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] font-mono-id text-xs font-bold text-[var(--status-warning-fg)]"
+                      >
+                        {app.waitingDays}d
+                      </span>
+                      <div className="min-w-0 space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center gap-1 rounded-[var(--radius-pill)] border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] px-2.5 py-0.5 font-mono-id text-xs font-semibold text-[var(--status-warning-fg)]">
+                            <Clock className="size-3" strokeWidth={1.75} aria-hidden="true" />
+                            {app.waitingDays} days waiting
+                          </span>
+                          {alreadyNotified ? (
+                            <StatusBadge
+                              status="confirmed"
+                              labelOverride="Faculty updated"
+                            />
+                          ) : (
+                            <StatusBadge status="submitted" labelOverride="Unread" />
+                          )}
+                        </div>
+
+                        <h3 className="text-[length:var(--text-card-title)] font-semibold leading-snug text-[var(--ink-primary)]">
+                          {app.postingTitle}
+                        </h3>
+
+                        <p className="text-[length:var(--text-caption)] text-[var(--ink-secondary)]">
+                          Supervisor:{" "}
+                          <strong className="font-medium text-[var(--ink-primary)]">
+                            {app.facultyName}
+                          </strong>{" "}
+                          · Applicant: {app.studentName}{" "}
+                          <span className="font-mono-id text-[var(--ink-muted)]">
+                            ({app.studentIubId})
+                          </span>
+                        </p>
                       </div>
-
-                      <h3 className="text-[length:var(--text-card-title)] font-semibold leading-snug text-[var(--ink-primary)]">
-                        {app.postingTitle}
-                      </h3>
-
-                      <p className="text-xs text-[var(--ink-secondary)]">
-                        Supervisor:{" "}
-                        <strong className="font-medium text-[var(--ink-primary)]">
-                          {app.facultyName}
-                        </strong>{" "}
-                        · Applicant: {app.studentName}{" "}
-                        <span className="font-mono-id text-[var(--ink-muted)]">
-                          ({app.studentIubId})
-                        </span>
-                      </p>
                     </div>
 
                     {alreadyNotified ? (

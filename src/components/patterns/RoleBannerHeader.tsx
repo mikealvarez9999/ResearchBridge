@@ -49,7 +49,7 @@ export function RoleBannerHeader({
     >
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-heading text-[length:var(--text-page-title)] font-semibold leading-tight tracking-[-0.015em] text-[var(--ink-primary)]">
+          <h1 className="font-heading text-[length:var(--text-page-title)] font-bold leading-tight tracking-[-0.02em] text-[var(--ink-primary)]">
             {heading}
           </h1>
           <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-soft-fg)]">
@@ -58,12 +58,12 @@ export function RoleBannerHeader({
           </span>
         </div>
 
-        <p className="max-w-[64ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
+        <p className="max-w-[64ch] text-[length:var(--text-body)] leading-relaxed text-[var(--ink-secondary)]">
           {subtitle}
         </p>
 
         {metaLine ? (
-          <p className="font-mono-id text-xs text-[var(--ink-muted)]">
+          <p className="font-mono-id text-[length:var(--text-caption)] font-medium text-[var(--ink-muted)]">
             {metaLine}
           </p>
         ) : null}

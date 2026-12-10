@@ -44,11 +44,11 @@ export function DashboardSpotlight({
         <div className="min-w-0 flex-1 space-y-2.5">
           {badge ? <div className="flex flex-wrap items-center gap-2">{badge}</div> : null}
 
-          <h2 className="font-heading text-xl font-semibold leading-snug text-[var(--ink-primary)] sm:text-2xl">
+          <h2 className="font-heading text-xl font-bold leading-snug text-[var(--ink-primary)] sm:text-2xl">
             {title}
           </h2>
 
-          <p className="max-w-[60ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
+          <p className="max-w-[60ch] text-[length:var(--text-body)] leading-relaxed text-[var(--ink-secondary)]">
             {description}
           </p>
 
@@ -56,8 +56,8 @@ export function DashboardSpotlight({
             <dl className="flex flex-wrap gap-x-6 gap-y-2 pt-1">
               {details.map((item) => (
                 <div key={item.label} className="space-y-0.5">
-                  <dt className="text-xs text-[var(--ink-muted)]">{item.label}</dt>
-                  <dd className="font-mono-id text-xs font-semibold text-[var(--ink-primary)]">
+                  <dt className="text-xs font-medium text-[var(--ink-muted)]">{item.label}</dt>
+                  <dd className="font-mono-id text-sm font-semibold text-[var(--ink-primary)]">
                     {item.value}
                   </dd>
                 </div>

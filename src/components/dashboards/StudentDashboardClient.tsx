@@ -397,22 +397,38 @@ export function StudentDashboardClient() {
                       className="flex flex-col gap-3 py-5 first:pt-4 last:pb-1"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <div className="flex flex-wrap items-center gap-2">
+                        <div className="min-w-0 flex-1 space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2.5">
                             <StatusBadge status={item.tier} />
                             <span className="font-mono-id text-xs font-semibold text-[var(--ink-primary)]">
                               {item.score}% skill match
                             </span>
-                            <span className="text-xs text-[var(--ink-muted)]">
+                            <span className="text-xs font-medium text-[var(--ink-muted)]">
                               {TYPE_LABELS[posting.type]}
                             </span>
+                          </div>
+                          <div
+                            aria-hidden="true"
+                            className="h-1.5 w-36 overflow-hidden rounded-full bg-[var(--surface-subtle)]"
+                          >
+                            <div
+                              className={cn(
+                                "h-full rounded-full transition-all duration-300",
+                                item.tier === "eligible"
+                                  ? "bg-[var(--status-success-fg)]"
+                                  : item.tier === "partial"
+                                    ? "bg-[var(--status-warning-fg)]"
+                                    : "bg-[var(--ink-muted)]"
+                              )}
+                              style={{ width: `${Math.max(item.score, 6)}%` }}
+                            />
                           </div>
                           <h3 className="text-[length:var(--text-card-title)] font-semibold leading-snug text-[var(--ink-primary)]">
                             {posting.title}
                           </h3>
-                          <p className="text-xs text-[var(--ink-secondary)]">
+                          <p className="text-[length:var(--text-caption)] text-[var(--ink-secondary)]">
                             {posting.facultyName} · {posting.hoursPerWeek} hrs/week · Apply by{" "}
-                            <span className="font-mono-id">
+                            <span className="font-mono-id font-medium text-[var(--ink-primary)]">
                               {formatShortDate(posting.applyBy)}
                             </span>
                           </p>
@@ -532,13 +548,24 @@ export function StudentDashboardClient() {
 
           {/* Profile Readiness Checklist */}
           <section className="rounded-[var(--radius-card)] border border-[var(--border-default)] bg-[var(--surface-subtle)] p-5 space-y-3.5">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="font-heading text-lg font-semibold text-[var(--ink-primary)]">
-                Profile readiness
-              </h2>
-              <span className="font-mono-id text-xs font-semibold text-[var(--accent-primary)]">
-                {readyCount} / {readinessItems.length}
-              </span>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-heading text-lg font-bold text-[var(--ink-primary)]">
+                  Profile readiness
+                </h2>
+                <span className="font-mono-id text-sm font-semibold text-[var(--accent-primary)]">
+                  {readyCount} / {readinessItems.length}
+                </span>
+              </div>
+              <div
+                aria-hidden="true"
+                className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-card)]"
+              >
+                <div
+                  className="h-full rounded-full bg-[var(--accent-primary)] transition-all duration-300"
+                  style={{ width: `${(readyCount / readinessItems.length) * 100}%` }}
+                />
+              </div>
             </div>
 
             <ul className="divide-y divide-[var(--border-default)] text-xs">

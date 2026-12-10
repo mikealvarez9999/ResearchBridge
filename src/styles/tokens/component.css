@@ -8,7 +8,8 @@
   --radius-card: var(--radius-card-base);
   --radius-pill: var(--radius-pill-base);
   --border-width-surface: 1px;
-  --shadow-card: 0 1px 2px rgb(4 6 45 / 0.05);
+  --shadow-card: 0 1px 3px rgb(4 6 45 / 0.05), 0 1px 2px rgb(4 6 45 / 0.03);
+  --shadow-elevated: 0 16px 40px -12px rgb(4 6 45 / 0.14), 0 4px 12px -2px rgb(4 6 45 / 0.05);
   --shadow-overlay: 0 12px 32px rgb(4 6 45 / 0.12);
 
   /* HeroUI v3 variable bindings */
@@ -56,6 +57,7 @@
 [data-theme="dark"] {
   --border-width-surface: 1px;
   --shadow-card: none;
+  --shadow-elevated: 0 18px 44px -12px rgb(0 0 0 / 0.55);
   --shadow-overlay: 0 12px 32px rgb(0 0 0 / 0.5);
 
   --background: var(--surface-canvas);
@@ -98,6 +100,7 @@
 [data-theme="high-contrast"] {
   --border-width-surface: 2px;
   --shadow-card: none;
+  --shadow-elevated: none;
   --shadow-overlay: none;
 
   --background: var(--surface-canvas);
@@ -156,7 +159,8 @@
   h1,
   h2,
   .font-heading {
-    font-family: var(--font-heading), Georgia, var(--font-bengali), serif;
+    font-family: var(--font-heading), var(--font-sans), var(--font-bengali), system-ui, sans-serif;
+    letter-spacing: -0.02em;
   }
 
   h1,
@@ -207,6 +211,26 @@
   border: var(--border-width-surface) solid var(--accent-warm-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
+}
+
+.rb-frame-elevated {
+  background-color: var(--surface-card);
+  border: var(--border-width-surface) solid var(--border-strong);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-elevated);
+}
+
+.rb-hero-backdrop {
+  background-image: radial-gradient(
+    ellipse 75% 55% at 50% -8%,
+    var(--hero-glow-color) 0%,
+    transparent 72%
+  );
+}
+
+.rb-brand-band {
+  background-color: var(--surface-brand-band);
+  color: var(--surface-brand-band-fg);
 }
 
 .rb-overlay {

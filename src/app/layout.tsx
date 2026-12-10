@@ -1,21 +1,21 @@
 import type { Metadata } from "next";
 import {
+  Inter,
   JetBrains_Mono,
-  Manrope,
-  Newsreader,
   Noto_Sans_Bengali,
+  Plus_Jakarta_Sans,
 } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 
-const newsreader = Newsreader({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["500", "600"],
+  weight: ["500", "600", "700"],
   variable: "--font-heading",
   display: "swap",
 });
 
-const manrope = Manrope({
+const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
@@ -51,7 +51,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${newsreader.variable} ${manrope.variable} ${jetbrainsMono.variable} ${notoSansBengali.variable}`}
+      className={`${plusJakartaSans.variable} ${inter.variable} ${jetbrainsMono.variable} ${notoSansBengali.variable}`}
     >
       <body className="antialiased">
         <a href="#main-content" className="skip-to-content">

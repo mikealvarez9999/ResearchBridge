@@ -3,151 +3,134 @@ import {
   ArrowRight,
   BookOpenCheck,
   Building2,
-  Calendar,
-  Clock,
-  FileText,
+  CheckCircle2,
   GraduationCap,
+  Lock,
+  ShieldCheck,
 } from "lucide-react";
 import { LandingInteractivePreview } from "@/components/landing/LandingInteractivePreview";
 import { PublicNavHeader } from "@/components/landing/PublicNavHeader";
-import { StatusBadge } from "@/components/ui/StatusBadge";
-import { createSeedDemoSnapshot } from "@/lib/data/seed-fixtures";
-import { formatShortDate } from "@/lib/format";
-
-const POSTING_TYPE_LABEL: Record<string, string> = {
-  thesis: "Thesis",
-  senior_project: "Senior Project",
-  research_assistant: "Research Assistant",
-  volunteer: "Volunteer Research",
-};
-
-const FUNDING_LABEL: Record<string, string> = {
-  paid: "Paid stipend",
-  unpaid_credit: "Academic credit",
-  volunteer: "Volunteer",
-};
 
 export default function LandingPage() {
-  const seed = createSeedDemoSnapshot("landing-static-preview");
-  const allOpenPostings = seed.postings.filter((p) => p.status === "open");
-  const featuredPostings = allOpenPostings.slice(0, 4);
-  const skillMap = new Map(seed.skills.map((s) => [s.id, s.label]));
-
   return (
     <div className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
       <PublicNavHeader />
 
       <main id="main-content">
-        {/* Hero section */}
-        <section className="mx-auto max-w-6xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16 lg:pb-20 lg:pt-20">
-          <div className="max-w-3xl space-y-5">
-            <h1 className="font-heading text-[length:var(--text-hero)] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--ink-primary)]">
-              Find your next research project, or the student to build it with.
-            </h1>
+        {/* Hero section with subtle atmospheric IUB indigo radial glow */}
+        <section className="rb-hero-backdrop border-b border-[var(--border-default)] pb-16 pt-12 sm:pt-16 lg:pb-24 lg:pt-20">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <div className="max-w-3xl space-y-5">
+              <div className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-3.5 py-1.5 text-xs font-semibold text-[var(--ink-primary)]">
+                <Lock className="size-3.5 text-[var(--accent-primary)]" strokeWidth={1.75} aria-hidden="true" />
+                <span>Department of CSE · Independent University, Bangladesh</span>
+              </div>
 
-            <p className="max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-              ResearchBridge connects students, faculty supervisors, and the Department of CSE Office at Independent University, Bangladesh. Browse {allOpenPostings.length} open Spring 2027 postings with transparent criteria checks, pitch an idea to a specific supervisor, and coordinate inside one communication channel.
-            </p>
+              <h1 className="font-heading text-[length:var(--text-hero)] font-bold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)]">
+                Research discovery and supervision, built for IUB CSE.
+              </h1>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link
-                href="/signin"
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-5 text-sm font-semibold text-[var(--accent-primary-fg)] transition-colors duration-150 hover:bg-[var(--accent-primary-hover)]"
-              >
-                <span>Continue with IUB Google Account</span>
-                <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
-              </Link>
+              <p className="max-w-[60ch] text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
+                Connect students, faculty supervisors, and the CSE Office in one private workspace. Sign in with your <span className="font-mono-id font-medium text-[var(--ink-primary)]">@iub.edu.bd</span> account to view open research postings, check eligibility criteria upfront, and coordinate in dedicated channels.
+              </p>
 
-              <a
-                href="#open-postings"
-                className="inline-flex min-h-[46px] items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-5 text-sm font-semibold text-[var(--ink-primary)] transition-colors duration-150 hover:bg-[var(--surface-subtle)]"
-              >
-                Browse open projects
-              </a>
+              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+                <Link
+                  href="/signin"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-6 text-sm font-semibold text-[var(--accent-primary-fg)] transition-colors duration-150 hover:bg-[var(--accent-primary-hover)]"
+                >
+                  <span>Continue with IUB Google Account</span>
+                  <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                </Link>
+
+                <Link
+                  href="/student"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-5 text-sm font-semibold text-[var(--ink-primary)] transition-colors duration-150 hover:bg-[var(--surface-subtle)]"
+                >
+                  Explore Demo Mode
+                </Link>
+              </div>
             </div>
-          </div>
 
-          {/* Live interactive app-frame preview */}
-          <div className="mt-10 lg:mt-12">
-            <LandingInteractivePreview />
+            {/* Interactive workspace tour (no private postings exposed before sign-in) */}
+            <div className="mt-10 lg:mt-14">
+              <LandingInteractivePreview />
+            </div>
           </div>
         </section>
 
-        {/* How ResearchBridge works across all three IUB CSE roles */}
-        <section
-          id="how-it-works"
-          className="border-y border-[var(--border-default)] bg-[var(--surface-card)] py-16 lg:py-20"
-        >
+        {/* Three-Role Architecture */}
+        <section id="workflow" className="bg-[var(--surface-card)] py-16 lg:py-24">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <div className="max-w-2xl space-y-2.5">
-              <h2 className="font-heading text-2xl font-semibold tracking-[-0.015em] text-[var(--ink-primary)] sm:text-3xl">
+            <div className="max-w-2xl space-y-3">
+              <h2 className="font-heading text-2xl font-bold tracking-[-0.02em] text-[var(--ink-primary)] sm:text-3xl">
                 One clear path for students, faculty, and the CSE Office
               </h2>
-              <p className="text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
-                Every posting, proposal, and follow-up replaces scattered hallway conversations and buried email threads with explicit expectations.
+              <p className="text-[length:var(--text-body)] leading-relaxed text-[var(--ink-secondary)]">
+                Every workflow replaces scattered hallway conversations and buried emails with explicit expectations and clear ownership.
               </p>
             </div>
 
-            <div className="mt-10 grid gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-[var(--border-default)]">
-              <div className="flex flex-col justify-between gap-5 md:pr-8">
-                <div className="space-y-3">
-                  <div className="inline-flex size-10 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)]">
+            <div className="mt-12 grid gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-[var(--border-default)]">
+              <div className="flex flex-col justify-between gap-6 md:pr-8">
+                <div className="space-y-3.5">
+                  <div className="inline-flex size-11 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)]">
                     <GraduationCap className="size-5" strokeWidth={1.75} aria-hidden="true" />
                   </div>
-                  <h3 className="font-heading text-xl font-medium text-[var(--ink-primary)]">
-                    Students know where they stand before applying
+                  <h3 className="font-heading text-xl font-bold text-[var(--ink-primary)]">
+                    Students see criteria upfront
                   </h3>
                   <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
-                    Compare your completed courses, CGPA, weekly hours, and skills against every posting upfront, download the faculty&apos;s original PDF circular, or propose your own idea to one accepting supervisor.
+                    Check your CGPA, completed CSE courses, weekly hours, and skills against every posting after sign-in, download faculty PDF circulars, or pitch an idea to one accepting supervisor.
                   </p>
                 </div>
                 <Link
                   href="/student"
                   className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[var(--accent-primary)] hover:underline"
                 >
-                  <span>Explore Student portal</span>
+                  <span>Preview Student portal</span>
                   <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
                 </Link>
               </div>
 
-              <div className="flex flex-col justify-between gap-5 border-t border-[var(--border-default)] pt-6 md:border-t-0 md:px-8 md:pt-0">
-                <div className="space-y-3">
-                  <div className="inline-flex size-10 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)]">
+              <div className="flex flex-col justify-between gap-6 border-t border-[var(--border-default)] pt-6 md:border-t-0 md:px-8 md:pt-0">
+                <div className="space-y-3.5">
+                  <div className="inline-flex size-11 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)]">
                     <BookOpenCheck className="size-5" strokeWidth={1.75} aria-hidden="true" />
                   </div>
-                  <h3 className="font-heading text-xl font-medium text-[var(--ink-primary)]">
-                    Faculty review qualified queues and keep full control
+                  <h3 className="font-heading text-xl font-bold text-[var(--ink-primary)]">
+                    Faculty keep full review control
                   </h3>
                   <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
-                    Toggle open availability anytime, import an existing PDF circular into a structured draft, grant Exceptional Enrolment with a recorded rationale, and bring ongoing students onto one channel.
+                    Toggle open availability anytime, import circular PDFs into structured drafts, admit promising students via Exceptional Enrolment, and bring ongoing thesis students onto one channel.
                   </p>
                 </div>
                 <Link
                   href="/faculty"
                   className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[var(--accent-primary)] hover:underline"
                 >
-                  <span>Explore Faculty portal</span>
+                  <span>Preview Faculty portal</span>
                   <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
                 </Link>
               </div>
 
-              <div className="flex flex-col justify-between gap-5 border-t border-[var(--border-default)] pt-6 md:border-t-0 md:pl-8 md:pt-0">
-                <div className="space-y-3">
-                  <div className="inline-flex size-10 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)]">
+              <div className="flex flex-col justify-between gap-6 border-t border-[var(--border-default)] pt-6 md:border-t-0 md:pl-8 md:pt-0">
+                <div className="space-y-3.5">
+                  <div className="inline-flex size-11 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)]">
                     <Building2 className="size-5" strokeWidth={1.75} aria-hidden="true" />
                   </div>
-                  <h3 className="font-heading text-xl font-medium text-[var(--ink-primary)]">
-                    CSE Office posts on behalf of faculty without crossing boundaries
+                  <h3 className="font-heading text-xl font-bold text-[var(--ink-primary)]">
+                    CSE Office coordinates cleanly
                   </h3>
                   <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
-                    Publish emailed or in-person calls for busy supervisors and track applicants waiting more than 5 days, while keeping acceptance and mentoring decisions strictly with faculty.
+                    Publish emailed or in-person calls on behalf of busy faculty and monitor applications waiting 5+ days, while keeping acceptance authority strictly with supervisors.
                   </p>
                 </div>
                 <Link
                   href="/staff"
                   className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[var(--accent-primary)] hover:underline"
                 >
-                  <span>Explore Staff portal</span>
+                  <span>Preview Staff portal</span>
                   <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
                 </Link>
               </div>
@@ -155,147 +138,68 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Live Open Postings Teaser */}
-        <section
-          id="open-postings"
-          className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-20"
-        >
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="max-w-2xl space-y-2">
-              <h2 className="font-heading text-2xl font-semibold tracking-[-0.015em] text-[var(--ink-primary)] sm:text-3xl">
-                Open Spring 2027 postings in IUB CSE
+        {/* Rich IUB Royal Indigo Access & Privacy Band */}
+        <section id="iub-access" className="rb-brand-band py-16 lg:py-20">
+          <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+            <div className="space-y-4">
+              <div className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-current/25 px-3 py-1 text-xs font-semibold">
+                <ShieldCheck className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                <span>Verified @iub.edu.bd access only</span>
+              </div>
+              <h2 className="font-heading text-2xl font-bold leading-tight sm:text-3xl">
+                Postings and research ideas stay private inside the department
               </h2>
-              <p className="text-sm text-[var(--ink-secondary)] sm:text-base">
-                Showing {featuredPostings.length} of {allOpenPostings.length} active calls. Sign in with your <span className="font-mono-id">@iub.edu.bd</span> account to check personal criteria eligibility and apply.
+              <p className="max-w-[56ch] text-sm leading-relaxed opacity-90 sm:text-base">
+                Open research projects, faculty availability, and student proposals are visible only after signing in with an institutional <span className="font-mono-id">@iub.edu.bd</span> Google account or launching an isolated Demo Mode session.
               </p>
             </div>
 
-            <Link
-              href="/student#matched-postings"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-4 text-sm font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)]"
-            >
-              <span>See all {allOpenPostings.length} postings in Student portal</span>
-              <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
-            </Link>
-          </div>
+            <div className="space-y-3 rounded-[var(--radius-card)] border border-current/20 bg-current/5 p-6">
+              <ul className="space-y-3 text-sm">
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Auto-extracts 7-digit IUB Student ID directly from Google sign-in</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>No public scraping of faculty circulars or student applications</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>1-click Demo Mode lets evaluators test all three roles safely</span>
+                </li>
+              </ul>
 
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
-            {featuredPostings.map((posting) => (
-              <article
-                key={posting.id}
-                className="rb-card flex flex-col justify-between gap-4 p-5"
-              >
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <StatusBadge status={posting.status} />
-                      <span className="rounded-[var(--radius-pill)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--ink-secondary)]">
-                        {POSTING_TYPE_LABEL[posting.type] ?? posting.type}
-                      </span>
-                    </div>
-                    <span className="font-mono-id text-xs text-[var(--ink-muted)]">
-                      {posting.openings - posting.filledCount} of {posting.openings} open
-                    </span>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <h3 className="text-[length:var(--text-card-title)] font-semibold leading-snug text-[var(--ink-primary)]">
-                      {posting.title}
-                    </h3>
-                    <p className="text-xs font-medium text-[var(--ink-secondary)]">
-                      {posting.facultyName} · {posting.facultyDesignation}
-                      {posting.postedByStaffName ? " · Posted via CSE Office" : ""}
-                    </p>
-                  </div>
-
-                  <p className="line-clamp-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                    {posting.description}
-                  </p>
-
-                  <div className="flex flex-wrap gap-1.5">
-                    {posting.requiredSkillIds.map((skillId) => (
-                      <span
-                        key={skillId}
-                        className="rounded-[var(--radius-pill)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--ink-primary)]"
-                      >
-                        {skillMap.get(skillId) ?? skillId}
-                      </span>
-                    ))}
-                    {posting.circularPdf ? (
-                      <span className="inline-flex items-center gap-1 rounded-[var(--radius-pill)] border border-[var(--status-info-border)] bg-[var(--status-info-bg)] px-2.5 py-0.5 text-xs font-medium text-[var(--status-info-fg)]">
-                        <FileText className="size-3" strokeWidth={1.75} aria-hidden="true" />
-                        PDF circular
-                      </span>
-                    ) : null}
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-default)] pt-3.5 text-xs text-[var(--ink-muted)]">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="inline-flex items-center gap-1 font-mono-id">
-                      <Clock className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-                      {posting.hoursPerWeek} hrs/wk
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-mono-id">
-                      <Calendar className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-                      Apply by {formatShortDate(posting.applyBy)}
-                    </span>
-                    <span>{FUNDING_LABEL[posting.fundingType] ?? posting.fundingType}</span>
-                  </div>
-
-                  <Link
-                    href="/signin"
-                    className="inline-flex min-h-[44px] md:min-h-[38px] items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
-                  >
-                    <span>Sign in to apply</span>
-                    <ArrowRight className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* Closing Action Band */}
-        <section className="border-t border-[var(--border-default)] bg-[var(--surface-card)] py-14">
-          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-5 sm:px-8 md:flex-row md:items-center">
-            <div className="max-w-xl space-y-2">
-              <h2 className="font-heading text-2xl font-semibold text-[var(--ink-primary)]">
-                Start with your IUB account or test all three roles in Demo Mode
-              </h2>
-              <p className="text-sm text-[var(--ink-secondary)]">
-                Demo Mode runs on isolated browser data with 1-click switching across Student, Faculty, and Staff perspectives.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Link
-                href="/signin"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-5 text-sm font-semibold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
-              >
-                Continue with IUB Google Account
-              </Link>
-              <Link
-                href="/student"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-4 text-sm font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)]"
-              >
-                Try live demo
-              </Link>
+              <div className="flex flex-wrap gap-3 pt-3">
+                <Link
+                  href="/signin"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-control)] bg-[var(--surface-card)] px-5 text-sm font-semibold text-[var(--ink-primary)] transition-opacity hover:opacity-90"
+                >
+                  Sign in with Google
+                </Link>
+                <Link
+                  href="/student"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-control)] border border-current/40 px-4 text-sm font-semibold transition-colors hover:bg-current/10"
+                >
+                  Open Student demo
+                </Link>
+              </div>
             </div>
           </div>
         </section>
       </main>
 
       <footer className="border-t border-[var(--border-default)] bg-[var(--surface-canvas)] py-8">
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-5 text-xs text-[var(--ink-muted)] sm:px-8 md:flex-row md:items-center">
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-5 text-sm text-[var(--ink-muted)] sm:px-8 md:flex-row md:items-center">
           <div className="space-y-1">
             <p className="font-semibold text-[var(--ink-primary)]">
               ResearchBridge · Department of Computer Science &amp; Engineering
             </p>
-            <p>
+            <p className="text-xs">
               Independent University, Bangladesh · Bashundhara R/A, Dhaka
             </p>
           </div>
-          <nav aria-label="Footer links" className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <nav aria-label="Footer links" className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs font-medium">
             <Link href="/signin" className="inline-flex min-h-[44px] items-center hover:text-[var(--ink-primary)] hover:underline">
               Sign in
             </Link>
