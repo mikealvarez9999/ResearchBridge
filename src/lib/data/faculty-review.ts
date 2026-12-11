@@ -1,4 +1,4 @@
-import { assertNoSelfApproval } from "@/lib/auth/guards";
+import { assertNoSelfApproval } from "@/lib/auth/invariants";
 import { evaluateApplicationEligibility } from "@/lib/applications/eligibility";
 import type {
   AcceptApplicationOptions,

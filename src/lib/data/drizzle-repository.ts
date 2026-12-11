@@ -29,7 +29,7 @@ import {
   seedDemoSessionInDb,
   stripDemoScope,
 } from "@/db/seed/demo-fixtures";
-import { assertNoSelfApproval } from "@/lib/auth/guards";
+import { assertNoSelfApproval } from "@/lib/auth/invariants";
 import {
   extractIubStudentId,
   resolveUserLifecycleOnSignIn,
