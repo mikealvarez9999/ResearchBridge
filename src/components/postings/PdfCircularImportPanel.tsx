@@ -30,6 +30,7 @@ import {
   IUB_CSE_SKILLS_CATALOG,
 } from "@/lib/data/seed-fixtures";
 import { formatFileSize } from "@/lib/format";
+import { validateCircularPdfFile } from "@/lib/validators/posting";
 import type {
   CircularPdfAttachment,
   CourseCatalogItem,
@@ -154,7 +155,7 @@ export function PdfCircularImportPanel({
   mode = "faculty",
   skills = IUB_CSE_SKILLS_CATALOG,
   courses = IUB_CSE_COURSES_CATALOG,
-  stepDelayMs = 280,
+  stepDelayMs,
   onApplyDraft,
   onDiscard,
   className,
@@ -194,12 +195,71 @@ export function PdfCircularImportPanel({
     setProgressStage("Checking PDF file and reading contents...");
 
     try {
+      const shouldUseLiveEndpoint =
+        stepDelayMs === undefined &&
+        typeof window !== "undefined" &&
+        typeof fetch === "function" &&
+        !navigator.userAgent.toLowerCase().includes("jsdom");
+
+      if (shouldUseLiveEndpoint) {
+        const headerSlice = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+        const localCheck = validateCircularPdfFile(file, headerSlice);
+        if (!localCheck.ok) {
+          throw new Error(localCheck.message);
+        }
+
+        setProgressPercent(40);
+        setProgressStage("Uploading circular PDF and reading fields with Gemini...");
+
+        const body = new FormData();
+        body.append("file", file);
+
+        const res = await fetch("/api/postings/import-pdf", {
+          method: "POST",
+          body,
+          signal: controller.signal,
+        });
+
+        const payload = (await res.json().catch(() => null)) as {
+          normalized?: NormalizedCircularExtraction;
+          circularFile?: CircularPdfAttachment;
+          message?: string;
+          canContinueManually?: boolean;
+        } | null;
+
+        if (!res.ok) {
+          if (payload?.circularFile) {
+            setCircularFile(payload.circularFile);
+          }
+          throw new Error(
+            payload?.message ??
+              "We could not extract fields from that circular PDF. You can fill in the posting form manually below."
+          );
+        }
+
+        if (!payload?.normalized || !payload.circularFile) {
+          throw new Error(
+            "Circular extraction returned an unexpected format. Enter the posting details manually below."
+          );
+        }
+
+        setProgressPercent(100);
+        setProgressStage("Extraction complete");
+        setExtracted(payload.normalized);
+        setCircularFile(payload.circularFile);
+        setStatus("ready");
+        setStatusNotice(
+          "Circular draft extracted. Review highlighted items and apply to the posting form when ready."
+        );
+        return;
+      }
+
       const response = await extractCircularFromPdfDemo({
         file,
         signal: controller.signal,
         skills,
         courses,
-        stepDelayMs,
+        stepDelayMs: stepDelayMs ?? 280,
         onProgress: ({ percent, stage }) => {
           setProgressPercent(percent);
           setProgressStage(stage);

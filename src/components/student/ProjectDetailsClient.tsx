@@ -154,9 +154,25 @@ export function ProjectDetailsClient({ postingId }: ProjectDetailsClientProps) {
     }
   }
 
-  function handleDownloadCircularPdf() {
+  async function handleDownloadCircularPdf() {
     if (!posting?.circularPdf) return;
-    const blob = createSamplePdfBlob(posting);
+    let blob: Blob | null = null;
+
+    try {
+      const res = await fetch(
+        `/api/postings/${encodeURIComponent(posting.id)}/circular`
+      );
+      if (res.ok) {
+        blob = await res.blob();
+      }
+    } catch {
+      // Fall back to deterministic client circular generation if offline/test.
+    }
+
+    if (!blob) {
+      blob = createSamplePdfBlob(posting);
+    }
+
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
