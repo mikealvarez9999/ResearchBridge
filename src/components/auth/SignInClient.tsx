@@ -62,6 +62,11 @@ export function SignInClient() {
     setLoadingRole(role);
     try {
       await repository.switchDemoRole(role);
+      void fetch("/api/demo/switch-role", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ role }),
+      }).catch(() => undefined);
       notifyToast(`Signed in as ${persona}`, {
         description: "Demo Mode session is isolated to this browser.",
         variant: "accent",

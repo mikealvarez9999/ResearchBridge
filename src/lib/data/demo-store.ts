@@ -66,8 +66,17 @@ const DEFAULT_BROWSER_SESSION_ID = "browser-local-demo";
 
 type StoreListener = () => void;
 
-const sessionSnapshots = new Map<string, DemoSessionSnapshot>();
-const sessionListeners = new Map<string, Set<StoreListener>>();
+const globalForDemo = globalThis as typeof globalThis & {
+  __rbDemoSessionSnapshots?: Map<string, DemoSessionSnapshot>;
+  __rbDemoSessionListeners?: Map<string, Set<StoreListener>>;
+};
+
+const sessionSnapshots =
+  globalForDemo.__rbDemoSessionSnapshots ??
+  (globalForDemo.__rbDemoSessionSnapshots = new Map<string, DemoSessionSnapshot>());
+const sessionListeners =
+  globalForDemo.__rbDemoSessionListeners ??
+  (globalForDemo.__rbDemoSessionListeners = new Map<string, Set<StoreListener>>());
 
 function cloneSnapshot(snapshot: DemoSessionSnapshot): DemoSessionSnapshot {
   return JSON.parse(JSON.stringify(snapshot)) as DemoSessionSnapshot;

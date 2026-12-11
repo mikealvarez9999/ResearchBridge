@@ -77,6 +77,11 @@ export function DemoToolbar({
 
   async function handleRoleSwitch(role: UserRole, route: string, label: string) {
     await repository.switchDemoRole(role);
+    void fetch("/api/demo/switch-role", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ role }),
+    }).catch(() => undefined);
     onDrawerOpenChange?.(false);
     notifyToast(`Switched to ${label} demo view`, {
       description: `Now inspecting ResearchBridge as ${label}.`,
@@ -87,6 +92,7 @@ export function DemoToolbar({
 
   async function handleResetDemo() {
     await repository.resetDemoData();
+    void fetch("/api/demo/reset", { method: "POST" }).catch(() => undefined);
     onDrawerOpenChange?.(false);
     notifyToast("Demo data restored", {
       description:
