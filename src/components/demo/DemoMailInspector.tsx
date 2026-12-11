@@ -85,6 +85,14 @@ export function DemoMailInspector({
       title="Demo Mail Inspector"
       subtitle="Outbound emails are intercepted locally in Demo Mode and never sent to external inboxes."
       size="lg"
+      className="rb-modal-wide w-full"
+      footer={
+        <div className="flex w-full justify-end">
+          <AppButton variant="outline" onPress={() => onOpenChange(false)}>
+            Close inspector
+          </AppButton>
+        </div>
+      }
     >
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] border border-[var(--status-info-border)] bg-[var(--status-info-bg)] px-3.5 py-2.5 text-xs text-[var(--status-info-fg)]">
@@ -158,11 +166,11 @@ export function DemoMailInspector({
             {activeEmail ? (
               <div
                 className={cn(
-                  "flex flex-col justify-between gap-4 rounded-[var(--radius-card)] border border-[var(--border-default)] bg-[var(--surface-card)] p-4",
+                  "min-w-0 flex flex-col justify-between gap-4 rounded-[var(--radius-card)] border border-[var(--border-default)] bg-[var(--surface-card)] p-4",
                   !mobileDetailOpen && "hidden md:flex"
                 )}
               >
-                <div className="space-y-3">
+                <div className="min-w-0 space-y-3">
                   <button
                     type="button"
                     onClick={() => setMobileDetailOpen(false)}
@@ -172,17 +180,17 @@ export function DemoMailInspector({
                     <span>Back to inbox</span>
                   </button>
 
-                  <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[var(--border-default)] pb-3">
-                    <div className="space-y-1">
+                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-default)] pb-3">
+                    <div className="min-w-0 flex-1 space-y-1">
                       <h3 className="text-base font-semibold text-[var(--ink-primary)]">
                         {activeEmail.subject}
                       </h3>
-                      <p className="text-xs text-[var(--ink-secondary)]">
+                      <p className="break-words text-xs text-[var(--ink-secondary)]">
                         To:{" "}
                         <span className="font-medium text-[var(--ink-primary)]">
                           {activeEmail.toName}
                         </span>{" "}
-                        <span className="font-mono-id text-[var(--ink-muted)]">
+                        <span className="font-mono-id break-all text-[var(--ink-muted)]">
                           ({activeEmail.toEmail})
                         </span>
                       </p>
@@ -194,14 +202,14 @@ export function DemoMailInspector({
                     <div
                       role="group"
                       aria-label="Message body format"
-                      className="inline-flex rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-subtle)] p-0.5"
+                      className="inline-flex shrink-0 rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-subtle)] p-0.5"
                     >
                       <button
                         type="button"
                         onClick={() => setViewMode("formatted")}
                         aria-pressed={viewMode === "formatted"}
                         className={cn(
-                          "min-h-[44px] md:min-h-[34px] rounded-[var(--radius-control)] px-3 text-xs font-medium transition-colors",
+                          "min-h-[44px] md:min-h-[34px] whitespace-nowrap rounded-[var(--radius-control)] px-3 text-xs font-medium transition-colors",
                           viewMode === "formatted"
                             ? "bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
                             : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
@@ -214,7 +222,7 @@ export function DemoMailInspector({
                         onClick={() => setViewMode("plain")}
                         aria-pressed={viewMode === "plain"}
                         className={cn(
-                          "min-h-[44px] md:min-h-[34px] rounded-[var(--radius-control)] px-3 text-xs font-medium transition-colors",
+                          "min-h-[44px] md:min-h-[34px] whitespace-nowrap rounded-[var(--radius-control)] px-3 text-xs font-medium transition-colors",
                           viewMode === "plain"
                             ? "bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
                             : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
@@ -255,12 +263,6 @@ export function DemoMailInspector({
             ) : null}
           </div>
         )}
-
-        <div className="flex justify-end">
-          <AppButton variant="outline" onPress={() => onOpenChange(false)}>
-            Close inspector
-          </AppButton>
-        </div>
       </div>
     </AppModal>
   );

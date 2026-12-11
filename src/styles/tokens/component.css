@@ -240,6 +240,10 @@
   box-shadow: var(--shadow-overlay);
 }
 
+.rb-modal-wide {
+  max-width: min(56rem, calc(100vw - 2rem));
+}
+
 .skip-to-content {
   position: absolute;
   left: -9999px;

@@ -178,6 +178,10 @@ export function ApplyProjectClient({ postingId }: ApplyProjectClientProps) {
           <span>Back to project details</span>
         </Link>
 
+        <h1 className="font-heading text-[length:var(--text-page-title)] font-semibold text-[var(--ink-primary)]">
+          Apply to {posting.title}
+        </h1>
+
         <EmptyStateCard
           icon={<AlertTriangle className="size-5" strokeWidth={1.75} />}
           title="This project is no longer accepting applications"
@@ -255,6 +259,10 @@ export function ApplyProjectClient({ postingId }: ApplyProjectClientProps) {
           <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
           <span>Back to project details</span>
         </Link>
+
+        <h1 className="font-heading text-[length:var(--text-page-title)] font-semibold text-[var(--ink-primary)]">
+          Apply to {posting.title}
+        </h1>
 
         <EmptyStateCard
           icon={<ClipboardCheck className="size-5" strokeWidth={1.75} />}

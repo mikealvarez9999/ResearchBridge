@@ -39,11 +39,12 @@ export function AppModal({
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       isDismissable={isDismissable}
+      variant="opaque"
     >
       <Modal.Container size={size} placement="center" scroll="inside">
         <Modal.Dialog
           className={cn(
-            "rb-overlay bg-[var(--surface-overlay)] text-[var(--ink-primary)]",
+            "rb-overlay bg-[var(--surface-overlay)] text-[var(--ink-primary)] opacity-100",
             "border border-[var(--border-strong)] rounded-[var(--radius-card)]",
             className
           )}
