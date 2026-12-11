@@ -128,8 +128,12 @@ export function OnboardingClient({
         if (!res.ok) {
           const data = (await res.json().catch(() => null)) as {
             message?: string;
+            code?: string;
           } | null;
-          throw new Error(data?.message ?? "Could not save onboarding profile.");
+          throw Object.assign(
+            new Error(data?.message ?? "Could not save onboarding profile."),
+            { status: res.status, code: data?.code }
+          );
         }
       } else {
         await repository.updateStudentOnboarding("user-student-tahsin", {
@@ -148,6 +152,7 @@ export function OnboardingClient({
         variant: "success",
       });
       router.push("/student");
+      router.refresh();
     } catch (error) {
       const mapped = mapUserError(error);
       setSubmitError(`${mapped.title} ${mapped.action}`);

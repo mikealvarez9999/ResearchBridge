@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { AuthGuardError, requireSession } from "@/lib/auth/guards";
+import { AuthGuardError, requireOnboardingSession } from "@/lib/auth/guards";
 import { getRepository } from "@/lib/data";
 
 const OnboardingPayloadSchema = z.object({
@@ -15,7 +15,7 @@ const OnboardingPayloadSchema = z.object({
 export async function POST(request: NextRequest) {
   let session;
   try {
-    session = await requireSession();
+    session = await requireOnboardingSession();
   } catch (err) {
     if (err instanceof AuthGuardError) {
       return NextResponse.json(

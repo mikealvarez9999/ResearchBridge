@@ -10,11 +10,18 @@ import {
 } from "lucide-react";
 import { LandingInteractivePreview } from "@/components/landing/LandingInteractivePreview";
 import { PublicNavHeader } from "@/components/landing/PublicNavHeader";
+import { defaultSessionResolver } from "@/lib/auth/guards";
+import { getEnv } from "@/lib/env";
 
-export default function LandingPage() {
+export const dynamic = "force-dynamic";
+
+export default async function LandingPage() {
+  const env = getEnv();
+  const session = env.demoMode ? null : await defaultSessionResolver();
+
   return (
     <div className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
-      <PublicNavHeader />
+      <PublicNavHeader sessionUser={session?.user ?? null} />
 
       <main id="main-content">
         {/* Hero section with subtle atmospheric IUB indigo radial glow */}

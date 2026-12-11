@@ -18,3 +18,7 @@ export async function signInWithIubGoogle(callbackURL: string = "/") {
     },
   });
 }
+
+export async function signOutUser() {
+  return authClient.signOut();
+}

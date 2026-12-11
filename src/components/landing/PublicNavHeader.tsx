@@ -1,10 +1,12 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { ArrowLeft, BookMarked, Contrast, Moon, Sun } from "lucide-react";
+import { ArrowLeft, BookMarked, Contrast, LogOut, Moon, Sun } from "lucide-react";
+import { signOutUser } from "@/lib/auth/client";
+import type { SessionUser } from "@/lib/types/domain";
 import { cn } from "@/lib/utils";
 
 const THEME_OPTIONS = [
@@ -15,13 +17,17 @@ const THEME_OPTIONS = [
 
 export interface PublicNavHeaderProps {
   showAnchorLinks?: boolean;
+  sessionUser?: SessionUser | null;
 }
 
 export function PublicNavHeader({
   showAnchorLinks = true,
+  sessionUser = null,
 }: PublicNavHeaderProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const { theme, setTheme } = useTheme();
+  const [signingOut, setSigningOut] = useState(false);
   const mounted = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -132,6 +138,37 @@ export function PublicNavHeader({
               <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Home</span>
             </Link>
+          ) : sessionUser ? (
+            <div className="flex items-center gap-2">
+              <span className="hidden rounded-[var(--radius-pill)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2.5 py-1 font-mono-id text-xs font-medium text-[var(--ink-secondary)] md:inline-block">
+                {sessionUser.iubId ?? sessionUser.email}
+              </span>
+              {sessionUser.status === "active" ? (
+                <Link
+                  href="/auth/redirect"
+                  className="inline-flex min-h-[44px] sm:min-h-[38px] items-center justify-center rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-3.5 text-sm font-medium text-[var(--accent-primary-fg)] transition-colors duration-150 hover:bg-[var(--accent-primary-hover)]"
+                >
+                  Open portal
+                </Link>
+              ) : null}
+              <button
+                type="button"
+                disabled={signingOut}
+                onClick={async () => {
+                  setSigningOut(true);
+                  try {
+                    await signOutUser();
+                  } finally {
+                    router.push("/signin");
+                    router.refresh();
+                  }
+                }}
+                className="inline-flex min-h-[44px] sm:min-h-[38px] items-center justify-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-sm font-medium text-[var(--ink-primary)] transition-colors duration-150 hover:bg-[var(--surface-subtle)] disabled:opacity-60"
+              >
+                <LogOut className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                <span>{signingOut ? "Signing out..." : "Sign out"}</span>
+              </button>
+            </div>
           ) : (
             <Link
               href="/signin"

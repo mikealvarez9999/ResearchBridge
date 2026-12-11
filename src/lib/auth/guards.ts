@@ -212,6 +212,58 @@ export async function requireSession(
 }
 
 /**
+ * Onboarding-specific session guard. Allows authenticated student accounts
+ * in `onboarding` (or `active` for profile updates) while blocking unauthenticated,
+ * suspended, pending-verification, or non-student accounts.
+ */
+export async function requireOnboardingSession(
+  resolver: SessionResolver = defaultSessionResolver
+): Promise<SessionContext> {
+  const ctx = await resolver();
+  if (!ctx) {
+    throw new AuthGuardError(
+      "UNAUTHENTICATED",
+      "Please sign in with your @iub.edu.bd account to continue.",
+      401
+    );
+  }
+
+  if (ctx.user.status === "suspended") {
+    throw new AuthGuardError(
+      "ACCOUNT_SUSPENDED",
+      "Your ResearchBridge account is suspended. Please contact the CSE Office.",
+      403
+    );
+  }
+
+  if (ctx.user.status === "pending_verification") {
+    throw new AuthGuardError(
+      "PENDING_VERIFICATION",
+      "Your faculty or staff account is awaiting CSE Office verification.",
+      403
+    );
+  }
+
+  if (ctx.user.status !== "onboarding" && ctx.user.status !== "active") {
+    throw new AuthGuardError(
+      "FORBIDDEN",
+      "Your account is not eligible for student onboarding.",
+      403
+    );
+  }
+
+  if (ctx.user.role !== "student") {
+    throw new AuthGuardError(
+      "FORBIDDEN",
+      "Only student accounts can complete student onboarding.",
+      403
+    );
+  }
+
+  return ctx;
+}
+
+/**
  * Line-1 role guard. Blocks disallowed roles with HTTP 403.
  */
 export async function requireRole(

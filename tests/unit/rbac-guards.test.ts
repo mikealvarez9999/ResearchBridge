@@ -3,6 +3,7 @@ import {
   AuthGuardError,
   assertNoSelfApproval,
   requireCapability,
+  requireOnboardingSession,
   requireProjectMember,
   requireRole,
   requireSession,
@@ -56,6 +57,41 @@ describe("Line-1 RBAC guards and self-approval invariants", () => {
       requireSession(async () => makeSession({ status: "pending_verification" }))
     ).rejects.toMatchObject({
       code: "PENDING_VERIFICATION",
+      statusCode: 403,
+    });
+  });
+
+  it("allows onboarding and active students in requireOnboardingSession while blocking others", async () => {
+    await expect(requireOnboardingSession(async () => null)).rejects.toMatchObject({
+      code: "UNAUTHENTICATED",
+      statusCode: 401,
+    });
+
+    const onboardingStudent = makeSession({
+      id: "user-student-new",
+      role: "student",
+      status: "onboarding",
+      iubId: "2111471",
+    });
+    const resolved = await requireOnboardingSession(async () => onboardingStudent);
+    expect(resolved.user.id).toBe("user-student-new");
+    expect(resolved.user.status).toBe("onboarding");
+
+    await expect(
+      requireOnboardingSession(async () =>
+        makeSession({ role: "faculty", status: "onboarding" })
+      )
+    ).rejects.toMatchObject({
+      code: "FORBIDDEN",
+      statusCode: 403,
+    });
+
+    await expect(
+      requireOnboardingSession(async () =>
+        makeSession({ role: "student", status: "suspended" })
+      )
+    ).rejects.toMatchObject({
+      code: "ACCOUNT_SUSPENDED",
       statusCode: 403,
     });
   });

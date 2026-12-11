@@ -31,7 +31,10 @@ export default async function OnboardingPage() {
 
   return (
     <div className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
-      <PublicNavHeader showAnchorLinks={false} />
+      <PublicNavHeader
+        showAnchorLinks={false}
+        sessionUser={session?.user ?? null}
+      />
       <main id="main-content">
         <OnboardingClient
           isDemoMode={env.demoMode}

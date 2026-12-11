@@ -3,6 +3,10 @@ import Link from "next/link";
 import { ArrowLeft, Building2, Clock, Mail } from "lucide-react";
 import { PublicNavHeader } from "@/components/landing/PublicNavHeader";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { defaultSessionResolver } from "@/lib/auth/guards";
+import { getEnv } from "@/lib/env";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Pending role verification | ResearchBridge IUB CSE",
@@ -10,10 +14,16 @@ export const metadata: Metadata = {
     "Role provisioning status for unprovisioned non-numeric @iub.edu.bd institutional accounts.",
 };
 
-export default function PendingVerificationPage() {
+export default async function PendingVerificationPage() {
+  const env = getEnv();
+  const session = env.demoMode ? null : await defaultSessionResolver();
+
   return (
     <div className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
-      <PublicNavHeader showAnchorLinks={false} />
+      <PublicNavHeader
+        showAnchorLinks={false}
+        sessionUser={session?.user ?? null}
+      />
 
       <main
         id="main-content"
@@ -23,7 +33,7 @@ export default function PendingVerificationPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <StatusBadge status="pending" labelOverride="Pending role verification" />
             <span className="font-mono-id text-xs text-[var(--ink-muted)]">
-              faculty.member@iub.edu.bd
+              {session?.user.email ?? "faculty.member@iub.edu.bd"}
             </span>
           </div>
 
