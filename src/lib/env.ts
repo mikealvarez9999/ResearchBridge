@@ -101,7 +101,8 @@ export function validateEnv(env: EnvRecord = process.env): ValidatedEnv {
   const appUrl = env.NEXT_PUBLIC_APP_URL?.trim() || "http://localhost:3000";
   const databaseUrl = env.DATABASE_URL?.trim() || "";
   const directDatabaseUrl = env.DIRECT_DATABASE_URL?.trim() || databaseUrl;
-  const supabaseUrl = env.SUPABASE_URL?.trim() || "";
+  const supabaseUrl =
+    env.SUPABASE_URL?.trim() || env.NEXT_PUBLIC_SUPABASE_URL?.trim() || "";
   const supabaseServiceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY?.trim() || "";
   const betterAuthSecret =
     env.BETTER_AUTH_SECRET?.trim() ||

@@ -5,14 +5,15 @@ import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, type AppDatabase } from "@/db";
 import { users } from "@/db/schema";
+import { seedCatalog } from "@/db/seed/catalog";
 import { parseAllowedDomains, parseAllowedEmails } from "@/lib/env";
 
 export const StaffRosterEntrySchema = z.object({
   email: z.string().trim().email().transform((v) => v.toLowerCase()),
   name: z.string().trim().min(2),
   role: z.enum(["faculty", "staff"]),
-  designation: z.string().trim().min(2).optional(),
-  officeRoom: z.string().trim().min(2).optional(),
+  designation: z.string().trim().min(2).nullish(),
+  officeRoom: z.string().trim().min(2).nullish(),
   department: z.string().trim().min(2).default("CSE"),
   researchAreas: z.array(z.string().trim().min(1)).default([]),
   canProxyPost: z.boolean().optional(),
@@ -180,7 +181,13 @@ async function main() {
     entries = parseRosterContent(raw, ext);
   }
 
-  const result = await provisionStaffRoster(entries);
+  const db = getDb();
+  const catalogResult = await seedCatalog(db);
+  console.log(
+    `Seeded IUB CSE catalog: ${catalogResult.skillsCount} skills, ${catalogResult.coursesCount} courses.`
+  );
+
+  const result = await provisionStaffRoster(entries, db);
   console.log(
     `Provisioned IUB CSE roster: ${result.inserted} inserted, ${result.updated} updated.`
   );

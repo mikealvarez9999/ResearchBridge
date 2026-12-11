@@ -109,6 +109,18 @@ export async function POST(request: NextRequest) {
     });
   }
 
+  if (!hasGeminiKey && !session.isDemo) {
+    return NextResponse.json(
+      {
+        message:
+          "AI circular field extraction is not enabled yet. Your PDF circular was attached; please enter the posting fields manually below.",
+        canContinueManually: true,
+        circularFile,
+      },
+      { status: 503 }
+    );
+  }
+
   try {
     const normalized = await extractCircularWithGemini({
       pdfBytes: buffer,
