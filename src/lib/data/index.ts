@@ -35,7 +35,7 @@ export async function getRepository(
       "@/lib/data/drizzle-repository"
     );
     return createDrizzleRepository({
-      demoSessionId: null,
+      demoSessionId: sessionId.startsWith("admin-demo-") ? sessionId : null,
       activeUserId,
       db,
     });
