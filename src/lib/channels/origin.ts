@@ -1,5 +1,23 @@
 import type { CanonicalStatus } from "@/components/ui/StatusBadge";
-import type { ChannelLink, ProjectOrigin } from "@/lib/types/domain";
+import type {
+  ChannelLink,
+  ProjectOrigin,
+  ResearchChannel,
+} from "@/lib/types/domain";
+
+export function getChannelUnreadCount(
+  channel: ResearchChannel,
+  userId: string
+): number {
+  if (channel.unreadByUserId && userId in channel.unreadByUserId) {
+    return channel.unreadByUserId[userId] ?? 0;
+  }
+  const latest = channel.messages[channel.messages.length - 1];
+  if (latest && latest.senderId === userId) {
+    return 0;
+  }
+  return channel.unreadCount;
+}
 
 export function getOriginBadgeProps(origin: ProjectOrigin): {
   status: CanonicalStatus;

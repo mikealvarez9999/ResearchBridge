@@ -37,7 +37,7 @@ describe("Channels & Notifications UI", () => {
     expect(
       screen.getAllByText("Accepted Application").length
     ).toBeGreaterThan(0);
-    expect(screen.getAllByText(/1 unread/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/0 unread/i).length).toBeGreaterThan(0);
 
     const search = screen.getByLabelText(
       /Search channels by title, participant, or semester/i

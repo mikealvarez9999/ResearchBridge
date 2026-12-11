@@ -293,6 +293,7 @@ export interface ResearchChannel {
   links: ChannelLink[];
   messages: ChannelMessage[];
   unreadCount: number;
+  unreadByUserId?: Record<string, number>;
   updatedAt: string;
 }
 

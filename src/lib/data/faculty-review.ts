@@ -292,7 +292,7 @@ export function acceptApplicationDraft(
     "applications",
     `Accepted: ${posting.title}`,
     `${actor.name} accepted your application. Your research channel is ready.`,
-    "/student#active-channel",
+    `/channels/${channelId}`,
     nowIso
   );
   pushDemoMail(
@@ -303,7 +303,7 @@ export function acceptApplicationDraft(
       `${actor.name} accepted your application for ${posting.title}.`,
       "Open ResearchBridge to join your new research channel.",
     ],
-    "/student#active-channel",
+    `/channels/${channelId}`,
     "application.accepted",
     nowIso
   );
@@ -480,7 +480,7 @@ export function acceptProposalDraft(
     "proposals",
     `Proposal accepted: ${proposal.title}`,
     `${actor.name} accepted your idea. Your research channel is ready.`,
-    "/student#active-channel",
+    `/channels/${channelId}`,
     nowIso
   );
   const student = draft.users.find((u) => u.id === proposal.studentId);
@@ -493,7 +493,7 @@ export function acceptProposalDraft(
         `${actor.name} accepted your proposal "${proposal.title}".`,
         "Open ResearchBridge to join your new research channel.",
       ],
-      "/student#active-channel",
+      `/channels/${channelId}`,
       "proposal.accepted",
       nowIso
     );

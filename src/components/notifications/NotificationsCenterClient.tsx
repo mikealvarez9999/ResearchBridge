@@ -17,6 +17,7 @@ import { AppButton } from "@/components/ui/AppButton";
 import { notifyToast } from "@/components/ui/ToastRegion";
 import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
+import { mapUserError } from "@/lib/errors/user-messages";
 import { formatTimestamp } from "@/lib/format";
 import type { AppNotification, NotificationCategory } from "@/lib/types/domain";
 import { cn } from "@/lib/utils";
@@ -94,16 +95,32 @@ export function NotificationsCenterClient() {
   }, [activeTab, userNotifications]);
 
   async function handleMarkRead(notificationId: string) {
-    await repository.markNotificationRead(notificationId);
-    notifyToast("Marked as read");
+    try {
+      await repository.markNotificationRead(notificationId);
+      notifyToast("Marked as read");
+    } catch (error) {
+      const mapped = mapUserError(error);
+      notifyToast(mapped.title, {
+        description: mapped.action,
+        variant: "danger",
+      });
+    }
   }
 
   async function handleMarkAllRead() {
-    await repository.markAllNotificationsRead(userId);
-    notifyToast("All notifications marked as read", {
-      description: `Cleared ${unreadCount} unread items for ${activeUser?.name ?? "your account"}.`,
-      variant: "success",
-    });
+    try {
+      await repository.markAllNotificationsRead(userId);
+      notifyToast("All notifications marked as read", {
+        description: `Cleared ${unreadCount} unread items for ${activeUser?.name ?? "your account"}.`,
+        variant: "success",
+      });
+    } catch (error) {
+      const mapped = mapUserError(error);
+      notifyToast(mapped.title, {
+        description: mapped.action,
+        variant: "danger",
+      });
+    }
   }
 
   return (

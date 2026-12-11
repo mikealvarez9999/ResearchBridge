@@ -952,7 +952,7 @@ export function createSeedDemoSnapshot(sessionId: string): DemoSessionSnapshot {
         category: "channels",
         title: "New pinned protocol in Diabetic Retinopathy Screening",
         body: "Dr. Farhana Hossain pinned the Experiment Tracking Sheet for Monday's review.",
-        actionUrl: "/student#active-channel",
+        actionUrl: "/channels/chan-retinal-screening",
         isRead: false,
         createdAt: "2026-12-09T18:20:00Z",
       },
@@ -1039,8 +1039,8 @@ export function createSeedDemoSnapshot(sessionId: string): DemoSessionSnapshot {
         htmlBody:
           "<p>Dear Tahsin Ahmed,</p><p>Dr. Farhana Hossain accepted your application for <strong>Lightweight Diabetic Retinopathy Screening for Rural Clinics</strong>.</p><p>Your Faculty-Student Communication Channel is now open with pinned dataset links and Monday meeting details.</p>",
         textBody:
-          "Dear Tahsin Ahmed,\n\nDr. Farhana Hossain accepted your application.\n\nOpen your channel at /student#active-channel",
-        deepLinkUrl: "/student#active-channel",
+          "Dear Tahsin Ahmed,\n\nDr. Farhana Hossain accepted your application.\n\nOpen your channel at /channels/chan-retinal-screening",
+        deepLinkUrl: "/channels/chan-retinal-screening",
         triggeredByEvent: "application.accepted",
         createdAt: "2026-12-05T11:02:00Z",
         isRead: true,

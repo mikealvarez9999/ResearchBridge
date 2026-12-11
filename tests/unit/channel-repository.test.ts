@@ -90,6 +90,12 @@ describe("ResearchChannel repository operations", () => {
           n.actionUrl === `/channels/${CHANNEL_RETINAL}`
       )
     ).toBe(true);
+
+    // Sender has 0 unread; recipient has 1 unread
+    const asSender = await repo.getChannel(CHANNEL_RETINAL, STUDENT_TAHSIN);
+    const asRecipient = await repo.getChannel(CHANNEL_RETINAL, FACULTY_FARHANA);
+    expect(asSender?.unreadByUserId?.[STUDENT_TAHSIN]).toBe(0);
+    expect(asRecipient?.unreadByUserId?.[FACULTY_FARHANA]).toBe(1);
   });
 
   it("rejects empty messages", async () => {

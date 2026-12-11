@@ -219,7 +219,7 @@ export function addOngoingStudentDraft(
       "channels",
       `New research channel: ${channel.title}`,
       `${actor.name} added your ongoing ${typeLabel} project to ResearchBridge.`,
-      "/student#active-channel",
+      `/channels/${channel.id}`,
       nowIso
     );
   }
@@ -236,7 +236,7 @@ export function addOngoingStudentDraft(
         ? `Sign in with your IUB Google account (${targetUser.email}) to auto-bind your profile and access your shared channel.`
         : "Open ResearchBridge to view notes, pinned links, and updates.",
     ],
-    "/student#active-channel",
+    `/channels/${channel.id}`,
     action,
     nowIso
   );

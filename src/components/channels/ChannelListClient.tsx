@@ -6,7 +6,10 @@ import { Calendar, Link2, MessageSquare, Search } from "lucide-react";
 import { EmptyStateCard } from "@/components/patterns/EmptyStateCard";
 import { RoleBannerHeader } from "@/components/patterns/RoleBannerHeader";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { getOriginBadgeProps } from "@/lib/channels/origin";
+import {
+  getChannelUnreadCount,
+  getOriginBadgeProps,
+} from "@/lib/channels/origin";
 import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import {
@@ -64,7 +67,10 @@ export function ChannelListClient({ role }: ChannelListClientProps) {
     });
   }, [myChannels, originFilter, query, role]);
 
-  const totalUnread = myChannels.reduce((sum, ch) => sum + ch.unreadCount, 0);
+  const totalUnread = myChannels.reduce(
+    (sum, ch) => sum + getChannelUnreadCount(ch, userId),
+    0
+  );
 
   return (
     <div className="space-y-6">
@@ -180,6 +186,7 @@ export function ChannelListClient({ role }: ChannelListClientProps) {
         <ul className="grid gap-4" aria-label="Communication channels">
           {filteredChannels.map((channel) => {
             const originBadge = getOriginBadgeProps(channel.origin);
+            const unreadForUser = getChannelUnreadCount(channel, userId);
             const latestMessage = channel.messages[channel.messages.length - 1];
             const counterpartLabel =
               role === "student"
@@ -208,10 +215,10 @@ export function ChannelListClient({ role }: ChannelListClientProps) {
                         labelOverride={originBadge.label}
                       />
                       <StatusBadge status={channel.status} />
-                      {channel.unreadCount > 0 ? (
+                      {unreadForUser > 0 ? (
                         <span className="inline-flex items-center gap-1 rounded-[var(--radius-pill)] border border-[var(--status-info-border)] bg-[var(--status-info-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--status-info-fg)]">
                           <MessageSquare className="size-3" strokeWidth={1.75} aria-hidden="true" />
-                          <span>{channel.unreadCount} unread</span>
+                          <span>{unreadForUser} unread</span>
                         </span>
                       ) : null}
                     </div>

@@ -25,6 +25,9 @@ export function cloneChannel(channel: ResearchChannel): ResearchChannel {
   return {
     ...channel,
     pinnedDecisions: [...channel.pinnedDecisions],
+    unreadByUserId: channel.unreadByUserId
+      ? { ...channel.unreadByUserId }
+      : undefined,
     links: channel.links.map((l) => ({ ...l })),
     messages: [...channel.messages]
       .sort(
@@ -98,12 +101,19 @@ export function sendChannelMessageDraft(
     createdAt: nowIso,
   };
 
-  channel.messages.push(message);
-  channel.updatedAt = nowIso;
-  channel.unreadCount = channel.unreadCount + 1;
-
   const recipientId =
     actor.id === channel.facultyId ? channel.studentId : channel.facultyId;
+
+  const prevUnreadMap = channel.unreadByUserId ?? {};
+  const nextRecipientUnread = (prevUnreadMap[recipientId] ?? 0) + 1;
+  channel.unreadByUserId = {
+    ...prevUnreadMap,
+    [actor.id]: 0,
+    [recipientId]: nextRecipientUnread,
+  };
+  channel.messages.push(message);
+  channel.updatedAt = nowIso;
+  channel.unreadCount = nextRecipientUnread;
 
   pushNotification(
     draft,
@@ -201,5 +211,14 @@ export function markChannelReadDraft(
   actorId: string
 ): void {
   const { channel } = requireChannelMember(draft, channelId, actorId);
-  channel.unreadCount = 0;
+  const prevUnreadMap = channel.unreadByUserId ?? {};
+  channel.unreadByUserId = {
+    ...prevUnreadMap,
+    [actorId]: 0,
+  };
+  const remainingUnread = Object.values(channel.unreadByUserId).reduce(
+    (max, count) => Math.max(max, count),
+    0
+  );
+  channel.unreadCount = remainingUnread;
 }

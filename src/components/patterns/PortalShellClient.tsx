@@ -22,6 +22,7 @@ import { DemoToolbar } from "@/components/demo/DemoToolbar";
 import { AppShell, type AppShellNavItem } from "@/components/patterns/AppShell";
 import { AppButton } from "@/components/ui/AppButton";
 import { AppModal } from "@/components/ui/AppModal";
+import { getChannelUnreadCount } from "@/lib/channels/origin";
 import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { formatTimestamp } from "@/lib/format";
@@ -99,7 +100,7 @@ export function PortalShellClient({
       ).length;
       const unreadChannels = snapshot.channels
         .filter((c) => c.studentId === userId)
-        .reduce((sum, c) => sum + c.unreadCount, 0);
+        .reduce((sum, c) => sum + getChannelUnreadCount(c, userId), 0);
 
       return [
         {
@@ -182,6 +183,9 @@ export function PortalShellClient({
       const activeChannels = snapshot.channels.filter(
         (c) => c.facultyId === userId && c.status === "active"
       ).length;
+      const unreadFacultyChannels = snapshot.channels
+        .filter((c) => c.facultyId === userId)
+        .reduce((sum, c) => sum + getChannelUnreadCount(c, userId), 0);
 
       return [
         {
@@ -228,6 +232,7 @@ export function PortalShellClient({
           shortLabel: "Channels",
           href: "/faculty/channels",
           icon: <MessageSquare className="size-4" strokeWidth={1.75} />,
+          badgeCount: unreadFacultyChannels,
         },
         {
           id: "faculty-notifications",
