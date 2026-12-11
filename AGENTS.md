@@ -13,8 +13,8 @@ This file is the binding engineering contract for every human developer and AI c
 
 * **App:** Next.js (App Router, React 19+) + TypeScript (`strict: true`), `pnpm`, Vercel hosting.
 * **UI:** Tailwind CSS v4 + **HeroUI v3** (`@heroui/react` v3 + `@heroui/styles`) + `lucide-react` + `next-themes` + `motion` (`motion/react` for scoped choreography).
-* **Database:** Supabase (PostgreSQL) + Drizzle ORM (Supavisor Transaction Pooler `port 6543` with `prepare: false` at runtime; direct `5432` for `drizzle-kit` migrations only).
-* **Auth:** Better Auth (Drizzle adapter) restricted to Google OAuth (`@iub.edu.bd` server-side `hd` check + env allowlist) + twin-deployment `DEMO_MODE`.
+* **Database:** Supabase (PostgreSQL) + Drizzle ORM (Supavisor Transaction Pooler `port 6543` with `prepare: false` at runtime; direct `5432` for `drizzle-kit` migrations and offline seed scripts like `pnpm db:seed:pilot` only; never seed rosters in live page requests).
+* **Auth:** Better Auth (Drizzle adapter) restricted to Google OAuth (`@iub.edu.bd` server-side `hd` check + `prompt: "select_account"` + env allowlist) as the production Pilot auth flow, plus an optional admin-gated Demo Sandbox (`/admin/demo` -> `/admin/demo/select`).
 * **Email:** Resend (hard-blocked and redirected to `demo_emails` / Demo Mail Inspector when `DEMO_MODE=true`).
 * **Testing:** Vitest + React Testing Library + Playwright + `@axe-core/playwright`.
 
@@ -39,8 +39,8 @@ This file is the binding engineering contract for every human developer and AI c
 * **Line-1 Auth Guards:** Every Server Action, Route Handler, and private Server Component loader MUST call `requireSession`, `requireRole`, `requireCapability`, or `requireWorkspaceRole` from `src/lib/auth/guards.ts` before reading or mutating data.
 * **No Self-Approval:** Any action reviewing, approving, returning, clearing, declining, or marking-informed an application, proposal, or Senior Project MUST call `assertNoSelfApproval(actorId, { studentIds, supervisorIds })`.
 * **Atomic Acceptance:** `F5` Applicant Accept MUST run inside a Postgres transaction with `SELECT ... FOR UPDATE` on the posting row.
-* **URL Sanitization:** All user-supplied external links (CV, GitHub, Workspace Links, S13 reports) MUST be validated server-side with `new URL()` allowing strictly `https:` and rendered with `rel="noopener noreferrer"`.
-* **Demo Mode Isolation:** `DEMO_MODE` MUST be a server-only env var (never `NEXT_PUBLIC_DEMO_MODE`). The app MUST refuse to start if `DEMO_MODE=true` and `APP_ENV=pilot`. Never invoke the live Resend API when `DEMO_MODE=true`. All Demo Mode reads and writes MUST be scoped strictly to the active HttpOnly `demoSessionId` so concurrent testers stay isolated.
+* **URL Sanitization:** Profile GitHub and LinkedIn links validate `github.com` and `linkedin.com` domains (`https:` or host path), CV/Resume is an unchecked optional field, and external workspace/proposal/report links are validated server-side with `new URL()` allowing strictly `https:` and rendered with `rel="noopener noreferrer"`.
+* **Production Pilot & Demo Sandbox Isolation:** `APP_ENV=pilot` with `DEMO_MODE=false` is the primary production mode. `DEMO_MODE` MUST be a server-only env var (never `NEXT_PUBLIC_DEMO_MODE`), and the app MUST refuse to start if `DEMO_MODE=true` and `APP_ENV=pilot`. In Pilot Mode, only `ADMIN_EMAILS` / `DEMO_ADMIN_SECRET` holders can enter the two-step Admin Demo Sandbox (`/admin/demo` -> `/admin/demo/select`), which scopes all reads/writes to an isolated `admin-demo-*` `demoSessionId` cookie and blocks live Resend delivery.
 
 ## 6. Mandatory PR Checklist Against `hci_principles.md`
 

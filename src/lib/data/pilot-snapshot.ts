@@ -8,7 +8,6 @@ import {
   studentSkills,
   users,
 } from "@/db/schema";
-import { ensurePilotCatalogAndRoster } from "@/db/seed/pilot-roster";
 import { getRepository } from "@/lib/data";
 import { demoScopedId, stripDemoScope } from "@/db/seed/demo-fixtures";
 import type {
@@ -29,6 +28,15 @@ let catalogCache: {
   expiresAt: number;
 } | null = null;
 
+let pilotFacultyCache: {
+  faculty: FacultyProfile[];
+  expiresAt: number;
+} | null = null;
+
+export function invalidatePilotFacultyCache(): void {
+  pilotFacultyCache = null;
+}
+
 async function loadCachedCatalog(repo: {
   listSkills: () => Promise<SkillCatalogItem[]>;
   listCourses: () => Promise<CourseCatalogItem[]>;
@@ -46,6 +54,20 @@ async function loadCachedCatalog(repo: {
     expiresAt: Date.now() + 5 * 60_000,
   };
   return { skills, courses };
+}
+
+async function loadCachedPilotFaculty(repo: {
+  listFaculty: () => Promise<FacultyProfile[]>;
+}): Promise<FacultyProfile[]> {
+  if (pilotFacultyCache && Date.now() < pilotFacultyCache.expiresAt) {
+    return pilotFacultyCache.faculty;
+  }
+  const faculty = await repo.listFaculty();
+  pilotFacultyCache = {
+    faculty,
+    expiresAt: Date.now() + 2 * 60_000,
+  };
+  return faculty;
 }
 
 function mapDbUserRow(
@@ -76,28 +98,34 @@ export async function loadPilotSnapshot(
   database: AppDatabase = getDb(),
   options?: { skipRosterCheck?: boolean }
 ): Promise<DemoSessionSnapshot> {
-  if (!options?.skipRosterCheck) {
-    await ensurePilotCatalogAndRoster(database);
-  }
+  void options;
 
   const repo = await getRepository(undefined, sessionUser.id);
-  const [{ skills, courses }, facultyList] = await Promise.all([
-    loadCachedCatalog(repo),
-    repo.listFaculty(),
-  ]);
-  const [postings, applications] = await Promise.all([
-    repo.listPostings(
-      sessionUser.role === "student" ? { status: "open" } : undefined
-    ),
-    repo.listApplications(
-      sessionUser.role === "student"
-        ? { studentId: sessionUser.id }
-        : sessionUser.role === "faculty"
-          ? { facultyId: sessionUser.id }
-          : undefined
-    ),
-  ]);
-  const [proposals, channels] = await Promise.all([
+  const [{ skills, courses }, facultyList, postings, applications] =
+    await Promise.all([
+      loadCachedCatalog(repo),
+      loadCachedPilotFaculty(repo),
+      repo.listPostings(
+        sessionUser.role === "student" ? { status: "open" } : undefined
+      ),
+      repo.listApplications(
+        sessionUser.role === "student"
+          ? { studentId: sessionUser.id }
+          : sessionUser.role === "faculty"
+            ? { facultyId: sessionUser.id }
+            : undefined
+      ),
+    ]);
+
+  const [
+    proposals,
+    channels,
+    notifications,
+    savedPostingIds,
+    auditEvents,
+    staffProfile,
+    ownStudentProfile,
+  ] = await Promise.all([
     repo.listProposals(
       sessionUser.role === "student"
         ? { studentId: sessionUser.id }
@@ -106,47 +134,47 @@ export async function loadPilotSnapshot(
           : undefined
     ),
     repo.listChannels({ userId: sessionUser.id, role: sessionUser.role }),
+    repo.listNotifications(sessionUser.id),
+    sessionUser.role === "student"
+      ? repo.listSavedPostingIds(sessionUser.id)
+      : Promise.resolve([] as string[]),
+    sessionUser.role === "staff"
+      ? repo.listAuditEvents(50)
+      : Promise.resolve([]),
+    sessionUser.role === "staff"
+      ? repo.getStaffProfile(sessionUser.id)
+      : Promise.resolve(null),
+    sessionUser.role === "student"
+      ? repo.getStudentProfile(sessionUser.id)
+      : Promise.resolve(null),
   ]);
-  const [notifications, savedPostingIds, auditEvents, staffProfile] =
-    await Promise.all([
-      repo.listNotifications(sessionUser.id),
-      sessionUser.role === "student"
-        ? repo.listSavedPostingIds(sessionUser.id)
-        : Promise.resolve([] as string[]),
-      sessionUser.role === "staff"
-        ? repo.listAuditEvents(50)
-        : Promise.resolve([]),
-      sessionUser.role === "staff"
-        ? repo.getStaffProfile(sessionUser.id)
-        : Promise.resolve(null),
-    ]);
 
   const studentIdsToLoad = new Set<string>();
-  if (sessionUser.role === "student") {
-    studentIdsToLoad.add(sessionUser.id);
-  } else {
+  if (sessionUser.role !== "student") {
     for (const app of applications) studentIdsToLoad.add(app.studentId);
     for (const prop of proposals) studentIdsToLoad.add(prop.studentId);
     for (const chan of channels) studentIdsToLoad.add(chan.studentId);
   }
 
-  const loadedStudentProfiles = await Promise.all(
-    Array.from(studentIdsToLoad).map(async (sid) => ({
-      sid,
-      profile: await repo.getStudentProfile(sid),
-    }))
-  );
-
   const studentProfiles: Record<string, StudentProfile> = {};
-  for (const item of loadedStudentProfiles) {
-    if (item.profile) {
-      studentProfiles[item.sid] = item.profile;
+  if (sessionUser.role === "student" && ownStudentProfile) {
+    studentProfiles[sessionUser.id] = ownStudentProfile;
+  } else if (studentIdsToLoad.size > 0) {
+    const loadedStudentProfiles = await Promise.all(
+      Array.from(studentIdsToLoad).map(async (sid) => ({
+        sid,
+        profile: await repo.getStudentProfile(sid),
+      }))
+    );
+    for (const item of loadedStudentProfiles) {
+      if (item.profile) {
+        studentProfiles[item.sid] = item.profile;
+      }
     }
   }
 
   const userIdsToLoad = new Set<string>([
     sessionUser.id,
-    ...facultyList.map((f) => f.userId),
     ...studentIdsToLoad,
   ]);
   const userRows =

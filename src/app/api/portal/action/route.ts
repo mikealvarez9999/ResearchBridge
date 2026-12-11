@@ -6,7 +6,11 @@ import {
   type SessionContext,
 } from "@/lib/auth/guards";
 import { getRepository, type ResearchBridgeRepository } from "@/lib/data";
-import { loadDemoDbSnapshot, loadPilotSnapshot } from "@/lib/data/pilot-snapshot";
+import {
+  invalidatePilotFacultyCache,
+  loadDemoDbSnapshot,
+  loadPilotSnapshot,
+} from "@/lib/data/pilot-snapshot";
 import type {
   AcceptApplicationOptions,
   AddChannelLinkInput,
@@ -86,6 +90,9 @@ async function executeRepoAction(
       assertRole(session, ["faculty"]);
       const patch = args[1] as FacultyAvailabilityPatch;
       const result = await repo.updateFacultyAvailability(userId, patch);
+      if (!isDemo) {
+        invalidatePilotFacultyCache();
+      }
       return { result, activeUserId: userId, activeRole: session.user.role, isDemo, demoSessionId };
     }
 
