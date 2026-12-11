@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { PortalShellClient } from "@/components/patterns/PortalShellClient";
+import { resolvePortalLayoutContext } from "@/lib/auth/portal-layout";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Student portal | ResearchBridge IUB CSE",
@@ -8,13 +11,20 @@ export const metadata: Metadata = {
     "Discover CSE research postings, verify eligibility criteria, and coordinate with IUB faculty supervisors.",
 };
 
-export default function StudentPortalLayout({
+export default async function StudentPortalLayout({
   children,
 }: {
   children: ReactNode;
 }) {
+  const { isDemoMode, sessionUser } = await resolvePortalLayoutContext("student");
+
   return (
-    <PortalShellClient role="student" pageTitle="Student home">
+    <PortalShellClient
+      role="student"
+      pageTitle="Student home"
+      isDemoMode={isDemoMode}
+      sessionUser={sessionUser}
+    >
       {children}
     </PortalShellClient>
   );

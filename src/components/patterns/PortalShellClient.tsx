@@ -26,12 +26,14 @@ import { getChannelUnreadCount } from "@/lib/channels/origin";
 import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { formatTimestamp } from "@/lib/format";
-import type { UserRole } from "@/lib/types/domain";
+import type { SessionUser, UserRole } from "@/lib/types/domain";
 import { cn } from "@/lib/utils";
 
 export interface PortalShellClientProps {
   role: UserRole;
   pageTitle: string;
+  isDemoMode?: boolean;
+  sessionUser?: SessionUser | null;
   children: ReactNode;
 }
 
@@ -69,6 +71,8 @@ function resolvePortalPageTitle(pathname: string, fallback: string): string {
 export function PortalShellClient({
   role,
   pageTitle,
+  isDemoMode = true,
+  sessionUser = null,
   children,
 }: PortalShellClientProps) {
   const pathname = usePathname();
@@ -76,8 +80,15 @@ export function PortalShellClient({
   const [demoDrawerOpen, setDemoDrawerOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
-  const userId = DEMO_ROLE_USER_IDS[role];
-  const user = snapshot.users.find((u) => u.id === userId) ?? snapshot.users[0]!;
+  const userId =
+    !isDemoMode && sessionUser ? sessionUser.id : DEMO_ROLE_USER_IDS[role];
+  const demoUser = snapshot.users.find((u) => u.id === userId) ?? snapshot.users[0]!;
+  const displayName =
+    !isDemoMode && sessionUser ? sessionUser.name : demoUser.name;
+  const displayIubId =
+    !isDemoMode && sessionUser ? sessionUser.iubId : demoUser.iubId;
+  const displayTitle = demoUser.title;
+  const displayOfficeRoom = demoUser.officeRoom;
 
   const userNotifications = snapshot.notifications.filter(
     (n) => n.userId === userId
@@ -309,31 +320,39 @@ export function PortalShellClient({
 
   const userSubtitle =
     role === "student"
-      ? `IUB ID ${user.iubId ?? "2111471"} · CSE`
+      ? displayIubId
+        ? `IUB ID ${displayIubId} · CSE`
+        : "CSE Student"
       : role === "faculty"
-        ? `${user.title ?? "Faculty"} · ${user.officeRoom ?? "CSE"}`
-        : `${user.title ?? "CSE Office"} · ${user.officeRoom ?? "BC 5002"}`;
+        ? !isDemoMode && sessionUser
+          ? `${sessionUser.email} · CSE`
+          : `${displayTitle ?? "Faculty"} · ${displayOfficeRoom ?? "CSE"}`
+        : !isDemoMode && sessionUser
+          ? `${sessionUser.email} · CSE Office`
+          : `${displayTitle ?? "CSE Office"} · ${displayOfficeRoom ?? "BC 5002"}`;
 
   return (
     <AppShell
       role={role}
-      userName={user.name}
+      userName={displayName}
       userSubtitle={userSubtitle}
       navItems={navItems}
       unreadCount={unreadNotifications}
       onOpenNotifications={() => setNotificationsOpen(true)}
-      isDemoMode
-      hasInlineDemoToolbar
-      onOpenDemoDrawer={() => setDemoDrawerOpen(true)}
+      isDemoMode={isDemoMode}
+      hasInlineDemoToolbar={isDemoMode}
+      onOpenDemoDrawer={isDemoMode ? () => setDemoDrawerOpen(true) : undefined}
       pageTitle={resolvePortalPageTitle(pathname, pageTitle)}
     >
       <div className="mx-auto max-w-6xl">
-        <DemoToolbar
-          currentRole={role}
-          variant="inline"
-          isDrawerOpen={demoDrawerOpen}
-          onDrawerOpenChange={setDemoDrawerOpen}
-        />
+        {isDemoMode ? (
+          <DemoToolbar
+            currentRole={role}
+            variant="inline"
+            isDrawerOpen={demoDrawerOpen}
+            onDrawerOpenChange={setDemoDrawerOpen}
+          />
+        ) : null}
         {children}
       </div>
 
@@ -342,7 +361,7 @@ export function PortalShellClient({
         isOpen={notificationsOpen}
         onOpenChange={setNotificationsOpen}
         title="Notifications"
-        subtitle={`${unreadNotifications} unread for ${user.name}`}
+        subtitle={`${unreadNotifications} unread for ${displayName}`}
         size="md"
       >
         <div className="space-y-4">

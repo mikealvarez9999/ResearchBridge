@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { SharedPortalShell } from "@/components/patterns/SharedPortalShell";
+import { resolvePortalLayoutContext } from "@/lib/auth/portal-layout";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Notifications | ResearchBridge IUB CSE",
@@ -8,12 +11,20 @@ export const metadata: Metadata = {
     "Shared notifications center for application, proposal, and communication channel updates.",
 };
 
-export default function NotificationsLayout({
+export default async function NotificationsLayout({
   children,
 }: {
   children: ReactNode;
 }) {
+  const { isDemoMode, sessionUser } = await resolvePortalLayoutContext();
+
   return (
-    <SharedPortalShell pageTitle="Notifications">{children}</SharedPortalShell>
+    <SharedPortalShell
+      pageTitle="Notifications"
+      isDemoMode={isDemoMode}
+      sessionUser={sessionUser}
+    >
+      {children}
+    </SharedPortalShell>
   );
 }

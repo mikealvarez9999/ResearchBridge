@@ -7,6 +7,19 @@ export type UserAccountStatus =
   | "active"
   | "suspended";
 
+export interface SessionUser {
+  id: string;
+  email: string;
+  name: string;
+  role: UserRole;
+  status: UserAccountStatus;
+  department: string;
+  iubId?: string | null;
+  isDemo: boolean;
+  canProxyPost: boolean;
+  canReviewDeptApps: boolean;
+}
+
 export type SkillCategory =
   | "AI/ML"
   | "Systems"

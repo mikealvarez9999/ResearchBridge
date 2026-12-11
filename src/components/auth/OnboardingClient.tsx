@@ -12,6 +12,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { notifyToast } from "@/components/ui/ToastRegion";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { mapUserError } from "@/lib/errors/user-messages";
+import type { SessionUser } from "@/lib/types/domain";
 import { cn } from "@/lib/utils";
 
 const SEMESTER_OPTIONS = Array.from({ length: 12 }, (_, idx) => {
@@ -30,10 +31,20 @@ const HOURS_OPTIONS = [
   { id: "15", label: "15+ hours / week", description: "Intensive lab or publication sprint" },
 ];
 
-export function OnboardingClient() {
+export interface OnboardingClientProps {
+  isDemoMode?: boolean;
+  sessionUser?: SessionUser | null;
+}
+
+export function OnboardingClient({
+  isDemoMode = true,
+  sessionUser = null,
+}: OnboardingClientProps) {
   const router = useRouter();
   const { snapshot, repository } = useDemoStore();
-  const existingProfile = snapshot.studentProfiles["user-student-tahsin"];
+  const existingProfile = isDemoMode
+    ? snapshot.studentProfiles["user-student-tahsin"]
+    : undefined;
   const cgpaInputRef = useRef<HTMLInputElement | null>(null);
 
   const [semester, setSemester] = useState(
@@ -99,18 +110,37 @@ export function OnboardingClient() {
 
     setIsSaving(true);
     try {
-      await repository.updateStudentOnboarding("user-student-tahsin", {
+      const payload = {
         semesterNumber: Number(semester),
         cgpa: Number(parsedCgpa.toFixed(2)),
         hoursPerWeek: Number(hoursPerWeek),
         skillIds: selectedSkillIds,
         completedCourses: selectedCourses,
-        researchInterests: existingProfile?.researchInterests ?? [
-          "Medical Imaging",
-          "Bangla NLP",
-        ],
-      });
-      await repository.switchDemoRole("student");
+        researchInterests: existingProfile?.researchInterests ?? [],
+      };
+
+      if (!isDemoMode) {
+        const res = await fetch("/api/onboarding", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          const data = (await res.json().catch(() => null)) as {
+            message?: string;
+          } | null;
+          throw new Error(data?.message ?? "Could not save onboarding profile.");
+        }
+      } else {
+        await repository.updateStudentOnboarding("user-student-tahsin", {
+          ...payload,
+          researchInterests: existingProfile?.researchInterests ?? [
+            "Medical Imaging",
+            "Bangla NLP",
+          ],
+        });
+        await repository.switchDemoRole("student");
+      }
 
       notifyToast("Profile setup complete", {
         description:
@@ -152,9 +182,15 @@ export function OnboardingClient() {
               />
             </div>
             <p className="font-mono-id text-lg font-semibold text-[var(--ink-primary)]">
-              2111471{" "}
+              {!isDemoMode && sessionUser
+                ? sessionUser.iubId ?? "Verified IUB"
+                : "2111471"}{" "}
               <span className="text-xs font-normal text-[var(--ink-muted)]">
-                (2111471@iub.edu.bd)
+                (
+                {!isDemoMode && sessionUser
+                  ? sessionUser.email
+                  : "2111471@iub.edu.bd"}
+                )
               </span>
             </p>
           </div>
