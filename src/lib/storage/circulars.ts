@@ -144,6 +144,48 @@ export function buildFallbackCircularPdfBytes(posting: Posting): Uint8Array {
   return new TextEncoder().encode(body);
 }
 
+export async function getCircularDownloadResponseByPath(input: {
+  path: string;
+  name: string;
+  inline?: boolean;
+  fallbackPosting?: Posting;
+}): Promise<Response> {
+  const supabase = getSupabaseAdminClient();
+  if (supabase) {
+    const { data, error } = await supabase.storage
+      .from(CIRCULAR_BUCKET_NAME)
+      .createSignedUrl(input.path, 120, {
+        download: input.inline ? undefined : input.name,
+      });
+    if (!error && data?.signedUrl) {
+      return NextResponse.redirect(data.signedUrl, { status: 302 });
+    }
+  }
+
+  const stored = localCircularFiles.get(input.path);
+  if (!stored && !input.fallbackPosting) {
+    return NextResponse.json(
+      { message: "Circular PDF not found for this posting." },
+      { status: 404 }
+    );
+  }
+
+  const bytes = stored
+    ? stored.bytes
+    : buildFallbackCircularPdfBytes(input.fallbackPosting!);
+  const disposition = input.inline ? "inline" : "attachment";
+  const safeHeaderName = input.name.replace(/"/g, "");
+
+  return new NextResponse(Buffer.from(bytes), {
+    status: 200,
+    headers: {
+      "content-type": "application/pdf",
+      "content-disposition": `${disposition}; filename="${safeHeaderName}"`,
+      "cache-control": "private, no-store",
+    },
+  });
+}
+
 export async function getCircularDownloadResponse(input: {
   posting: Posting;
   inline?: boolean;
@@ -156,29 +198,10 @@ export async function getCircularDownloadResponse(input: {
     );
   }
 
-  const supabase = getSupabaseAdminClient();
-  if (supabase) {
-    const { data, error } = await supabase.storage
-      .from(CIRCULAR_BUCKET_NAME)
-      .createSignedUrl(circular.path, 120, {
-        download: input.inline ? undefined : circular.name,
-      });
-    if (!error && data?.signedUrl) {
-      return NextResponse.redirect(data.signedUrl, { status: 302 });
-    }
-  }
-
-  const stored = localCircularFiles.get(circular.path);
-  const bytes = stored ? stored.bytes : buildFallbackCircularPdfBytes(input.posting);
-  const disposition = input.inline ? "inline" : "attachment";
-  const safeHeaderName = circular.name.replace(/"/g, "");
-
-  return new NextResponse(Buffer.from(bytes), {
-    status: 200,
-    headers: {
-      "content-type": "application/pdf",
-      "content-disposition": `${disposition}; filename="${safeHeaderName}"`,
-      "cache-control": "private, no-store",
-    },
+  return getCircularDownloadResponseByPath({
+    path: circular.path,
+    name: circular.name,
+    inline: input.inline,
+    fallbackPosting: input.posting,
   });
 }

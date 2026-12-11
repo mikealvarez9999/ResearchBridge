@@ -158,15 +158,21 @@ export function ProjectDetailsClient({ postingId }: ProjectDetailsClientProps) {
     if (!posting?.circularPdf) return;
     let blob: Blob | null = null;
 
-    try {
-      const res = await fetch(
-        `/api/postings/${encodeURIComponent(posting.id)}/circular`
-      );
-      if (res.ok) {
-        blob = await res.blob();
+    if (posting.circularPdf.path) {
+      try {
+        const params = new URLSearchParams({
+          path: posting.circularPdf.path,
+          name: posting.circularPdf.name,
+        });
+        const res = await fetch(
+          `/api/postings/${encodeURIComponent(posting.id)}/circular?${params.toString()}`
+        );
+        if (res.ok) {
+          blob = await res.blob();
+        }
+      } catch {
+        // Fall back to deterministic client circular generation if offline/test.
       }
-    } catch {
-      // Fall back to deterministic client circular generation if offline/test.
     }
 
     if (!blob) {
