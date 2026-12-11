@@ -289,6 +289,7 @@ export interface ResearchChannel {
   studentAccountStatus: UserAccountStatus;
   nextMeetingLabel?: string;
   pinnedDecisions: string[];
+  scratchpad?: string;
   links: ChannelLink[];
   messages: ChannelMessage[];
   unreadCount: number;

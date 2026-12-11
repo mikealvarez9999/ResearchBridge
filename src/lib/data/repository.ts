@@ -2,6 +2,8 @@ import type {
   Application,
   AppNotification,
   AuditEvent,
+  ChannelLink,
+  ChannelMessage,
   CircularPdfAttachment,
   CourseCatalogItem,
   DemoEmail,
@@ -151,6 +153,20 @@ export interface AddOngoingStudentInput {
   notes?: string;
 }
 
+export interface SendChannelMessageInput {
+  channelId: string;
+  senderId: string;
+  body: string;
+}
+
+export interface AddChannelLinkInput {
+  channelId: string;
+  actorId: string;
+  label: string;
+  url: string;
+  category: ChannelLink["category"];
+}
+
 /**
  * Typed Repository Data & Action Contract.
  * Backed by DemoStoreRepository in Phases 1-3 and DrizzleRepository in Phase 4
@@ -261,6 +277,24 @@ export interface ResearchBridgeRepository {
     userId?: string;
     role?: UserRole;
   }): Promise<ResearchChannel[]>;
+  getChannel(channelId: string, actorId: string): Promise<ResearchChannel | null>;
+  listChannelMessages(
+    channelId: string,
+    actorId: string
+  ): Promise<ChannelMessage[]>;
+  sendChannelMessage(input: SendChannelMessageInput): Promise<ChannelMessage>;
+  addChannelLink(input: AddChannelLinkInput): Promise<ChannelLink>;
+  removeChannelLink(
+    channelId: string,
+    linkId: string,
+    actorId: string
+  ): Promise<void>;
+  saveChannelScratchpad(
+    channelId: string,
+    actorId: string,
+    scratchpad: string
+  ): Promise<ResearchChannel>;
+  markChannelRead(channelId: string, actorId: string): Promise<void>;
   addOngoingStudent(input: AddOngoingStudentInput): Promise<ResearchChannel>;
   bindInvitedUserOnSignIn(email: string, name?: string): Promise<UserProfile>;
 

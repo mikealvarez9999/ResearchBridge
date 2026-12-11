@@ -4,6 +4,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Bell,
   Briefcase,
   CheckCheck,
   ClipboardList,
@@ -37,6 +38,7 @@ function resolvePortalPageTitle(pathname: string, fallback: string): string {
   if (pathname === "/student/browse") return "Browse projects";
   if (pathname === "/student/profile") return "Profile & setup";
   if (pathname === "/student/applications") return "My applications";
+  if (pathname === "/student/channels") return "Communication channels";
   if (pathname === "/student/proposals/new") return "Propose an idea";
   if (pathname === "/student/proposals") return "My proposals";
   if (/^\/student\/projects\/[^/]+\/apply$/.test(pathname)) return "Apply to project";
@@ -49,6 +51,9 @@ function resolvePortalPageTitle(pathname: string, fallback: string): string {
   if (pathname === "/faculty/proposals") return "Student proposals";
   if (/^\/faculty\/proposals\/[^/]+\/schedule$/.test(pathname)) return "Schedule meeting";
   if (pathname === "/faculty/students") return "Active students";
+  if (pathname === "/faculty/channels") return "Communication channels";
+  if (/^\/channels\/[^/]+$/.test(pathname)) return "Communication channel";
+  if (pathname === "/notifications") return "Notifications";
   if (pathname === "/staff/post-for-faculty") return "Post for faculty";
   if (pathname === "/staff/postings") return "Department postings";
   if (pathname === "/staff/applicants") return "Waiting applicants";
@@ -136,11 +141,19 @@ export function PortalShellClient({
         },
         {
           id: "student-channels",
-          label: "Active channel",
-          shortLabel: "Channel",
-          href: "/student#active-channel",
+          label: "Channels",
+          shortLabel: "Channels",
+          href: "/student/channels",
           icon: <MessageSquare className="size-4" strokeWidth={1.75} />,
           badgeCount: unreadChannels,
+        },
+        {
+          id: "student-notifications",
+          label: "Notifications",
+          shortLabel: "Alerts",
+          href: "/notifications",
+          icon: <Bell className="size-4" strokeWidth={1.75} />,
+          badgeCount: unreadNotifications,
         },
         {
           id: "student-deadlines",
@@ -210,6 +223,21 @@ export function PortalShellClient({
           badgeCount: activeChannels,
         },
         {
+          id: "faculty-channels",
+          label: "Channels",
+          shortLabel: "Channels",
+          href: "/faculty/channels",
+          icon: <MessageSquare className="size-4" strokeWidth={1.75} />,
+        },
+        {
+          id: "faculty-notifications",
+          label: "Notifications",
+          shortLabel: "Alerts",
+          href: "/notifications",
+          icon: <Bell className="size-4" strokeWidth={1.75} />,
+          badgeCount: unreadNotifications,
+        },
+        {
           id: "faculty-postings-new",
           label: "New posting",
           shortLabel: "New post",
@@ -263,8 +291,16 @@ export function PortalShellClient({
         href: "/staff#staff-faculty",
         icon: <Users className="size-4" strokeWidth={1.75} />,
       },
+      {
+        id: "staff-notifications",
+        label: "Notifications",
+        shortLabel: "Alerts",
+        href: "/notifications",
+        icon: <Bell className="size-4" strokeWidth={1.75} />,
+        badgeCount: unreadNotifications,
+      },
     ];
-  }, [role, snapshot.applications, snapshot.channels, snapshot.proposals, userId]);
+  }, [role, snapshot.applications, snapshot.channels, snapshot.proposals, unreadNotifications, userId]);
 
   const userSubtitle =
     role === "student"
@@ -360,12 +396,21 @@ export function PortalShellClient({
             ) : (
               <span className="text-xs text-[var(--ink-muted)]">All caught up</span>
             )}
-            <AppButton
-              variant="primary"
-              onPress={() => setNotificationsOpen(false)}
-            >
-              Close
-            </AppButton>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/notifications"
+                onClick={() => setNotificationsOpen(false)}
+                className="inline-flex min-h-[44px] md:min-h-[38px] items-center rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-3.5 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)]"
+              >
+                View all notifications
+              </Link>
+              <AppButton
+                variant="primary"
+                onPress={() => setNotificationsOpen(false)}
+              >
+                Close
+              </AppButton>
+            </div>
           </div>
         </div>
       </AppModal>

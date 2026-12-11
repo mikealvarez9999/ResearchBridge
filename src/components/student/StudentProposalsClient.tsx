@@ -303,7 +303,11 @@ export function StudentProposalsClient() {
 
                     {proposal.status === "accepted" ? (
                       <Link
-                        href="/student#active-channel"
+                        href={
+                          proposal.channelId
+                            ? `/channels/${proposal.channelId}`
+                            : "/student/channels"
+                        }
                         className="inline-flex min-h-[44px] md:min-h-[38px] items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-4 text-sm font-medium text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
                       >
                         <MessageSquare

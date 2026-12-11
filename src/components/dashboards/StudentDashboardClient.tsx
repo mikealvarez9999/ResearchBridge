@@ -713,7 +713,14 @@ export function StudentDashboardClient() {
                 </div>
               ))}
             </div>
-            <div className="flex justify-end">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <Link
+                href={`/channels/${activeChannel.id}`}
+                onClick={() => setChannelModalOpen(false)}
+                className="inline-flex min-h-[44px] md:min-h-[38px] items-center rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-4 text-sm font-medium text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
+              >
+                Open full channel
+              </Link>
               <AppButton variant="outline" onPress={() => setChannelModalOpen(false)}>
                 Close channel
               </AppButton>

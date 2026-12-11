@@ -1,4 +1,13 @@
 import {
+  addChannelLinkDraft,
+  cloneChannel,
+  markChannelReadDraft,
+  removeChannelLinkDraft,
+  requireChannelMember,
+  saveChannelScratchpadDraft,
+  sendChannelMessageDraft,
+} from "@/lib/data/channels";
+import {
   acceptApplicationDraft,
   acceptProposalDraft,
   declineApplicationDraft,
@@ -13,12 +22,14 @@ import {
 } from "@/lib/data/ongoing-students";
 import type {
   AcceptApplicationOptions,
+  AddChannelLinkInput,
   AddOngoingStudentInput,
   ClonedProposalDraft,
   ScheduleProposalInput,
   CreatePostingInput,
   FacultyAvailabilityPatch,
   ResearchBridgeRepository,
+  SendChannelMessageInput,
   StudentOnboardingPatch,
   SubmitApplicationInput,
   SubmitProposalInput,
@@ -34,6 +45,8 @@ import type {
   Application,
   AppNotification,
   AuditEvent,
+  ChannelLink,
+  ChannelMessage,
   CourseCatalogItem,
   DemoEmail,
   DemoSessionSnapshot,
@@ -1314,12 +1327,67 @@ export class DemoStoreRepository implements ResearchBridgeRepository {
         if (filter.role === "faculty") return ch.facultyId === filter.userId;
         return true;
       })
-      .map((ch) => ({
-        ...ch,
-        pinnedDecisions: [...ch.pinnedDecisions],
-        links: ch.links.map((l) => ({ ...l })),
-        messages: ch.messages.map((m) => ({ ...m })),
-      }));
+      .map((ch) => cloneChannel(ch));
+  }
+
+  async getChannel(
+    channelId: string,
+    actorId: string
+  ): Promise<ResearchChannel | null> {
+    const snap = this.read();
+    const exists = snap.channels.find((c) => c.id === channelId);
+    if (!exists) return null;
+    const { channel } = requireChannelMember(snap, channelId, actorId);
+    return cloneChannel(channel);
+  }
+
+  async listChannelMessages(
+    channelId: string,
+    actorId: string
+  ): Promise<ChannelMessage[]> {
+    const snap = this.read();
+    const { channel } = requireChannelMember(snap, channelId, actorId);
+    return cloneChannel(channel).messages;
+  }
+
+  async sendChannelMessage(
+    input: SendChannelMessageInput
+  ): Promise<ChannelMessage> {
+    return this.runReview((draft, nowIso) =>
+      sendChannelMessageDraft(draft, input, nowIso)
+    );
+  }
+
+  async addChannelLink(input: AddChannelLinkInput): Promise<ChannelLink> {
+    return this.runReview((draft, nowIso) =>
+      addChannelLinkDraft(draft, input, nowIso)
+    );
+  }
+
+  async removeChannelLink(
+    channelId: string,
+    linkId: string,
+    actorId: string
+  ): Promise<void> {
+    this.runReview((draft, nowIso) => {
+      removeChannelLinkDraft(draft, channelId, linkId, actorId, nowIso);
+    });
+  }
+
+  async saveChannelScratchpad(
+    channelId: string,
+    actorId: string,
+    scratchpad: string
+  ): Promise<ResearchChannel> {
+    return this.runReview((draft, nowIso) =>
+      saveChannelScratchpadDraft(draft, channelId, actorId, scratchpad, nowIso)
+    );
+  }
+
+  async markChannelRead(channelId: string, actorId: string): Promise<void> {
+    this.mutate((draft) => {
+      markChannelReadDraft(draft, channelId, actorId);
+    });
   }
 
   async addOngoingStudent(
