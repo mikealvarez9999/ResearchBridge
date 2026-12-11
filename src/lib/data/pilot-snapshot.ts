@@ -39,9 +39,12 @@ function mapDbUserRow(
  */
 export async function loadPilotSnapshot(
   sessionUser: SessionUser,
-  database: AppDatabase = getDb()
+  database: AppDatabase = getDb(),
+  options?: { skipRosterCheck?: boolean }
 ): Promise<DemoSessionSnapshot> {
-  await ensurePilotCatalogAndRoster(database);
+  if (!options?.skipRosterCheck) {
+    await ensurePilotCatalogAndRoster(database);
+  }
 
   const repo = await getRepository(undefined, sessionUser.id);
   const [

@@ -11,7 +11,6 @@ import { useDemoStore } from "@/lib/data/use-demo-store";
 import { evaluateEligibility } from "@/lib/eligibility/evaluate";
 import { mapUserError } from "@/lib/errors/user-messages";
 import type {
-  FundingType,
   Posting,
   PostingType,
 } from "@/lib/types/domain";
@@ -21,7 +20,6 @@ const PAGE_SIZE = 4;
 
 type PostingTypeFilter = "all" | PostingType;
 type EligibilityFilter = "all" | "eligible" | "partial" | "unmet";
-type FundingFilter = "all" | FundingType;
 type SortOption = "best_match" | "deadline_soon" | "newest";
 
 const POSTING_TYPE_OPTIONS = [
@@ -39,13 +37,6 @@ const ELIGIBILITY_OPTIONS = [
   { id: "unmet", label: "Missing required" },
 ];
 
-const FUNDING_OPTIONS = [
-  { id: "all", label: "All funding" },
-  { id: "unpaid_credit", label: "Course credit / unpaid" },
-  { id: "paid", label: "Paid stipend" },
-  { id: "volunteer", label: "Volunteer" },
-];
-
 const SORT_OPTIONS = [
   { id: "best_match", label: "Best eligibility match" },
   { id: "deadline_soon", label: "Deadline soon" },
@@ -61,7 +52,6 @@ export function StudentBrowseClient() {
   const [typeFilter, setTypeFilter] = useState<PostingTypeFilter>("all");
   const [eligibilityFilter, setEligibilityFilter] =
     useState<EligibilityFilter>("all");
-  const [fundingFilter, setFundingFilter] = useState<FundingFilter>("all");
   const [savedOnly, setSavedOnly] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>("best_match");
   const [currentPage, setCurrentPage] = useState(1);
@@ -98,9 +88,6 @@ export function StudentBrowseClient() {
     const filtered = evaluatedOpenPostings.filter(({ posting, eligibility }) => {
       if (typeFilter !== "all" && posting.type !== typeFilter) return false;
       if (eligibilityFilter !== "all" && eligibility.tier !== eligibilityFilter) {
-        return false;
-      }
-      if (fundingFilter !== "all" && posting.fundingType !== fundingFilter) {
         return false;
       }
       if (savedOnly && !savedIds.has(posting.id)) return false;
@@ -145,7 +132,6 @@ export function StudentBrowseClient() {
   }, [
     eligibilityFilter,
     evaluatedOpenPostings,
-    fundingFilter,
     savedIds,
     savedOnly,
     searchQuery,
@@ -165,7 +151,6 @@ export function StudentBrowseClient() {
     setSearchQuery("");
     setTypeFilter("all");
     setEligibilityFilter("all");
-    setFundingFilter("all");
     setSavedOnly(false);
     setSortBy("best_match");
     setCurrentPage(1);
@@ -231,7 +216,7 @@ export function StudentBrowseClient() {
         onPageChange={setCurrentPage}
         onResetFilters={resetFilters}
         filterControls={
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
             <AppSelect
               label="Posting type"
               options={POSTING_TYPE_OPTIONS}
@@ -247,15 +232,6 @@ export function StudentBrowseClient() {
               value={eligibilityFilter}
               onChange={(val) => {
                 setEligibilityFilter(val as EligibilityFilter);
-                setCurrentPage(1);
-              }}
-            />
-            <AppSelect
-              label="Funding"
-              options={FUNDING_OPTIONS}
-              value={fundingFilter}
-              onChange={(val) => {
-                setFundingFilter(val as FundingFilter);
                 setCurrentPage(1);
               }}
             />
@@ -282,7 +258,6 @@ export function StudentBrowseClient() {
               {(searchQuery ||
                 typeFilter !== "all" ||
                 eligibilityFilter !== "all" ||
-                fundingFilter !== "all" ||
                 savedOnly) ? (
                 <button
                   type="button"

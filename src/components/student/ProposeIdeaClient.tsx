@@ -316,11 +316,11 @@ export function ProposeIdeaClient() {
   function handleAddTeammate() {
     const trimmed = teammateInput.trim();
     if (!/^\d{7}$/.test(trimmed)) {
-      setTeammateError("Enter a 7-digit IUB Student ID (for example, 2120843).");
+      setTeammateError("Enter a 7-digit Student ID (for example, 2120843).");
       return;
     }
     if (teammateIubIds.includes(trimmed)) {
-      setTeammateError("That teammate IUB ID is already added.");
+      setTeammateError("That teammate ID is already added.");
       return;
     }
     setTeammateError(null);
@@ -886,7 +886,7 @@ export function ProposeIdeaClient() {
                   htmlFor="proposal-teammate"
                   className="text-sm font-medium text-[var(--ink-primary)]"
                 >
-                  Optional teammates (7-digit IUB Student ID)
+                  Optional teammates (7-digit Student ID)
                 </label>
               </div>
               <div className="flex flex-wrap items-center gap-2">

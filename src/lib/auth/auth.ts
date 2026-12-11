@@ -36,6 +36,7 @@ function createBetterAuthInstance() {
             clientId: env.googleClientId,
             clientSecret: env.googleClientSecret,
             hd: env.allowedDomains.length === 1 ? env.allowedDomains[0] : undefined,
+            prompt: "select_account",
           },
         }
       : undefined,

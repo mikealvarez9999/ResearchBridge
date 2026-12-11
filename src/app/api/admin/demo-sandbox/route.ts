@@ -4,8 +4,11 @@ import { z } from "zod";
 import { seedDemoSessionInDb } from "@/db/seed/demo-fixtures";
 import {
   ADMIN_DEMO_COOKIE_NAME,
+  ADMIN_DEMO_VERIFIED_COOKIE_NAME,
   encodeAdminDemoToken,
+  encodeAdminDemoVerifiedToken,
   getAdminDemoSandboxContext,
+  isAdminDemoPassphraseVerified,
   isAdminEmail,
   verifyDemoAdminSecret,
 } from "@/lib/auth/admin-demo";
@@ -14,7 +17,7 @@ import { getRepository } from "@/lib/data";
 import { getEnv } from "@/lib/env";
 
 const SandboxRequestSchema = z.object({
-  action: z.enum(["enter", "switch", "reset", "exit"]),
+  action: z.enum(["verify", "enter", "switch", "reset", "exit"]),
   role: z.enum(["student", "faculty", "staff"]).optional(),
   secret: z.string().optional(),
 });
@@ -46,17 +49,50 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const hasSecretConfigured = Boolean(process.env.DEMO_ADMIN_SECRET?.trim());
   const realSession = await defaultSessionResolver({ ignoreAdminSandbox: true });
-  const existingSandbox = await getAdminDemoSandboxContext();
   const authorizedByEmail = Boolean(
     realSession && isAdminEmail(realSession.user.email)
   );
   const authorizedBySecret = verifyDemoAdminSecret(parsed.data.secret);
-  const authorizedByExistingSandbox = Boolean(existingSandbox);
+  const alreadyVerified = await isAdminDemoPassphraseVerified();
+  const existingSandbox = await getAdminDemoSandboxContext();
 
-  if (!authorizedByEmail && !authorizedBySecret && !authorizedByExistingSandbox) {
+  if (parsed.data.action === "verify") {
+    const canVerify = hasSecretConfigured
+      ? authorizedBySecret
+      : authorizedByEmail;
+    if (!canVerify) {
+      return NextResponse.json(
+        { message: "Invalid administrator passphrase." },
+        { status: 403 }
+      );
+    }
+
+    const verifiedToken = encodeAdminDemoVerifiedToken(
+      realSession?.user.email ?? "admin-secret"
+    );
+    const response = NextResponse.json({
+      ok: true,
+      redirectTo: "/admin/demo/select",
+    });
+    response.cookies.set(ADMIN_DEMO_VERIFIED_COOKIE_NAME, verifiedToken, {
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 12,
+      secure: process.env.NODE_ENV === "production",
+    });
+    return response;
+  }
+
+  const canAccessSandbox = hasSecretConfigured
+    ? alreadyVerified || authorizedBySecret || Boolean(existingSandbox)
+    : authorizedByEmail || alreadyVerified || Boolean(existingSandbox);
+
+  if (!canAccessSandbox) {
     return NextResponse.json(
-      { message: "Only authorized administrators can enter the Demo Sandbox." },
+      { message: "Verify the administrator passphrase before selecting a demo account." },
       { status: 403 }
     );
   }

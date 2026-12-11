@@ -66,17 +66,32 @@ describe("studentProfileSchema & validateStudentProfile", () => {
     }
   });
 
-  it("rejects non-https or malformed URLs via validateSafeHttpsUrl", () => {
-    const result = validateStudentProfile({
+  it("validates GitHub and LinkedIn domains and leaves CV unchecked", () => {
+    const invalid = validateStudentProfile({
       ...VALID_BASE,
-      githubUrl: "http://github.com/tahsin",
-      cvUrl: "not-a-url",
+      githubUrl: "https://gitlab.com/tahsin",
+      linkedinUrl: "https://example.com/in/tahsin",
+      cvUrl: "Resume on file with CSE Office",
     });
 
-    expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(result.fieldErrors.githubUrl).toContain("https://");
-      expect(result.fieldErrors.cvUrl).toContain("https://");
+    expect(invalid.ok).toBe(false);
+    if (!invalid.ok) {
+      expect(invalid.fieldErrors.githubUrl).toContain("GitHub");
+      expect(invalid.fieldErrors.linkedinUrl).toContain("LinkedIn");
+      expect(invalid.fieldErrors.cvUrl).toBeUndefined();
+    }
+
+    const validPlainCv = validateStudentProfile({
+      ...VALID_BASE,
+      githubUrl: "github.com/tahsin-ahmed",
+      linkedinUrl: "linkedin.com/in/tahsin-ahmed",
+      cvUrl: "Resume shared via email",
+    });
+    expect(validPlainCv.ok).toBe(true);
+    if (validPlainCv.ok) {
+      expect(validPlainCv.data.githubUrl).toBe("https://github.com/tahsin-ahmed");
+      expect(validPlainCv.data.linkedinUrl).toBe("https://linkedin.com/in/tahsin-ahmed");
+      expect(validPlainCv.data.cvUrl).toBe("Resume shared via email");
     }
   });
 

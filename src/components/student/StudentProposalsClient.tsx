@@ -213,22 +213,20 @@ export function StudentProposalsClient() {
         aria-labelledby={`proposals-tab-${activeTab}`}
       >
         {filteredProposals.length === 0 ? (
-        <EmptyStateCard
-          icon={<Lightbulb className="size-5" strokeWidth={1.75} />}
-          title={
-            studentProposals.length === 0
-              ? "No idea proposals sent yet"
-              : "No proposals in this view"
-          }
-          description={
-            studentProposals.length === 0
-              ? "Have an original Thesis or Senior Project topic? Pitch it privately to one open CSE faculty supervisor."
-              : "Switch tabs above or start a new private proposal."
-          }
-          actionLabel="Propose an idea"
-          actionHref="/student/proposals/new"
-        />
-      ) : (
+          activeTab === "all" && studentProposals.length === 0 ? (
+            <EmptyStateCard
+              icon={<Lightbulb className="size-5" strokeWidth={1.75} />}
+              title="No idea proposals sent yet"
+              description="Have an original Thesis or Senior Project topic? Pitch it privately to one open CSE faculty supervisor."
+              actionLabel="Propose an idea"
+              actionHref="/student/proposals/new"
+            />
+          ) : (
+            <div className="rb-card p-6 text-center text-sm text-[var(--ink-secondary)]">
+              No proposals in this filter right now. Switch tabs above to view other proposals.
+            </div>
+          )
+        ) : (
         <div className="space-y-5">
           {filteredProposals.map((proposal) => {
             const badgeProps = mapProposalStatusToBadge(proposal.status);

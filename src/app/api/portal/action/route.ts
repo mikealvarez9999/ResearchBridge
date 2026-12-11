@@ -2,10 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import {
   AuthGuardError,
-  requireCapability,
-  requireProjectMember,
-  requireRole,
   requireSession,
+  type SessionContext,
 } from "@/lib/auth/guards";
 import { getRepository, type ResearchBridgeRepository } from "@/lib/data";
 import { loadDemoDbSnapshot, loadPilotSnapshot } from "@/lib/data/pilot-snapshot";
@@ -33,7 +31,35 @@ function forbidden(message: string): never {
   throw new AuthGuardError("FORBIDDEN", message, 403);
 }
 
+function assertRole(session: SessionContext, allowedRoles: UserRole[]) {
+  if (!allowedRoles.includes(session.user.role)) {
+    forbidden("Your current role does not have permission to perform this action.");
+  }
+}
+
+function assertCapability(
+  session: SessionContext,
+  flag: "canProxyPost" | "canReviewDeptApps"
+) {
+  const allowed = session.user.role === "staff" || Boolean(session.user[flag]);
+  if (!allowed) {
+    forbidden("Your account lacks the department capability required for this action.");
+  }
+}
+
+async function assertChannelMember(
+  repo: ResearchBridgeRepository,
+  channelId: string,
+  userId: string
+) {
+  const channel = await repo.getChannel(channelId, userId);
+  if (!channel) {
+    forbidden("You are not a member of this research channel.");
+  }
+}
+
 async function executeRepoAction(
+  session: SessionContext,
   method: string,
   args: unknown[],
   repo: ResearchBridgeRepository
@@ -44,21 +70,20 @@ async function executeRepoAction(
   isDemo: boolean;
   demoSessionId: string | null;
 }> {
-  const session = await requireSession();
   const userId = session.user.id;
   const isDemo = session.isDemo;
   const demoSessionId = session.demoSessionId;
 
   switch (method) {
     case "updateStudentOnboarding": {
-      await requireRole(["student"]);
+      assertRole(session, ["student"]);
       const patch = args[1] as StudentOnboardingPatch;
       const result = await repo.updateStudentOnboarding(userId, patch);
       return { result, activeUserId: userId, activeRole: session.user.role, isDemo, demoSessionId };
     }
 
     case "updateFacultyAvailability": {
-      await requireRole(["faculty"]);
+      assertRole(session, ["faculty"]);
       const patch = args[1] as FacultyAvailabilityPatch;
       const result = await repo.updateFacultyAvailability(userId, patch);
       return { result, activeUserId: userId, activeRole: session.user.role, isDemo, demoSessionId };
@@ -67,7 +92,7 @@ async function executeRepoAction(
     case "createPosting": {
       const input = args[0] as CreatePostingInput;
       if (session.user.role === "staff") {
-        await requireCapability("canProxyPost");
+        assertCapability(session, "canProxyPost");
         const result = await repo.createPosting({
           ...input,
           actorId: userId,
@@ -75,7 +100,7 @@ async function executeRepoAction(
         });
         return { result, activeUserId: userId, activeRole: session.user.role, isDemo, demoSessionId };
       }
-      await requireRole(["faculty"]);
+      assertRole(session, ["faculty"]);
       const result = await repo.createPosting({
         ...input,
         actorId: userId,
@@ -93,9 +118,9 @@ async function executeRepoAction(
         return { result: null, activeUserId: userId, activeRole: session.user.role, isDemo, demoSessionId };
       }
       if (session.user.role === "staff") {
-        await requireCapability("canProxyPost");
+        assertCapability(session, "canProxyPost");
       } else {
-        await requireRole(["faculty"]);
+        assertRole(session, ["faculty"]);
         if (existing.facultyId !== userId) {
           forbidden("You can only edit your own research postings.");
         }
@@ -114,9 +139,9 @@ async function executeRepoAction(
         return { result: null, activeUserId: userId, activeRole: session.user.role, isDemo, demoSessionId };
       }
       if (session.user.role === "staff") {
-        await requireCapability("canProxyPost");
+        assertCapability(session, "canProxyPost");
       } else {
-        await requireRole(["faculty"]);
+        assertRole(session, ["faculty"]);
         if (existing.facultyId !== userId) {
           forbidden("You can only close your own research postings.");
         }
@@ -126,14 +151,14 @@ async function executeRepoAction(
     }
 
     case "toggleSavedPosting": {
-      await requireRole(["student"]);
+      assertRole(session, ["student"]);
       const postingId = String(args[1] ?? "");
       const result = await repo.toggleSavedPosting(userId, postingId);
       return { result, activeUserId: userId, activeRole: session.user.role, isDemo, demoSessionId };
     }
 
     case "submitApplication": {
-      await requireRole(["student"]);
+      assertRole(session, ["student"]);
       const input = args[0] as SubmitApplicationInput;
       const result = await repo.submitApplication({
         ...input,
@@ -143,7 +168,7 @@ async function executeRepoAction(
     }
 
     case "withdrawApplication": {
-      await requireRole(["student"]);
+      assertRole(session, ["student"]);
       const applicationId = String(args[0] ?? "");
       const apps = await repo.listApplications({ studentId: userId });
       if (!apps.some((a) => a.id === applicationId)) {
@@ -154,7 +179,7 @@ async function executeRepoAction(
     }
 
     case "markFacultyNotifiedByStaff": {
-      await requireCapability("canReviewDeptApps");
+      assertCapability(session, "canReviewDeptApps");
       const applicationId = String(args[0] ?? "");
       const result = await repo.markFacultyNotifiedByStaff(applicationId, userId);
       return { result, activeUserId: userId, activeRole: session.user.role, isDemo, demoSessionId };
@@ -164,7 +189,7 @@ async function executeRepoAction(
     case "shortlistApplication":
     case "declineApplication":
     case "acceptApplication": {
-      await requireRole(["faculty"]);
+      assertRole(session, ["faculty"]);
       const applicationId = String(args[0] ?? "");
       const apps = await repo.listApplications({ facultyId: userId });
       if (!apps.some((a) => a.id === applicationId)) {
@@ -186,7 +211,7 @@ async function executeRepoAction(
     }
 
     case "submitIdeaProposal": {
-      await requireRole(["student"]);
+      assertRole(session, ["student"]);
       const input = args[0] as SubmitProposalInput;
       const result = await repo.submitIdeaProposal({
         ...input,
@@ -196,7 +221,7 @@ async function executeRepoAction(
     }
 
     case "confirmProposalAppointment": {
-      await requireRole(["student"]);
+      assertRole(session, ["student"]);
       const proposalId = String(args[0] ?? "");
       const props = await repo.listProposals({ studentId: userId });
       if (!props.some((p) => p.id === proposalId)) {
@@ -207,7 +232,7 @@ async function executeRepoAction(
     }
 
     case "requestProposalReschedule": {
-      await requireRole(["student"]);
+      assertRole(session, ["student"]);
       const proposalId = String(args[0] ?? "");
       const note = String(args[2] ?? "");
       const props = await repo.listProposals({ studentId: userId });
@@ -219,7 +244,7 @@ async function executeRepoAction(
     }
 
     case "cloneDeclinedProposal": {
-      await requireRole(["student"]);
+      assertRole(session, ["student"]);
       const proposalId = String(args[0] ?? "");
       const props = await repo.listProposals({ studentId: userId });
       if (!props.some((p) => p.id === proposalId)) {
@@ -232,7 +257,7 @@ async function executeRepoAction(
     case "scheduleProposalMeeting":
     case "acceptProposal":
     case "declineProposal": {
-      await requireRole(["faculty"]);
+      assertRole(session, ["faculty"]);
       const proposalId = String(args[0] ?? "");
       const props = await repo.listProposals({ facultyId: userId });
       if (!props.some((p) => p.id === proposalId)) {
@@ -253,7 +278,7 @@ async function executeRepoAction(
 
     case "sendChannelMessage": {
       const input = args[0] as SendChannelMessageInput;
-      await requireProjectMember(input.channelId);
+      await assertChannelMember(repo, input.channelId, userId);
       const result = await repo.sendChannelMessage({
         ...input,
         senderId: userId,
@@ -263,7 +288,7 @@ async function executeRepoAction(
 
     case "addChannelLink": {
       const input = args[0] as AddChannelLinkInput;
-      await requireProjectMember(input.channelId);
+      await assertChannelMember(repo, input.channelId, userId);
       const result = await repo.addChannelLink({
         ...input,
         actorId: userId,
@@ -274,7 +299,7 @@ async function executeRepoAction(
     case "removeChannelLink": {
       const channelId = String(args[0] ?? "");
       const linkId = String(args[1] ?? "");
-      await requireProjectMember(channelId);
+      await assertChannelMember(repo, channelId, userId);
       await repo.removeChannelLink(channelId, linkId, userId);
       return { result: null, activeUserId: userId, activeRole: session.user.role, isDemo, demoSessionId };
     }
@@ -282,20 +307,20 @@ async function executeRepoAction(
     case "saveChannelScratchpad": {
       const channelId = String(args[0] ?? "");
       const scratchpad = String(args[2] ?? "");
-      await requireProjectMember(channelId);
+      await assertChannelMember(repo, channelId, userId);
       const result = await repo.saveChannelScratchpad(channelId, userId, scratchpad);
       return { result, activeUserId: userId, activeRole: session.user.role, isDemo, demoSessionId };
     }
 
     case "markChannelRead": {
       const channelId = String(args[0] ?? "");
-      await requireProjectMember(channelId);
+      await assertChannelMember(repo, channelId, userId);
       await repo.markChannelRead(channelId, userId);
       return { result: null, activeUserId: userId, activeRole: session.user.role, isDemo, demoSessionId };
     }
 
     case "addOngoingStudent": {
-      await requireRole(["faculty"]);
+      assertRole(session, ["faculty"]);
       const input = args[0] as AddOngoingStudentInput;
       const result = await repo.addOngoingStudent({
         ...input,
@@ -369,16 +394,16 @@ export async function POST(request: NextRequest) {
       session.user.id
     );
     const { result, activeRole, isDemo, demoSessionId } = await executeRepoAction(
+      session,
       parsed.data.method,
       parsed.data.args,
       repo
     );
 
-    const refreshedSession = await requireSession();
     const snapshot =
       isDemo && demoSessionId
         ? await loadDemoDbSnapshot(demoSessionId, activeRole)
-        : await loadPilotSnapshot(refreshedSession.user);
+        : await loadPilotSnapshot(session.user, undefined, { skipRosterCheck: true });
 
     return NextResponse.json({ result, snapshot });
   } catch (err) {

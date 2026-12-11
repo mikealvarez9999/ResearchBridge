@@ -34,7 +34,6 @@ import { validateCircularPdfFile } from "@/lib/validators/posting";
 import type {
   CircularPdfAttachment,
   CourseCatalogItem,
-  FundingType,
   PostingType,
   ProjectStage,
   SkillCatalogItem,
@@ -757,39 +756,6 @@ export function PdfCircularImportPanel({
                 }}
                 className="min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 font-mono-id text-sm text-[var(--ink-primary)]"
               />
-            </div>
-
-            {/* Funding Type */}
-            <div className="space-y-2 rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-card)] p-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <label
-                  htmlFor="ai-review-funding"
-                  className="text-xs font-semibold text-[var(--ink-primary)]"
-                >
-                  Funding arrangement
-                </label>
-                <div className="flex flex-wrap items-center gap-2">
-                  <ConfidenceBadge confidence={extracted.fieldMeta.fundingType.confidence} />
-                  {extracted.fieldMeta.fundingType.sourceQuote ? (
-                    <SourceQuotePopover
-                      fieldLabel="Funding arrangement"
-                      sourceQuote={extracted.fieldMeta.fundingType.sourceQuote}
-                    />
-                  ) : null}
-                </div>
-              </div>
-              <select
-                id="ai-review-funding"
-                value={extracted.draftPatch.fundingType ?? "unpaid_credit"}
-                onChange={(e) =>
-                  updateDraftField("fundingType", e.target.value as FundingType)
-                }
-                className="min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-sm text-[var(--ink-primary)]"
-              >
-                <option value="unpaid_credit">Course credit / unpaid</option>
-                <option value="paid">Paid stipend</option>
-                <option value="volunteer">Volunteer</option>
-              </select>
             </div>
 
             {/* Mapped Catalog Summary */}

@@ -71,7 +71,11 @@ import type {
   UserProfile,
   UserRole,
 } from "@/lib/types/domain";
-import { validateSafeHttpsUrl } from "@/lib/validators/url";
+import {
+  validateGitHubUrl,
+  validateLinkedInUrl,
+  validateSafeHttpsUrl,
+} from "@/lib/validators/url";
 
 function scopeEq(
   col: Parameters<typeof eq>[0] & Parameters<typeof isNull>[0],
@@ -728,17 +732,21 @@ export function createDrizzleRepository(
       const scopedId = toId(demoSessionId, userId);
       const database = db();
 
-      const validateOptionalUrl = (raw?: string): string | null => {
+      const validateOptionalDomainUrl = (
+        raw: string | undefined,
+        validator: (value: string) => ReturnType<typeof validateSafeHttpsUrl>
+      ): string | null => {
         if (!raw || !raw.trim()) return null;
-        const checked = validateSafeHttpsUrl(raw);
+        const checked = validator(raw);
         if (!checked.ok) throw new Error(checked.message);
         return checked.url;
       };
 
-      const githubUrl = validateOptionalUrl(patch.githubUrl);
-      const linkedinUrl = validateOptionalUrl(patch.linkedinUrl);
-      const cvUrl = validateOptionalUrl(patch.cvUrl);
+      const githubUrl = validateOptionalDomainUrl(patch.githubUrl, validateGitHubUrl);
+      const linkedinUrl = validateOptionalDomainUrl(patch.linkedinUrl, validateLinkedInUrl);
+      const cvUrl = patch.cvUrl?.trim() ? patch.cvUrl.trim() : null;
 
+      let resolvedIubId = "0000000";
       await database.transaction(async (tx) => {
         const userRows = await tx
           .select()
@@ -750,27 +758,15 @@ export function createDrizzleRepository(
 
         const iubId =
           userRow.iubId ?? extractIubStudentId(userRow.email) ?? "0000000";
+        resolvedIubId = iubId;
 
-        await tx
-          .insert(studentProfiles)
-          .values({
-            userId: scopedId,
-            demoSessionId,
-            iubId,
-            bio: patch.bio?.trim() ?? "",
-            cgpa: patch.cgpa,
-            semesterNumber: patch.semesterNumber,
-            hoursPerWeek: patch.hoursPerWeek,
-            researchInterests: patch.researchInterests,
-            githubUrl,
-            linkedinUrl,
-            cvUrl,
-            emailNotificationsEnabled: patch.emailNotificationsEnabled ?? true,
-            updatedAt: new Date(),
-          })
-          .onConflictDoUpdate({
-            target: studentProfiles.userId,
-            set: {
+        await Promise.all([
+          tx
+            .insert(studentProfiles)
+            .values({
+              userId: scopedId,
+              demoSessionId,
+              iubId,
               bio: patch.bio?.trim() ?? "",
               cgpa: patch.cgpa,
               semesterNumber: patch.semesterNumber,
@@ -781,41 +777,74 @@ export function createDrizzleRepository(
               cvUrl,
               emailNotificationsEnabled: patch.emailNotificationsEnabled ?? true,
               updatedAt: new Date(),
-            },
-          });
+            })
+            .onConflictDoUpdate({
+              target: studentProfiles.userId,
+              set: {
+                bio: patch.bio?.trim() ?? "",
+                cgpa: patch.cgpa,
+                semesterNumber: patch.semesterNumber,
+                hoursPerWeek: patch.hoursPerWeek,
+                researchInterests: patch.researchInterests,
+                githubUrl,
+                linkedinUrl,
+                cvUrl,
+                emailNotificationsEnabled: patch.emailNotificationsEnabled ?? true,
+                updatedAt: new Date(),
+              },
+            }),
+          tx.delete(studentSkills).where(eq(studentSkills.userId, scopedId)),
+          tx.delete(studentCourses).where(eq(studentCourses.userId, scopedId)),
+          ...(userRow.status === "onboarding"
+            ? [
+                tx
+                  .update(users)
+                  .set({ status: "active", iubId, updatedAt: new Date() })
+                  .where(eq(users.id, scopedId)),
+              ]
+            : []),
+        ]);
 
-        await tx.delete(studentSkills).where(eq(studentSkills.userId, scopedId));
-        if (patch.skillIds.length > 0) {
-          await tx
-            .insert(studentSkills)
-            .values(patch.skillIds.map((skillId) => ({ userId: scopedId, skillId })))
-            .onConflictDoNothing();
-        }
-
-        await tx.delete(studentCourses).where(eq(studentCourses.userId, scopedId));
-        if (patch.completedCourses.length > 0) {
-          await tx
-            .insert(studentCourses)
-            .values(
-              patch.completedCourses.map((courseCode) => ({
-                userId: scopedId,
-                courseCode,
-              }))
-            )
-            .onConflictDoNothing();
-        }
-
-        if (userRow.status === "onboarding") {
-          await tx
-            .update(users)
-            .set({ status: "active", iubId, updatedAt: new Date() })
-            .where(eq(users.id, scopedId));
-        }
+        await Promise.all([
+          ...(patch.skillIds.length > 0
+            ? [
+                tx
+                  .insert(studentSkills)
+                  .values(patch.skillIds.map((skillId) => ({ userId: scopedId, skillId })))
+                  .onConflictDoNothing(),
+              ]
+            : []),
+          ...(patch.completedCourses.length > 0
+            ? [
+                tx
+                  .insert(studentCourses)
+                  .values(
+                    patch.completedCourses.map((courseCode) => ({
+                      userId: scopedId,
+                      courseCode,
+                    }))
+                  )
+                  .onConflictDoNothing(),
+              ]
+            : []),
+        ]);
       });
 
-      const updated = await this.getStudentProfile(userId);
-      if (!updated) throw new Error("PROFILE_UPDATE_FAILED");
-      return updated;
+      return {
+        userId: fromId(demoSessionId, scopedId),
+        iubId: resolvedIubId,
+        bio: patch.bio?.trim() ?? "",
+        cgpa: patch.cgpa,
+        semesterNumber: patch.semesterNumber,
+        hoursPerWeek: patch.hoursPerWeek,
+        researchInterests: [...patch.researchInterests],
+        skillIds: [...patch.skillIds],
+        completedCourses: [...patch.completedCourses],
+        githubUrl: githubUrl ?? undefined,
+        linkedinUrl: linkedinUrl ?? undefined,
+        cvUrl: cvUrl ?? undefined,
+        emailNotificationsEnabled: patch.emailNotificationsEnabled ?? true,
+      };
     },
 
     async getFacultyProfile(userId: string): Promise<FacultyProfile | null> {
@@ -920,18 +949,97 @@ export function createDrizzleRepository(
 
     async listPostings(filter) {
       await ensureSeeded();
+      const database = db();
       const conditions = [scopeEq(postings.demoSessionId, demoSessionId)];
       if (filter?.status) conditions.push(eq(postings.status, filter.status));
       if (filter?.facultyId) {
         conditions.push(eq(postings.facultyId, toId(demoSessionId, filter.facultyId)));
       }
-      const rows = await db()
+      const rows = await database
         .select()
         .from(postings)
         .where(and(...conditions))
         .orderBy(desc(postings.createdAt));
 
-      return Promise.all(rows.map(loadPosting));
+      if (rows.length === 0) return [];
+
+      const userIds = Array.from(
+        new Set(
+          rows.flatMap((r) =>
+            r.postedByStaffId ? [r.facultyId, r.postedByStaffId] : [r.facultyId]
+          )
+        )
+      );
+      const postingIds = rows.map((r) => r.id);
+
+      const [userRows, skillRows] = await Promise.all([
+        userIds.length > 0
+          ? database.select().from(users).where(inArray(users.id, userIds))
+          : Promise.resolve([]),
+        database
+          .select()
+          .from(postingSkills)
+          .where(inArray(postingSkills.postingId, postingIds)),
+      ]);
+
+      const userMap = new Map(userRows.map((u) => [u.id, u]));
+      const skillsByPosting = new Map<string, typeof skillRows>();
+      for (const s of skillRows) {
+        const list = skillsByPosting.get(s.postingId) ?? [];
+        list.push(s);
+        skillsByPosting.set(s.postingId, list);
+      }
+
+      return rows.map((row) => {
+        const faculty = userMap.get(row.facultyId);
+        const staff = row.postedByStaffId ? userMap.get(row.postedByStaffId) : undefined;
+        const pSkills = skillsByPosting.get(row.id) ?? [];
+        return {
+          id: fromId(demoSessionId, row.id),
+          facultyId: fromId(demoSessionId, row.facultyId),
+          facultyName: faculty?.name ?? "IUB Faculty",
+          facultyDesignation: faculty?.designation ?? "Faculty",
+          postedByStaffId: row.postedByStaffId
+            ? fromId(demoSessionId, row.postedByStaffId)
+            : undefined,
+          postedByStaffName: staff?.name,
+          proxyChannel: row.proxyChannel ?? undefined,
+          proxyReference: row.proxyReference ?? undefined,
+          title: row.title,
+          type: row.type,
+          stage: row.stage,
+          description: row.description,
+          responsibilities: row.responsibilities,
+          openings: row.openings,
+          filledCount: row.filledCount,
+          hoursPerWeek: row.hoursPerWeek,
+          duration: row.duration,
+          fundingType: row.fundingType,
+          authorshipPlan: row.authorshipPlan,
+          requiredCourses: row.requiredCourses,
+          minCgpa: row.minCgpa ?? undefined,
+          requiredSkillIds: pSkills
+            .filter((s) => s.requirementLevel === "required")
+            .map((s) => s.skillId),
+          preferredSkillIds: pSkills
+            .filter((s) => s.requirementLevel === "preferred")
+            .map((s) => s.skillId),
+          applyBy: row.applyBy,
+          referenceUrl: row.referenceUrl ?? undefined,
+          status: row.status,
+          circularPdf:
+            row.circularPdfPath && row.circularPdfName
+              ? {
+                  path: row.circularPdfPath,
+                  name: row.circularPdfName,
+                  sizeBytes: row.circularPdfSizeBytes ?? 0,
+                  uploadedAt: (row.circularPdfUploadedAt ?? row.updatedAt).toISOString(),
+                }
+              : undefined,
+          createdAt: row.createdAt.toISOString(),
+          updatedAt: row.updatedAt.toISOString(),
+        };
+      });
     },
 
     async getPostingById(postingId: string) {
@@ -1676,31 +1784,41 @@ export function createDrizzleRepository(
       const scopedId = toId(demoSessionId, rawId);
       const now = new Date();
 
+      let facultyName = "Faculty";
+      let studentName = "Student";
+      let studentIubId = "";
+
       await database.transaction(async (tx) => {
-        const facRows = await tx
-          .select()
-          .from(users)
-          .where(eq(users.id, scopedFacultyId))
-          .limit(1);
-        const faculty = facRows[0];
+        const [userRows, activeRows] = await Promise.all([
+          tx
+            .select()
+            .from(users)
+            .where(inArray(users.id, [scopedFacultyId, scopedStudentId])),
+          tx
+            .select()
+            .from(proposalSubmissions)
+            .where(
+              and(
+                eq(proposalSubmissions.ideaDraftId, scopedDraftId),
+                ne(proposalSubmissions.status, "accepted"),
+                ne(proposalSubmissions.status, "declined")
+              )
+            )
+            .limit(1),
+        ]);
+
+        const faculty = userRows.find((u) => u.id === scopedFacultyId);
+        const student = userRows.find((u) => u.id === scopedStudentId);
         if (!faculty || !faculty.acceptingProposals) {
           throw new Error("FACULTY_NOT_ACCEPTING_PROPOSALS");
         }
-
-        const activeRows = await tx
-          .select()
-          .from(proposalSubmissions)
-          .where(
-            and(
-              eq(proposalSubmissions.ideaDraftId, scopedDraftId),
-              ne(proposalSubmissions.status, "accepted"),
-              ne(proposalSubmissions.status, "declined")
-            )
-          )
-          .limit(1);
         if (activeRows[0]) {
           throw new Error("PROPOSAL_ALREADY_ACTIVE");
         }
+
+        facultyName = faculty.name;
+        studentName = student?.name ?? "Student";
+        studentIubId = student?.iubId ?? "";
 
         await tx
           .insert(ideaDrafts)
@@ -1732,61 +1850,78 @@ export function createDrizzleRepository(
             },
           });
 
-        if (input.teammateIubIds.length > 0) {
-          await tx
-            .insert(ideaTeamMembers)
-            .values(
-              input.teammateIubIds.map((id) => ({
-                ideaDraftId: scopedDraftId,
-                invitedEmail: `${id}@iub.edu.bd`,
-                inviteStatus: "pending" as const,
-              }))
-            )
-            .onConflictDoNothing();
-        }
-
-        await tx.insert(proposalSubmissions).values({
-          id: scopedId,
-          demoSessionId,
-          ideaDraftId: scopedDraftId,
-          studentId: scopedStudentId,
-          facultyId: scopedFacultyId,
-          title: input.title.trim(),
-          problem: input.problem.trim(),
-          approach: input.approach.trim(),
-          expectedOutcome: input.expectedOutcome.trim(),
-          supportingUrl: input.supportingUrl?.trim() || null,
-          teammateIubIds: input.teammateIubIds,
-          availabilitySummary: input.availabilitySummary.trim(),
-          status: "sent",
-          createdAt: now,
-          updatedAt: now,
-        });
-
-        await dispatchNotificationAndEmail(tx, {
-          demoSessionId,
-          userId: faculty.id,
-          category: "proposals",
-          title: `New idea proposal: ${input.title}`,
-          body: "A student pitched a new research idea privately to you.",
-          actionUrl: "/faculty/proposals",
-          email: {
-            toEmail: faculty.email,
-            toName: faculty.name,
-            subject: `New research idea proposal: ${input.title}`,
-            paragraphs: [
-              `Dear ${faculty.name},`,
-              `A student sent a private research idea proposal titled "${input.title}" for your review.`,
-            ],
-            triggeredByEvent: "proposal.submitted",
-          },
-        });
+        await Promise.all([
+          ...(input.teammateIubIds.length > 0
+            ? [
+                tx
+                  .insert(ideaTeamMembers)
+                  .values(
+                    input.teammateIubIds.map((id) => ({
+                      ideaDraftId: scopedDraftId,
+                      invitedEmail: `${id}@iub.edu.bd`,
+                      inviteStatus: "pending" as const,
+                    }))
+                  )
+                  .onConflictDoNothing(),
+              ]
+            : []),
+          tx.insert(proposalSubmissions).values({
+            id: scopedId,
+            demoSessionId,
+            ideaDraftId: scopedDraftId,
+            studentId: scopedStudentId,
+            facultyId: scopedFacultyId,
+            title: input.title.trim(),
+            problem: input.problem.trim(),
+            approach: input.approach.trim(),
+            expectedOutcome: input.expectedOutcome.trim(),
+            supportingUrl: input.supportingUrl?.trim() || null,
+            teammateIubIds: input.teammateIubIds,
+            availabilitySummary: input.availabilitySummary.trim(),
+            status: "sent",
+            createdAt: now,
+            updatedAt: now,
+          }),
+          dispatchNotificationAndEmail(tx, {
+            demoSessionId,
+            userId: faculty.id,
+            category: "proposals",
+            title: `New idea proposal: ${input.title}`,
+            body: "A student pitched a new research idea privately to you.",
+            actionUrl: "/faculty/proposals",
+            email: {
+              toEmail: faculty.email,
+              toName: faculty.name,
+              subject: `New research idea proposal: ${input.title}`,
+              paragraphs: [
+                `Dear ${faculty.name},`,
+                `A student sent a private research idea proposal titled "${input.title}" for your review.`,
+              ],
+              triggeredByEvent: "proposal.submitted",
+            },
+          }),
+        ]);
       });
 
-      const list = await this.listProposals({ studentId: input.studentId });
-      const created = list.find((p) => p.id === rawId);
-      if (!created) throw new Error("PROPOSAL_CREATE_FAILED");
-      return created;
+      return {
+        id: rawId,
+        draftId: input.draftId,
+        studentId: input.studentId,
+        studentName,
+        studentIubId,
+        facultyId: input.facultyId,
+        facultyName,
+        title: input.title.trim(),
+        problem: input.problem.trim(),
+        approach: input.approach.trim(),
+        expectedOutcome: input.expectedOutcome.trim(),
+        supportingUrl: input.supportingUrl?.trim() || undefined,
+        teammateIubIds: [...input.teammateIubIds],
+        availabilitySummary: input.availabilitySummary.trim(),
+        status: "sent",
+        createdAt: now.toISOString(),
+        updatedAt: now.toISOString(),
+      };
     },
 
     async confirmProposalAppointment(proposalId: string) {
@@ -2089,9 +2224,127 @@ export function createDrizzleRepository(
         .where(and(...conditions))
         .orderBy(desc(projects.updatedAt));
 
-      return Promise.all(
-        rows.map((proj) => buildChannel(proj, filter?.userId))
+      if (rows.length === 0) return [];
+
+      const projIds = rows.map((p) => p.id);
+      const [allMembers, allMsgs, allLinks] = await Promise.all([
+        database
+          .select()
+          .from(projectMembers)
+          .where(inArray(projectMembers.projectId, projIds)),
+        database
+          .select()
+          .from(channelMessages)
+          .where(inArray(channelMessages.projectId, projIds))
+          .orderBy(channelMessages.createdAt),
+        database
+          .select()
+          .from(channelLinks)
+          .where(inArray(channelLinks.projectId, projIds))
+          .orderBy(channelLinks.createdAt),
+      ]);
+
+      const memberUserIds = Array.from(
+        new Set([
+          ...allMembers.map((m) => m.userId),
+          ...allMsgs.map((m) => m.senderId),
+          ...allLinks.map((l) => l.addedById),
+        ])
       );
+      const userRows =
+        memberUserIds.length > 0
+          ? await database.select().from(users).where(inArray(users.id, memberUserIds))
+          : [];
+      const userMap = new Map(userRows.map((u) => [u.id, u]));
+
+      const membersByProj = new Map<string, typeof allMembers>();
+      for (const m of allMembers) {
+        const arr = membersByProj.get(m.projectId) ?? [];
+        arr.push(m);
+        membersByProj.set(m.projectId, arr);
+      }
+      const msgsByProj = new Map<string, typeof allMsgs>();
+      for (const m of allMsgs) {
+        const arr = msgsByProj.get(m.projectId) ?? [];
+        arr.push(m);
+        msgsByProj.set(m.projectId, arr);
+      }
+      const linksByProj = new Map<string, typeof allLinks>();
+      for (const l of allLinks) {
+        const arr = linksByProj.get(l.projectId) ?? [];
+        arr.push(l);
+        linksByProj.set(l.projectId, arr);
+      }
+
+      const activeActorClean = filter?.userId
+        ? fromId(demoSessionId, filter.userId)
+        : null;
+
+      return rows.map((proj) => {
+        const members = membersByProj.get(proj.id) ?? [];
+        const msgs = msgsByProj.get(proj.id) ?? [];
+        const links = linksByProj.get(proj.id) ?? [];
+
+        const supMember =
+          members.find((m) => m.role === "supervisor") ?? members[0];
+        const stuMember =
+          members.find((m) => m.role === "student") ?? members[1] ?? members[0];
+        const supUser = supMember ? userMap.get(supMember.userId) : undefined;
+        const stuUser = stuMember ? userMap.get(stuMember.userId) : undefined;
+
+        const cleanUnreadByUserId: Record<string, number> = {};
+        for (const [uid, count] of Object.entries(proj.unreadByUserId ?? {})) {
+          cleanUnreadByUserId[fromId(demoSessionId, uid)] = count;
+        }
+
+        const unreadCount = activeActorClean
+          ? cleanUnreadByUserId[activeActorClean] ?? 0
+          : Object.values(cleanUnreadByUserId).reduce((max, n) => Math.max(max, n), 0);
+
+        return {
+          id: fromId(demoSessionId, proj.id),
+          title: proj.title,
+          type: proj.type,
+          semester: proj.semester,
+          origin: proj.origin,
+          exceptionalReason: proj.exceptionalReason ?? undefined,
+          stage: proj.stage,
+          status: proj.status,
+          facultyId: supUser ? fromId(demoSessionId, supUser.id) : "",
+          facultyName: supUser?.name ?? "Faculty Supervisor",
+          studentId: stuUser ? fromId(demoSessionId, stuUser.id) : "",
+          studentName: stuUser?.name ?? "Student",
+          studentIubId: stuUser?.iubId ?? "",
+          studentAccountStatus: stuUser?.status ?? "active",
+          nextMeetingLabel: proj.nextMeetingLabel ?? undefined,
+          pinnedDecisions: proj.pinnedDecisions,
+          scratchpad: proj.scratchpad || undefined,
+          links: links.map((l) => ({
+            id: fromId(demoSessionId, l.id),
+            label: l.label,
+            url: l.url,
+            hostDomain: l.hostDomain,
+            category: l.category,
+            addedByName: userMap.get(l.addedById)?.name ?? "Member",
+            createdAt: l.createdAt.toISOString(),
+          })),
+          messages: msgs.map((m) => {
+            const sender = userMap.get(m.senderId);
+            return {
+              id: fromId(demoSessionId, m.id),
+              channelId: fromId(demoSessionId, proj.id),
+              senderId: fromId(demoSessionId, m.senderId),
+              senderName: sender?.name ?? "Member",
+              senderRole: sender?.primaryRole ?? "student",
+              body: m.body,
+              createdAt: m.createdAt.toISOString(),
+            };
+          }),
+          unreadCount,
+          unreadByUserId: cleanUnreadByUserId,
+          updatedAt: proj.updatedAt.toISOString(),
+        };
+      });
     },
 
     async getChannel(channelId: string, actorId: string) {

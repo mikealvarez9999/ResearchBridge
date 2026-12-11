@@ -85,7 +85,7 @@ export function AddOngoingStudentDrawer({
 
   const idError =
     touchedId && !studentIdentifier.trim()
-      ? "Enter a 7-digit IUB ID or @iub.edu.bd email."
+      ? "Enter a 7-digit ID or @iub.edu.bd email."
       : touchedId && identifierCheck && !identifierCheck.ok
         ? identifierCheck.message
         : null;
@@ -192,7 +192,7 @@ export function AddOngoingStudentDrawer({
             htmlFor="ongoing-student-identifier"
             className="block text-sm font-medium text-[var(--ink-primary)]"
           >
-            Student 7-digit IUB ID or @iub.edu.bd email{" "}
+            Student 7-digit ID or @iub.edu.bd email{" "}
             <span className="text-[var(--status-danger-fg)]">*</span>
           </label>
           <input

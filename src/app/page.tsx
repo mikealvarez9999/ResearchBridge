@@ -165,7 +165,7 @@ export default async function LandingPage() {
               <ul className="space-y-3 text-sm">
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  <span>Auto-extracts 7-digit IUB Student ID directly from Google sign-in</span>
+                  <span>Auto-extracts 7-digit Student ID directly from Google sign-in</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />

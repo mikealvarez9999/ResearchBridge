@@ -164,7 +164,7 @@ export function FacultyProposalsClient() {
                         />
                       </div>
                       <p className="font-mono-id text-xs text-[var(--ink-secondary)]">
-                        {proposal.studentName} · IUB ID {proposal.studentIubId}
+                        {proposal.studentName} · ID {proposal.studentIubId}
                         {proposal.teammateIubIds.length > 0
                           ? ` · Teammates: ${proposal.teammateIubIds.join(", ")}`
                           : ""}

@@ -15,6 +15,7 @@ import { useDemoStore } from "@/lib/data/use-demo-store";
 import { mapUserError } from "@/lib/errors/user-messages";
 import type { SessionUser } from "@/lib/types/domain";
 import { cn } from "@/lib/utils";
+import { validateGitHubUrl, validateLinkedInUrl } from "@/lib/validators/url";
 
 const SEMESTER_OPTIONS = Array.from({ length: 12 }, (_, idx) => {
   const num = idx + 1;
@@ -65,8 +66,15 @@ export function OnboardingClient({
     existingProfile?.completedCourses ??
       (isDemoMode ? ["CSE 203", "CSE 317", "CSE 425"] : [])
   );
+  const [cvUrl, setCvUrl] = useState(existingProfile?.cvUrl ?? "");
+  const [githubUrl, setGithubUrl] = useState(existingProfile?.githubUrl ?? "");
+  const [linkedinUrl, setLinkedinUrl] = useState(
+    existingProfile?.linkedinUrl ?? ""
+  );
   const [touchedCgpa, setTouchedCgpa] = useState(false);
   const [touchedSkills, setTouchedSkills] = useState(false);
+  const [touchedGithub, setTouchedGithub] = useState(false);
+  const [touchedLinkedin, setTouchedLinkedin] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -87,6 +95,22 @@ export function OnboardingClient({
       ? "Choose at least one skill so postings can calculate your eligibility match."
       : undefined;
 
+  const githubError =
+    touchedGithub && githubUrl.trim()
+      ? (() => {
+          const check = validateGitHubUrl(githubUrl);
+          return check.ok ? undefined : check.message;
+        })()
+      : undefined;
+
+  const linkedinError =
+    touchedLinkedin && linkedinUrl.trim()
+      ? (() => {
+          const check = validateLinkedInUrl(linkedinUrl);
+          return check.ok ? undefined : check.message;
+        })()
+      : undefined;
+
   function toggleCourse(code: string) {
     setSelectedCourses((prev) =>
       prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]
@@ -97,6 +121,8 @@ export function OnboardingClient({
     event.preventDefault();
     setTouchedCgpa(true);
     setTouchedSkills(true);
+    setTouchedGithub(true);
+    setTouchedLinkedin(true);
     setSubmitError(null);
 
     if (cgpaInvalid) {
@@ -105,6 +131,16 @@ export function OnboardingClient({
     }
 
     if (selectedSkillIds.length === 0) {
+      return;
+    }
+
+    const githubCheck = githubUrl.trim()
+      ? validateGitHubUrl(githubUrl)
+      : { ok: true as const, url: undefined };
+    const linkedinCheck = linkedinUrl.trim()
+      ? validateLinkedInUrl(linkedinUrl)
+      : { ok: true as const, url: undefined };
+    if (!githubCheck.ok || !linkedinCheck.ok) {
       return;
     }
 
@@ -117,6 +153,9 @@ export function OnboardingClient({
         skillIds: selectedSkillIds,
         completedCourses: selectedCourses,
         researchInterests: existingProfile?.researchInterests ?? [],
+        cvUrl: cvUrl.trim() || undefined,
+        githubUrl: githubCheck.url,
+        linkedinUrl: linkedinCheck.url,
       };
 
       if (!isDemoMode) {
@@ -152,7 +191,6 @@ export function OnboardingClient({
         variant: "success",
       });
       router.push("/student");
-      router.refresh();
     } catch (error) {
       const mapped = mapUserError(error);
       setSubmitError(`${mapped.title} ${mapped.action}`);
@@ -173,22 +211,22 @@ export function OnboardingClient({
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="rb-card space-y-6 p-6 sm:p-8">
-        {/* Verified locked IUB ID block */}
+        {/* Verified locked Student ID block */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-subtle)] p-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <Lock className="size-4 text-[var(--accent-primary)]" strokeWidth={1.75} aria-hidden="true" />
               <span className="text-xs font-semibold text-[var(--ink-secondary)]">
-                Auto-extracted IUB Student ID
+                Auto-extracted Student ID
               </span>
               <InlineHelpPopover
-                title="Why your IUB ID is locked"
+                title="Why your ID is locked"
                 body="Numeric @iub.edu.bd Google accounts verify your 7-digit student ID directly from institutional sign-in so faculty can trust application records."
               />
             </div>
             <p className="font-mono-id text-lg font-semibold text-[var(--ink-primary)]">
               {!isDemoMode && sessionUser
-                ? sessionUser.iubId ?? "Verified IUB"
+                ? sessionUser.iubId ?? "Verified"
                 : "2111471"}{" "}
               <span className="text-xs font-normal text-[var(--ink-muted)]">
                 (
@@ -308,6 +346,97 @@ export function OnboardingClient({
             })}
           </div>
         </fieldset>
+
+        {/* Optional CV, GitHub, and LinkedIn */}
+        <div className="space-y-4 border-t border-[var(--border-default)] pt-5">
+          <div className="space-y-0.5">
+            <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
+              CV &amp; portfolio links (optional)
+            </h2>
+            <p className="text-xs text-[var(--ink-secondary)]">
+              Share your resume/CV, GitHub, or LinkedIn now, or add them later from your Profile page.
+            </p>
+          </div>
+
+          <div className="grid gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="onboarding-cv-url"
+                className="text-sm font-medium text-[var(--ink-primary)]"
+              >
+                CV / Resume link (optional)
+              </label>
+              <input
+                id="onboarding-cv-url"
+                type="text"
+                value={cvUrl}
+                onChange={(e) => setCvUrl(e.target.value)}
+                placeholder="https://drive.google.com/file/d/.../view"
+                className="min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="onboarding-github-url"
+                  className="text-sm font-medium text-[var(--ink-primary)]"
+                >
+                  GitHub profile (optional)
+                </label>
+                <input
+                  id="onboarding-github-url"
+                  type="url"
+                  value={githubUrl}
+                  onChange={(e) => setGithubUrl(e.target.value)}
+                  onBlur={() => setTouchedGithub(true)}
+                  placeholder="https://github.com/username"
+                  aria-invalid={Boolean(githubError)}
+                  aria-describedby={githubError ? "onboarding-github-error" : undefined}
+                  className="min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                />
+                {githubError ? (
+                  <p
+                    id="onboarding-github-error"
+                    role="alert"
+                    className="text-xs text-[var(--status-danger-fg)]"
+                  >
+                    {githubError}
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="onboarding-linkedin-url"
+                  className="text-sm font-medium text-[var(--ink-primary)]"
+                >
+                  LinkedIn profile (optional)
+                </label>
+                <input
+                  id="onboarding-linkedin-url"
+                  type="url"
+                  value={linkedinUrl}
+                  onChange={(e) => setLinkedinUrl(e.target.value)}
+                  onBlur={() => setTouchedLinkedin(true)}
+                  placeholder="https://linkedin.com/in/username"
+                  aria-invalid={Boolean(linkedinError)}
+                  aria-describedby={linkedinError ? "onboarding-linkedin-error" : undefined}
+                  className="min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                />
+                {linkedinError ? (
+                  <p
+                    id="onboarding-linkedin-error"
+                    role="alert"
+                    className="text-xs text-[var(--status-danger-fg)]"
+                  >
+                    {linkedinError}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </div>
 
         {submitError ? (
           <div

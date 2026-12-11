@@ -416,7 +416,7 @@ export function ApplyProjectClient({ postingId }: ApplyProjectClientProps) {
                 </p>
               </div>
               <div>
-                <span className="text-[var(--ink-muted)]">IUB ID</span>
+                <span className="text-[var(--ink-muted)]">ID</span>
                 <p className="font-mono-id mt-0.5 font-medium text-[var(--ink-primary)]">
                   {profile?.iubId ?? user?.iubId ?? sessionUser?.iubId ?? "Pending"}
                 </p>

@@ -45,6 +45,26 @@ export async function dispatchNotificationAndEmail(
     return { notificationId, emailDeliveredVia: "skipped" };
   }
 
+  // In Pilot Mode (demoSessionId === null), fire Resend email asynchronously so
+  // external HTTP delivery never stalls database transactions or UI mutations.
+  if (input.demoSessionId === null) {
+    void sendTransactionalEmail(
+      {
+        toEmail: input.email.toEmail,
+        toName: input.email.toName,
+        subject: input.email.subject,
+        paragraphs: input.email.paragraphs,
+        deepLinkUrl: input.actionUrl,
+        triggeredByEvent: input.email.triggeredByEvent,
+        demoSessionId: null,
+      },
+      { db }
+    ).catch((err) => {
+      console.error("[ResearchBridge] Resend background delivery failed:", err);
+    });
+    return { notificationId, emailDeliveredVia: "resend" };
+  }
+
   const emailResult = await sendTransactionalEmail(
     {
       toEmail: input.email.toEmail,

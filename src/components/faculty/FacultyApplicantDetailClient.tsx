@@ -116,18 +116,32 @@ export function FacultyApplicantDetailClient({
     (id) => skillLabelMap.get(id) ?? id
   );
 
-  const safeLinks = [
-    { label: "Application portfolio link", raw: app.portfolioUrl },
-    { label: "GitHub profile", raw: profile.githubUrl },
-    { label: "LinkedIn profile", raw: profile.linkedinUrl },
-    { label: "CV / Resume", raw: profile.cvUrl },
+  const externalLinks = [
+    { label: "Application portfolio link", raw: app.portfolioUrl, isCv: false },
+    { label: "GitHub profile", raw: profile.githubUrl, isCv: false },
+    { label: "LinkedIn profile", raw: profile.linkedinUrl, isCv: false },
+    { label: "CV / Resume", raw: profile.cvUrl, isCv: true },
   ]
-    .map((entry) => {
-      if (!entry.raw?.trim()) return null;
-      const checked = validateSafeHttpsUrl(entry.raw);
-      return checked.ok ? { label: entry.label, url: checked.url } : null;
-    })
-    .filter((item): item is { label: string; url: string } => item !== null);
+    .map(
+      (
+        entry
+      ): { label: string; url: string | null; text: string | null } | null => {
+        const trimmed = entry.raw?.trim();
+        if (!trimmed) return null;
+        const checked = validateSafeHttpsUrl(trimmed);
+        if (checked.ok) {
+          return { label: entry.label, url: checked.url, text: null };
+        }
+        if (entry.isCv) {
+          return { label: entry.label, url: null, text: trimmed };
+        }
+        return null;
+      }
+    )
+    .filter(
+      (item): item is { label: string; url: string | null; text: string | null } =>
+        item !== null
+    );
 
   function toggleChecklist(id: string) {
     setCheckedIds((prev) =>
@@ -242,7 +256,7 @@ export function FacultyApplicantDetailClient({
               ) : null}
             </div>
             <p className="font-mono-id text-xs text-[var(--ink-secondary)]">
-              IUB ID {app.studentIubId} · CGPA {app.studentCgpa.toFixed(2)} · Semester{" "}
+              ID {app.studentIubId} · CGPA {app.studentCgpa.toFixed(2)} · Semester{" "}
               {app.studentSemester} · Applied {formatShortDate(app.createdAt)}
             </p>
             <p className="text-sm text-[var(--ink-secondary)]">
@@ -352,23 +366,30 @@ export function FacultyApplicantDetailClient({
               <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--ink-muted)]">
                 External links
               </h3>
-              {safeLinks.length === 0 ? (
+              {externalLinks.length === 0 ? (
                 <p className="mt-1 text-sm text-[var(--ink-secondary)]">
                   No external links attached.
                 </p>
               ) : (
                 <ul className="mt-2 flex flex-wrap gap-2">
-                  {safeLinks.map((item) => (
+                  {externalLinks.map((item) => (
                     <li key={item.label}>
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[44px] md:min-h-[36px] items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-3 text-sm font-medium text-[var(--accent-primary)] hover:border-[var(--border-strong)] hover:underline"
-                      >
-                        <span>{item.label}</span>
-                        <ExternalLink className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-                      </a>
+                      {item.url ? (
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[44px] md:min-h-[36px] items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-3 text-sm font-medium text-[var(--accent-primary)] hover:border-[var(--border-strong)] hover:underline"
+                        >
+                          <span>{item.label}</span>
+                          <ExternalLink className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <span className="inline-flex min-h-[44px] md:min-h-[36px] items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-3 text-sm text-[var(--ink-primary)]">
+                          <span className="font-medium">{item.label}:</span>
+                          <span>{item.text}</span>
+                        </span>
+                      )}
                     </li>
                   ))}
                 </ul>

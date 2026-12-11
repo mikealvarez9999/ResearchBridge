@@ -122,7 +122,7 @@ export function StudentDashboardClient() {
 
   const readinessItems = [
     {
-      label: "Verified IUB Student ID",
+      label: "Verified Student ID",
       done: Boolean(profile?.iubId),
       detail: profile?.iubId ?? "Pending",
     },
@@ -192,8 +192,8 @@ export function StudentDashboardClient() {
         subtitle="Review your offered supervision meeting, check transparent criteria matches across open postings, and keep your research channel current."
         metaLine={
           profile
-            ? `IUB ID ${profile.iubId} · Semester ${profile.semesterNumber} · CGPA ${profile.cgpa.toFixed(2)} · ${profile.hoursPerWeek} hrs/week available`
-            : `IUB ID ${user?.iubId ?? sessionUser?.iubId ?? "Verified"} · Complete your academic profile`
+            ? `ID ${profile.iubId} · Semester ${profile.semesterNumber} · CGPA ${profile.cgpa.toFixed(2)} · ${profile.hoursPerWeek} hrs/week available`
+            : `ID ${user?.iubId ?? sessionUser?.iubId ?? "Verified"} · Complete your academic profile`
         }
         actions={
           <div className="flex flex-wrap items-center gap-2">

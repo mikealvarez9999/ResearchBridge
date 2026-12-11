@@ -53,3 +53,77 @@ export function validateSafeHttpsUrl(raw: string): SafeHttpsUrlResult {
     host: parsed.hostname,
   };
 }
+
+function normalizeUrlCandidate(raw: string): { ok: true; parsed: URL } | { ok: false } {
+  const trimmed = raw.trim();
+  if (!trimmed) return { ok: false };
+  const hasScheme = /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(trimmed);
+  const candidate = hasScheme ? trimmed : `https://${trimmed}`;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return { ok: false };
+    }
+    if (parsed.username || parsed.password || !parsed.hostname) {
+      return { ok: false };
+    }
+    return { ok: true, parsed };
+  } catch {
+    return { ok: false };
+  }
+}
+
+/**
+ * Validates that a link points to GitHub (`github.com` / `www.github.com` / `gist.github.com`).
+ */
+export function validateGitHubUrl(raw: string): SafeHttpsUrlResult {
+  const res = normalizeUrlCandidate(raw);
+  if (!res.ok) {
+    return {
+      ok: false,
+      message: "Enter a GitHub link (for example, https://github.com/username).",
+    };
+  }
+  const host = res.parsed.hostname.toLowerCase();
+  const isGitHubHost =
+    host === "github.com" || host === "www.github.com" || host === "gist.github.com";
+  const hasPath = res.parsed.pathname.replace(/\//g, "").length > 0;
+  if (!isGitHubHost || !hasPath) {
+    return {
+      ok: false,
+      message: "Enter a valid GitHub link (for example, https://github.com/username).",
+    };
+  }
+  return {
+    ok: true,
+    url: `https://${res.parsed.host}${res.parsed.pathname}${res.parsed.search}`,
+    host,
+  };
+}
+
+/**
+ * Validates that a link points to LinkedIn (`linkedin.com` or `*.linkedin.com`).
+ */
+export function validateLinkedInUrl(raw: string): SafeHttpsUrlResult {
+  const res = normalizeUrlCandidate(raw);
+  if (!res.ok) {
+    return {
+      ok: false,
+      message: "Enter a LinkedIn link (for example, https://linkedin.com/in/username).",
+    };
+  }
+  const host = res.parsed.hostname.toLowerCase();
+  const isLinkedInHost = host === "linkedin.com" || host.endsWith(".linkedin.com");
+  const hasPath = res.parsed.pathname.replace(/\//g, "").length > 0;
+  if (!isLinkedInHost || !hasPath) {
+    return {
+      ok: false,
+      message: "Enter a valid LinkedIn link (for example, https://linkedin.com/in/username).",
+    };
+  }
+  return {
+    ok: true,
+    url: `https://${res.parsed.host}${res.parsed.pathname}${res.parsed.search}`,
+    host,
+  };
+}

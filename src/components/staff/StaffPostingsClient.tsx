@@ -9,7 +9,6 @@ import { StatusTabs, type StatusTabItem } from "@/components/patterns/StatusTabs
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import {
-  formatFundingTypeLabel,
   formatPostingTypeLabel,
   formatShortDate,
 } from "@/lib/format";
@@ -49,7 +48,6 @@ function StaffPostingRow({ posting }: { posting: Posting }) {
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--ink-secondary)]">
           <span>{formatPostingTypeLabel(posting.type)}</span>
-          <span>{formatFundingTypeLabel(posting.fundingType)}</span>
           <span>
             {posting.filledCount} / {posting.openings} filled
           </span>

@@ -42,6 +42,7 @@ export interface PortalShellClientProps {
 
 function resolvePortalPageTitle(pathname: string, fallback: string): string {
   if (pathname === "/student/browse") return "Browse projects";
+  if (pathname === "/student/deadlines") return "Deadlines";
   if (pathname === "/student/profile") return "Profile & setup";
   if (pathname === "/student/applications") return "My applications";
   if (pathname === "/student/channels") return "Communication channels";
@@ -204,7 +205,7 @@ function PortalShellInner({
           id: "student-deadlines",
           label: "Deadlines",
           shortLabel: "Dates",
-          href: "/student#upcoming-deadlines",
+          href: "/student/deadlines",
           icon: <Clock className="size-4" strokeWidth={1.75} />,
         },
         {
@@ -354,7 +355,7 @@ function PortalShellInner({
   const userSubtitle =
     role === "student"
       ? displayIubId
-        ? `IUB ID ${displayIubId} · CSE`
+        ? `ID ${displayIubId} · CSE`
         : "CSE Student"
       : role === "faculty"
         ? !isDemoMode && sessionUser

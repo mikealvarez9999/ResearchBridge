@@ -4,6 +4,8 @@ import { FilterableList } from "@/components/patterns/FilterableList";
 import { PostingCard } from "@/components/patterns/PostingCard";
 import { ApplyProjectClient } from "@/components/student/ApplyProjectClient";
 import { StudentApplicationsClient } from "@/components/student/StudentApplicationsClient";
+import { StudentBrowseClient } from "@/components/student/StudentBrowseClient";
+import { StudentProposalsClient } from "@/components/student/StudentProposalsClient";
 import { createDemoStoreRepository } from "@/lib/data/demo-store";
 import { evaluateEligibility } from "@/lib/eligibility/evaluate";
 import type { Posting } from "@/lib/types/domain";
@@ -266,5 +268,38 @@ describe("StudentApplicationsClient", () => {
         /Strong PyTorch background and clear clinical framing/i
       )
     ).toBeInTheDocument();
+  });
+});
+
+describe("StudentProposalsClient & StudentBrowseClient UX regressions", () => {
+  beforeEach(async () => {
+    await createDemoStoreRepository().resetDemoData();
+  });
+
+  it("does not render the Propose an idea empty-state card inside empty filter tabs", () => {
+    render(<StudentProposalsClient />);
+
+    // Header still exposes one "Propose an idea" link; empty filter tabs must not duplicate it as an empty-state card.
+    for (const tabLabel of [/Meetings/i, /Accepted/i, /Declined/i]) {
+      const tab = screen.getByRole("tab", { name: tabLabel });
+      fireEvent.click(tab);
+      expect(tab).toHaveAttribute("aria-selected", "true");
+      expect(
+        screen.queryByText(/No idea proposals yet/i)
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getAllByRole("link", { name: /Propose an idea/i })
+      ).toHaveLength(1);
+    }
+  });
+
+  it("omits funding metadata and funding filters from PostingCard and StudentBrowseClient", () => {
+    render(<StudentBrowseClient />);
+
+    expect(screen.queryByText(/Funding/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Paid stipend/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/Course credit \/ unpaid/i)
+    ).not.toBeInTheDocument();
   });
 });

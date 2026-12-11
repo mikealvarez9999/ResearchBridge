@@ -12,7 +12,6 @@ import {
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { EligibilityResult } from "@/lib/eligibility/evaluate";
 import {
-  formatFundingTypeLabel,
   formatPostingTypeLabel,
   formatProjectStageLabel,
   formatShortDate,
@@ -115,14 +114,8 @@ export function PostingCard({
         {posting.description}
       </p>
 
-      {/* Funding, duration, weekly hours, deadline */}
+      {/* Duration, weekly hours, deadline */}
       <dl className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-xs">
-        <div className="flex items-center gap-1.5">
-          <dt className="text-[var(--ink-muted)]">Funding:</dt>
-          <dd className="font-medium text-[var(--ink-primary)]">
-            {formatFundingTypeLabel(posting.fundingType)}
-          </dd>
-        </div>
         <div className="flex items-center gap-1.5">
           <dt className="text-[var(--ink-muted)]">Duration:</dt>
           <dd className="font-medium text-[var(--ink-primary)]">{posting.duration}</dd>

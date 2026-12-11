@@ -84,12 +84,6 @@ const PROJECT_STAGE_OPTIONS: SelectOption[] = [
   { id: "writing", label: "Writing & defense" },
 ];
 
-const FUNDING_OPTIONS: SelectOption[] = [
-  { id: "unpaid_credit", label: "Course credit / unpaid" },
-  { id: "paid", label: "Paid stipend" },
-  { id: "volunteer", label: "Volunteer" },
-];
-
 const PROXY_CHANNEL_OPTIONS: SelectOption[] = [
   { id: "email", label: "Email request" },
   { id: "in_person", label: "In-person office request" },
@@ -158,7 +152,7 @@ export function PostingEditorForm({
   const [duration, setDuration] = useState(
     initialData?.duration ?? "6 to 8 months"
   );
-  const [fundingType, setFundingType] = useState<FundingType>(
+  const [fundingType] = useState<FundingType>(
     initialData?.fundingType ?? "unpaid_credit"
   );
   const [authorshipPlan, setAuthorshipPlan] = useState(
@@ -361,7 +355,6 @@ export function PostingEditorForm({
     }
     if (patch.duration) setDuration(patch.duration);
     if (patch.applyBy) setApplyBy(patch.applyBy);
-    if (patch.fundingType) setFundingType(patch.fundingType);
     if (patch.authorshipPlan) setAuthorshipPlan(patch.authorshipPlan);
 
     setCircularPdf(file);
@@ -717,8 +710,8 @@ export function PostingEditorForm({
             ) : null}
           </div>
 
-          {/* Type, Stage, Funding */}
-          <div className="grid gap-4 sm:grid-cols-3">
+          {/* Type and Stage */}
+          <div className="grid gap-4 sm:grid-cols-2">
             <AppSelect
               label="Project type"
               options={POSTING_TYPE_OPTIONS}
@@ -731,13 +724,6 @@ export function PostingEditorForm({
               options={PROJECT_STAGE_OPTIONS}
               value={stage}
               onChange={(val) => setStage(val as ProjectStage)}
-              isRequired
-            />
-            <AppSelect
-              label="Funding / credit"
-              options={FUNDING_OPTIONS}
-              value={fundingType}
-              onChange={(val) => setFundingType(val as FundingType)}
               isRequired
             />
           </div>
@@ -1112,7 +1098,7 @@ export function PostingEditorForm({
                     Mandatory review required before publishing AI-imported circular
                   </p>
                   <p className="leading-relaxed">
-                    Verify all extracted dates, skills, courses, and funding notes against the original circular PDF.
+                    Verify all extracted dates, skills, and courses against the original circular PDF.
                     {notFoundSummary.length > 0
                       ? ` Note: ${notFoundSummary.join(", ")} not found in circular.`
                       : ""}

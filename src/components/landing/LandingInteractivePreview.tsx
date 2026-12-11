@@ -260,7 +260,7 @@ export function LandingInteractivePreview() {
                   Live availability controls
                 </div>
                 <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
-                  Toggle whether you are accepting new applicants or student idea proposals anytime, and onboard ongoing research students via 7-digit IUB ID.
+                  Toggle whether you are accepting new applicants or student idea proposals anytime, and onboard ongoing research students via 7-digit ID.
                 </p>
                 <div className="flex items-center gap-2 text-xs font-medium text-[var(--ink-muted)]">
                   <MessageSquare className="size-4" strokeWidth={1.75} aria-hidden="true" />

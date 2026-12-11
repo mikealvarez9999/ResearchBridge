@@ -24,7 +24,7 @@ import {
   type StudentProfileInput,
   validateStudentProfile,
 } from "@/lib/validators/profile";
-import { validateSafeHttpsUrl } from "@/lib/validators/url";
+import { validateGitHubUrl, validateLinkedInUrl } from "@/lib/validators/url";
 
 const SEMESTER_OPTIONS = Array.from({ length: 16 }, (_, idx) => {
   const num = idx + 1;
@@ -132,13 +132,20 @@ function StudentProfileForm() {
     if (!touchedFields[key]) return undefined;
     const trimmed = value.trim();
     if (!trimmed) return undefined;
-    const check = validateSafeHttpsUrl(trimmed);
-    return check.ok ? undefined : check.message;
+    if (key === "githubUrl") {
+      const check = validateGitHubUrl(trimmed);
+      return check.ok ? undefined : check.message;
+    }
+    if (key === "linkedinUrl") {
+      const check = validateLinkedInUrl(trimmed);
+      return check.ok ? undefined : check.message;
+    }
+    return undefined;
   }
 
   const githubError = getLinkError("githubUrl", githubUrl);
   const linkedinError = getLinkError("linkedinUrl", linkedinUrl);
-  const cvError = getLinkError("cvUrl", cvUrl);
+  const cvError = undefined;
 
   const skillsError =
     fieldErrors.skillIds ??
@@ -158,7 +165,6 @@ function StudentProfileForm() {
       bio.trim().length > 0 && researchInterests.length >= 1;
     const hasCvAndLinks =
       Boolean(cvUrl.trim()) &&
-      validateSafeHttpsUrl(cvUrl).ok &&
       (Boolean(githubUrl.trim()) || Boolean(linkedinUrl.trim()));
 
     return [
@@ -187,8 +193,8 @@ function StudentProfileForm() {
       },
       {
         id: "links",
-        label: "CV & portfolio HTTPS links",
-        detail: hasCvAndLinks ? "Verified HTTPS links attached" : "Add CV & GitHub/LinkedIn",
+        label: "CV & portfolio links",
+        detail: hasCvAndLinks ? "Links attached" : "Add CV & GitHub/LinkedIn",
         done: hasCvAndLinks,
       },
     ];
@@ -325,21 +331,21 @@ function StudentProfileForm() {
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.65fr)_340px]">
         <form onSubmit={handleSubmit} noValidate className="rb-card space-y-6 p-5 sm:p-7">
-          {/* Locked 7-digit IUB ID */}
+          {/* Locked 7-digit Student ID */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-subtle)] p-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <Lock className="size-4 text-[var(--accent-primary)]" strokeWidth={1.75} aria-hidden="true" />
                 <span className="text-xs font-semibold text-[var(--ink-secondary)]">
-                  Verified IUB Student ID
+                  Verified Student ID
                 </span>
                 <InlineHelpPopover
-                  title="Why your IUB ID is locked"
+                  title="Why your ID is locked"
                   body="Your 7-digit student ID is extracted directly from your @iub.edu.bd institutional sign-in so faculty can trust application records."
                 />
               </div>
               <p className="font-mono-id text-lg font-semibold text-[var(--ink-primary)]">
-                {existingProfile?.iubId ?? user?.iubId ?? sessionUser?.iubId ?? "Verified IUB"}{" "}
+                {existingProfile?.iubId ?? user?.iubId ?? sessionUser?.iubId ?? "Verified"}{" "}
                 <span className="text-xs font-normal text-[var(--ink-muted)]">
                   ({user?.email ?? sessionUser?.email ?? ""})
                 </span>
@@ -577,7 +583,8 @@ function StudentProfileForm() {
                   {
                     id: "profile-cv-url",
                     key: "cvUrl" as const,
-                    label: "CV / Resume link (https://)",
+                    label: "CV / Resume link",
+                    type: "text" as const,
                     placeholder: "https://drive.google.com/file/d/.../view",
                     value: cvUrl,
                     setter: setCvUrl,
@@ -586,7 +593,8 @@ function StudentProfileForm() {
                   {
                     id: "profile-github-url",
                     key: "githubUrl" as const,
-                    label: "GitHub profile (https://)",
+                    label: "GitHub profile",
+                    type: "url" as const,
                     placeholder: "https://github.com/username",
                     value: githubUrl,
                     setter: setGithubUrl,
@@ -595,7 +603,8 @@ function StudentProfileForm() {
                   {
                     id: "profile-linkedin-url",
                     key: "linkedinUrl" as const,
-                    label: "LinkedIn profile (https://)",
+                    label: "LinkedIn profile",
+                    type: "url" as const,
                     placeholder: "https://linkedin.com/in/username",
                     value: linkedinUrl,
                     setter: setLinkedinUrl,
@@ -612,7 +621,7 @@ function StudentProfileForm() {
                   </label>
                   <input
                     id={field.id}
-                    type="url"
+                    type={field.type}
                     value={field.value}
                     onChange={(e) => field.setter(e.target.value)}
                     onBlur={() => markTouched(field.key)}

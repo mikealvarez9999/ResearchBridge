@@ -26,7 +26,6 @@ import { mapUserError } from "@/lib/errors/user-messages";
 import {
   formatFileSize,
   formatFullDate,
-  formatFundingTypeLabel,
   formatPostingTypeLabel,
   formatProjectStageLabel,
 } from "@/lib/format";
@@ -284,12 +283,6 @@ export function ProjectDetailsClient({ postingId }: ProjectDetailsClientProps) {
                 <dt className="text-xs text-[var(--ink-muted)]">Duration</dt>
                 <dd className="text-sm font-semibold text-[var(--ink-primary)]">
                   {posting.duration}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-[var(--ink-muted)]">Funding</dt>
-                <dd className="text-sm font-semibold text-[var(--ink-primary)]">
-                  {formatFundingTypeLabel(posting.fundingType)}
                 </dd>
               </div>
               <div>

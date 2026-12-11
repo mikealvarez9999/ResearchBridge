@@ -126,9 +126,9 @@ export function SignInClient({
     }
 
     setLoadingRole("google");
-    notifyToast("IUB Google account verified (Demo preview)", {
+    notifyToast("Google account verified (Demo preview)", {
       description:
-        "Auto-extracted 7-digit IUB ID 2111471 from 2111471@iub.edu.bd.",
+        "Auto-extracted 7-digit ID 2111471 from 2111471@iub.edu.bd.",
       variant: "success",
     });
     router.push("/onboarding");
@@ -183,7 +183,7 @@ export function SignInClient({
                 <strong className="font-semibold text-[var(--ink-primary)]">
                   Students:
                 </strong>{" "}
-                Your 7-digit IUB ID is read automatically from your numeric email (for example,{" "}
+                Your 7-digit ID is read automatically from your numeric email (for example,{" "}
                 <span className="font-mono-id">2111471@iub.edu.bd</span>) before a 1-minute profile setup.
               </span>
             </p>

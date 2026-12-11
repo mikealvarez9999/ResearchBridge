@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import iubCseRoster from "@/db/seed/iub-cse-roster.json";
 import {
   decodeAdminDemoToken,
+  decodeAdminDemoVerifiedToken,
   encodeAdminDemoToken,
+  encodeAdminDemoVerifiedToken,
   isAdminEmail,
   verifyDemoAdminSecret,
 } from "@/lib/auth/admin-demo";
@@ -40,6 +42,15 @@ describe("Admin-only Demo Sandbox & IUB CSE Faculty Roster", () => {
 
     const tampered = `${token.slice(0, -4)}xxxx`;
     expect(decodeAdminDemoToken(tampered)).toBeNull();
+  });
+
+  it("signs and verifies passphrase-verification tokens separately from account tokens", () => {
+    const verifiedToken = encodeAdminDemoVerifiedToken("owner@iub.edu.bd");
+    expect(decodeAdminDemoVerifiedToken(verifiedToken)).toMatchObject({
+      verified: true,
+      issuedBy: "owner@iub.edu.bd",
+    });
+    expect(decodeAdminDemoToken(verifiedToken)).toBeNull();
   });
 
   it("contains real IUB CSE faculty members in iub-cse-roster.json", () => {

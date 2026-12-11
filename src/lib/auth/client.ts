@@ -15,6 +15,7 @@ export async function signInWithIubGoogle(callbackURL: string = "/") {
     callbackURL,
     additionalParams: {
       hd: "iub.edu.bd",
+      prompt: "select_account",
     },
   });
 }

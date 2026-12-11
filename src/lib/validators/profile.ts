@@ -1,7 +1,11 @@
 import { z } from "zod";
-import { validateSafeHttpsUrl } from "@/lib/validators/url";
+import {
+  validateGitHubUrl,
+  validateLinkedInUrl,
+  type SafeHttpsUrlResult,
+} from "@/lib/validators/url";
 
-function optionalHttpsUrlSchema() {
+function optionalValidatedLinkSchema(validator: (raw: string) => SafeHttpsUrlResult) {
   return z
     .string()
     .optional()
@@ -10,7 +14,7 @@ function optionalHttpsUrlSchema() {
       const trimmed = raw.trim();
       if (!trimmed) return undefined;
 
-      const check = validateSafeHttpsUrl(trimmed);
+      const check = validator(trimmed);
       if (!check.ok) {
         ctx.addIssue({
           code: "custom",
@@ -19,6 +23,17 @@ function optionalHttpsUrlSchema() {
         return z.NEVER;
       }
       return check.url;
+    });
+}
+
+function optionalPlainTextLinkSchema() {
+  return z
+    .string()
+    .optional()
+    .transform((raw) => {
+      if (raw === undefined) return undefined;
+      const trimmed = raw.trim();
+      return trimmed || undefined;
     });
 }
 
@@ -52,9 +67,9 @@ export const studentProfileSchema = z.object({
     .array(z.string().trim().min(1))
     .min(1, "Choose at least one skill so postings can calculate your eligibility match."),
   completedCourses: z.array(z.string().trim().min(1)),
-  githubUrl: optionalHttpsUrlSchema(),
-  linkedinUrl: optionalHttpsUrlSchema(),
-  cvUrl: optionalHttpsUrlSchema(),
+  githubUrl: optionalValidatedLinkSchema(validateGitHubUrl),
+  linkedinUrl: optionalValidatedLinkSchema(validateLinkedInUrl),
+  cvUrl: optionalPlainTextLinkSchema(),
   emailNotificationsEnabled: z.boolean(),
 });
 

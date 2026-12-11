@@ -46,6 +46,8 @@ export function AppButton({
       className={cn(
         "min-h-[44px] md:min-h-[38px] gap-2 font-medium transition-colors duration-150",
         "rounded-[var(--radius-control)]",
+        variant === "outline" &&
+          "border border-[var(--border-strong)] bg-[var(--surface-card)] text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]",
         className
       )}
       {...rest}

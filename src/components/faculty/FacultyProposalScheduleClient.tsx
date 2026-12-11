@@ -224,7 +224,7 @@ export function FacultyProposalScheduleClient({
           />
         </div>
         <p className="font-mono-id text-xs text-[var(--ink-secondary)]">
-          Proposed by {proposal.studentName} · IUB ID {proposal.studentIubId}
+          Proposed by {proposal.studentName} · ID {proposal.studentIubId}
           {proposal.teammateIubIds.length > 0
             ? ` · Teammates: ${proposal.teammateIubIds.join(", ")}`
             : ""}
