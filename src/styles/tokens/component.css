@@ -55,6 +55,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --border-width-surface: 1px;
   --shadow-card: none;
   --shadow-elevated: 0 18px 44px -12px rgb(0 0 0 / 0.55);
@@ -144,6 +145,7 @@
   html {
     background-color: var(--surface-canvas);
     color: var(--ink-primary);
+    caret-color: var(--accent-primary);
     font-family: var(--font-sans), var(--font-bengali), system-ui, sans-serif;
   }
 
