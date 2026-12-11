@@ -7,8 +7,13 @@ import {
   scheduleProposalMeetingDraft,
   shortlistApplicationDraft,
 } from "@/lib/data/faculty-review";
+import {
+  addOngoingStudentDraft,
+  bindInvitedUserOnSignInDraft,
+} from "@/lib/data/ongoing-students";
 import type {
   AcceptApplicationOptions,
+  AddOngoingStudentInput,
   ClonedProposalDraft,
   ScheduleProposalInput,
   CreatePostingInput,
@@ -1315,6 +1320,25 @@ export class DemoStoreRepository implements ResearchBridgeRepository {
         links: ch.links.map((l) => ({ ...l })),
         messages: ch.messages.map((m) => ({ ...m })),
       }));
+  }
+
+  async addOngoingStudent(
+    input: AddOngoingStudentInput
+  ): Promise<ResearchChannel> {
+    return this.runReview((draft, nowIso) =>
+      addOngoingStudentDraft(draft, input, nowIso)
+    );
+  }
+
+  async bindInvitedUserOnSignIn(
+    email: string,
+    name?: string
+  ): Promise<UserProfile> {
+    let bound: UserProfile | undefined;
+    this.mutate((draft) => {
+      bound = bindInvitedUserOnSignInDraft(draft, email, name);
+    });
+    return bound!;
   }
 
   async listNotifications(userId: string): Promise<AppNotification[]> {

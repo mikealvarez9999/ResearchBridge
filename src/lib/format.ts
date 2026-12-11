@@ -77,6 +77,7 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   "application.submitted": "Application submitted",
   "application.withdrawn": "Application withdrawn",
   "application.accepted": "Application accepted",
+  "ongoing_student.added": "Ongoing student added",
   "ongoing_student.invited": "Ongoing student added",
   "staff.faculty_reminded": "Faculty reminder logged",
   "proposal.sent": "Idea proposal sent",
@@ -99,6 +100,8 @@ const EMAIL_EVENT_LABELS: Record<string, string> = {
   "proxy_posting.created": "Proxy posting copy",
   "application.submitted": "New application received",
   "application.accepted": "Application accepted",
+  "ongoing_student.added": "Ongoing research channel opened",
+  "ongoing_student.invited": "Ongoing research invite",
   "staff.faculty_reminded": "Faculty follow-up reminder",
 };
 

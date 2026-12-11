@@ -48,6 +48,10 @@ function resolvePortalPageTitle(pathname: string, fallback: string): string {
   if (/^\/faculty\/applicants\/[^/]+$/.test(pathname)) return "Applicant details";
   if (pathname === "/faculty/proposals") return "Student proposals";
   if (/^\/faculty\/proposals\/[^/]+\/schedule$/.test(pathname)) return "Schedule meeting";
+  if (pathname === "/faculty/students") return "Active students";
+  if (pathname === "/staff/post-for-faculty") return "Post for faculty";
+  if (pathname === "/staff/postings") return "Department postings";
+  if (pathname === "/staff/applicants") return "Waiting applicants";
   return fallback;
 }
 
@@ -201,7 +205,7 @@ export function PortalShellClient({
           id: "faculty-students",
           label: "Active students",
           shortLabel: "Students",
-          href: "/faculty#faculty-students",
+          href: "/faculty/students",
           icon: <Users className="size-4" strokeWidth={1.75} />,
           badgeCount: activeChannels,
         },
@@ -231,26 +235,33 @@ export function PortalShellClient({
         icon: <Home className="size-4" strokeWidth={1.75} />,
       },
       {
-        id: "staff-waiting",
-        label: "Waiting 5+ days",
-        shortLabel: "Waiting",
-        href: "/staff#staff-waiting",
-        icon: <Inbox className="size-4" strokeWidth={1.75} />,
-        badgeCount: overdueCount,
+        id: "staff-post-for-faculty",
+        label: "Post for faculty",
+        shortLabel: "Post proxy",
+        href: "/staff/post-for-faculty",
+        icon: <FilePlus2 className="size-4" strokeWidth={1.75} />,
       },
       {
         id: "staff-postings",
         label: "All postings",
         shortLabel: "Postings",
-        href: "/staff#staff-postings",
+        href: "/staff/postings",
         icon: <Briefcase className="size-4" strokeWidth={1.75} />,
+      },
+      {
+        id: "staff-waiting",
+        label: "Waiting 5+ days",
+        shortLabel: "Waiting",
+        href: "/staff/applicants",
+        icon: <Inbox className="size-4" strokeWidth={1.75} />,
+        badgeCount: overdueCount,
       },
       {
         id: "staff-faculty",
         label: "Faculty status",
         shortLabel: "Faculty",
         href: "/staff#staff-faculty",
-        icon: <FilePlus2 className="size-4" strokeWidth={1.75} />,
+        icon: <Users className="size-4" strokeWidth={1.75} />,
       },
     ];
   }, [role, snapshot.applications, snapshot.channels, snapshot.proposals, userId]);

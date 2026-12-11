@@ -140,6 +140,17 @@ export interface ScheduleProposalInput {
   message?: string;
 }
 
+export interface AddOngoingStudentInput {
+  actorId: string;
+  studentIdentifier: string;
+  studentName?: string;
+  projectTitle: string;
+  type: PostingType;
+  stage: ProjectStage;
+  startSemester: string;
+  notes?: string;
+}
+
 /**
  * Typed Repository Data & Action Contract.
  * Backed by DemoStoreRepository in Phases 1-3 and DrizzleRepository in Phase 4
@@ -245,11 +256,13 @@ export interface ResearchBridgeRepository {
     studentId: string
   ): Promise<ClonedProposalDraft>;
 
-  // Faculty-Student Communication Channels
+  // Faculty-Student Communication Channels & Ongoing Student Intake
   listChannels(filter?: {
     userId?: string;
     role?: UserRole;
   }): Promise<ResearchChannel[]>;
+  addOngoingStudent(input: AddOngoingStudentInput): Promise<ResearchChannel>;
+  bindInvitedUserOnSignIn(email: string, name?: string): Promise<UserProfile>;
 
   // Notifications, Audit & Demo Mail Inspector
   listNotifications(userId: string): Promise<AppNotification[]>;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   BellRing,
   CheckCircle2,
@@ -71,13 +72,13 @@ export function StaffDashboardClient() {
         subtitle="Publish postings on behalf of faculty, monitor applications waiting more than 5 days, and log reminders while keeping admissions decisions strictly with supervisors."
         metaLine={`${staffProfile?.designation ?? "Program Officer, Department of CSE"} · Room ${staffProfile?.officeRoom ?? "BC 5002"}`}
         actions={
-          <AppButton
-            variant="primary"
-            onPress={() => setProxyHintOpen(true)}
-            leftIcon={<FilePlus2 className="size-4" strokeWidth={1.75} />}
+          <Link
+            href="/staff/post-for-faculty"
+            className="inline-flex min-h-[44px] md:min-h-[38px] items-center gap-2 rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-4 text-sm font-semibold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
           >
+            <FilePlus2 className="size-4" strokeWidth={1.75} />
             Post for a faculty member
-          </AppButton>
+          </Link>
         }
       />
 
