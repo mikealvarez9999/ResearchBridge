@@ -40,6 +40,7 @@ export interface SkillCatalogItem {
 
 export interface CourseCatalogItem {
   code: string;
+  displayCode?: string;
   title: string;
 }
 

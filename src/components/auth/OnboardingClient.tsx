@@ -87,13 +87,6 @@ export function OnboardingClient({
       ? "Choose at least one skill so postings can calculate your eligibility match."
       : undefined;
 
-  const coreCourses = IUB_CSE_CORE_CREDITS_COURSES.filter(
-    (c) => !c.code.startsWith("CSE 4")
-  );
-  const upperCourses = IUB_CSE_CORE_CREDITS_COURSES.filter((c) =>
-    c.code.startsWith("CSE 4")
-  );
-
   function toggleCourse(code: string) {
     setSelectedCourses((prev) =>
       prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]
@@ -280,45 +273,40 @@ export function OnboardingClient({
             Completed IUB CSE courses (optional, improves prerequisite verification)
           </legend>
 
-          {[
-            { heading: "Core CSE & Math courses (100 to 300 level)", items: coreCourses },
-            { heading: "Core CSE courses (400 level)", items: upperCourses },
-          ].map((group) => (
-            <div key={group.heading} className="space-y-2">
-              <p className="text-xs font-semibold text-[var(--ink-muted)]">
-                {group.heading}
-              </p>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {group.items.map((course) => {
-                  const checked = selectedCourses.includes(course.code);
-                  return (
-                    <button
-                      key={course.code}
-                      type="button"
-                      aria-pressed={checked}
-                      onClick={() => toggleCourse(course.code)}
-                      className={cn(
-                        "flex min-h-[44px] items-center justify-between gap-2 rounded-[var(--radius-control)] border px-3 py-2 text-left text-xs font-medium transition-colors duration-150",
-                        checked
-                          ? "border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)]"
-                          : "border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
-                      )}
-                    >
-                      <span className="min-w-0">
-                        <span className="font-mono-id font-semibold text-[var(--ink-primary)]">
-                          {course.code}
-                        </span>{" "}
-                        <span>{course.title}</span>
-                      </span>
-                      {checked ? (
-                        <Check className="size-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-                      ) : null}
-                    </button>
-                  );
-                })}
-              </div>
+          <div className="space-y-2">
+            <p className="text-xs font-semibold text-[var(--ink-muted)]">
+              Core Courses
+            </p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {IUB_CSE_CORE_CREDITS_COURSES.map((course) => {
+                const checked = selectedCourses.includes(course.code);
+                return (
+                  <button
+                    key={course.code}
+                    type="button"
+                    aria-pressed={checked}
+                    onClick={() => toggleCourse(course.code)}
+                    className={cn(
+                      "flex min-h-[44px] items-center justify-between gap-2 rounded-[var(--radius-control)] border px-3 py-2 text-left text-xs font-medium transition-colors duration-150",
+                      checked
+                        ? "border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)]"
+                        : "border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+                    )}
+                  >
+                    <span className="min-w-0">
+                      <span className="font-mono-id font-semibold text-[var(--ink-primary)]">
+                        {course.displayCode ?? course.code}
+                      </span>{" "}
+                      <span>{course.title}</span>
+                    </span>
+                    {checked ? (
+                      <Check className="size-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                    ) : null}
+                  </button>
+                );
+              })}
             </div>
-          ))}
+          </div>
         </fieldset>
 
         {submitError ? (
