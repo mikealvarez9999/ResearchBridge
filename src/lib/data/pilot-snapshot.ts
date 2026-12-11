@@ -210,58 +210,58 @@ export async function loadDemoDbSnapshot(
   database: AppDatabase = getDb()
 ): Promise<DemoSessionSnapshot> {
   const repo = await getRepository(demoSessionId);
-  const [{ skills, courses }, facultyList] = await Promise.all([
-    loadCachedCatalog(repo),
-    repo.listFaculty(),
-  ]);
-  const [postings, applications] = await Promise.all([
-    repo.listPostings(),
-    repo.listApplications(),
-  ]);
-  const [proposals, channels] = await Promise.all([
+  const [{ skills, courses }, facultyList, postings, applications] =
+    await Promise.all([
+      loadCachedCatalog(repo),
+      repo.listFaculty(),
+      repo.listPostings(),
+      repo.listApplications(),
+    ]);
+  const [
+    proposals,
+    channels,
+    auditEvents,
+    demoEmails,
+    userRows,
+    profileRows,
+    notificationRows,
+  ] = await Promise.all([
     repo.listProposals(),
     repo.listChannels(),
-  ]);
-  const [auditEvents, demoEmails, userRows] = await Promise.all([
     repo.listAuditEvents(50),
     repo.listDemoEmails(),
     database.select().from(users).where(eq(users.demoSessionId, demoSessionId)),
-  ]);
-  const scopedStudentIds = userRows
-    .filter((u) => u.primaryRole === "student")
-    .map((u) => u.id);
-
-  const [profileRows, skillRows, courseRows] = await Promise.all([
     database
       .select()
       .from(studentProfiles)
       .where(eq(studentProfiles.demoSessionId, demoSessionId)),
-    scopedStudentIds.length > 0
-      ? database
-          .select()
-          .from(studentSkills)
-          .where(inArray(studentSkills.userId, scopedStudentIds))
-      : Promise.resolve([]),
-    scopedStudentIds.length > 0
-      ? database
-          .select()
-          .from(studentCourses)
-          .where(inArray(studentCourses.userId, scopedStudentIds))
-      : Promise.resolve([]),
-  ]);
-  const [savedRows, notificationRows] = await Promise.all([
-    scopedStudentIds.length > 0
-      ? database
-          .select()
-          .from(savedPostings)
-          .where(inArray(savedPostings.studentId, scopedStudentIds))
-      : Promise.resolve([]),
     database
       .select()
       .from(notifications)
       .where(eq(notifications.demoSessionId, demoSessionId))
       .orderBy(desc(notifications.createdAt)),
   ]);
+  const scopedStudentIds = userRows
+    .filter((u) => u.primaryRole === "student")
+    .map((u) => u.id);
+
+  const [skillRows, courseRows, savedRows] =
+    scopedStudentIds.length > 0
+      ? await Promise.all([
+          database
+            .select()
+            .from(studentSkills)
+            .where(inArray(studentSkills.userId, scopedStudentIds)),
+          database
+            .select()
+            .from(studentCourses)
+            .where(inArray(studentCourses.userId, scopedStudentIds)),
+          database
+            .select()
+            .from(savedPostings)
+            .where(inArray(savedPostings.studentId, scopedStudentIds)),
+        ])
+      : [[], [], []];
 
   const mappedUsers = userRows.map((row) => mapDbUserRow(row, demoSessionId));
 
