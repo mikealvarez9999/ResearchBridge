@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { AppButton } from "@/components/ui/AppButton";
 import { notifyToast } from "@/components/ui/ToastRegion";
+import { signInWithIubGoogle } from "@/lib/auth/client";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import type { UserRole } from "@/lib/types/domain";
 
@@ -49,7 +50,15 @@ const DEMO_CARDS: Array<{
   },
 ];
 
-export function SignInClient() {
+export interface SignInClientProps {
+  isDemoMode?: boolean;
+  isGoogleOAuthEnabled?: boolean;
+}
+
+export function SignInClient({
+  isDemoMode = true,
+  isGoogleOAuthEnabled = false,
+}: SignInClientProps) {
   const router = useRouter();
   const { repository } = useDemoStore();
   const [loadingRole, setLoadingRole] = useState<string | null>(null);
@@ -81,7 +90,39 @@ export function SignInClient() {
     }
   }
 
-  function handleGoogleOAuthDemo() {
+  async function handleGoogleSignIn() {
+    if (!isDemoMode && isGoogleOAuthEnabled) {
+      setLoadingRole("google");
+      try {
+        const result = await signInWithIubGoogle("/auth/redirect");
+        if (result?.error) {
+          setLoadingRole(null);
+          notifyToast("Could not start Google sign-in", {
+            description:
+              result.error.message ||
+              "Verify your @iub.edu.bd account and try again.",
+            variant: "danger",
+          });
+        }
+      } catch {
+        setLoadingRole(null);
+        notifyToast("Could not reach Google sign-in", {
+          description: "Please check your connection and try again.",
+          variant: "danger",
+        });
+      }
+      return;
+    }
+
+    if (!isDemoMode && !isGoogleOAuthEnabled) {
+      notifyToast("Google sign-in is not configured yet", {
+        description:
+          "Contact the CSE Office or system administrator to configure Google OAuth credentials.",
+        variant: "warning",
+      });
+      return;
+    }
+
     setLoadingRole("google");
     notifyToast("IUB Google account verified (Demo preview)", {
       description:
@@ -92,7 +133,13 @@ export function SignInClient() {
   }
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-8 px-5 py-12 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:py-16">
+    <div
+      className={
+        isDemoMode
+          ? "mx-auto grid max-w-5xl gap-8 px-5 py-12 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:py-16"
+          : "mx-auto max-w-lg px-5 py-12 sm:px-8 lg:py-16"
+      }
+    >
       {/* Primary IUB Google OAuth Panel */}
       <section className="rb-card flex flex-col justify-between gap-6 p-6 sm:p-8">
         <div className="space-y-4">
@@ -112,8 +159,10 @@ export function SignInClient() {
               variant="primary"
               size="lg"
               isLoading={loadingRole === "google"}
-              loadingLabel="Verifying @iub.edu.bd..."
-              onPress={handleGoogleOAuthDemo}
+              loadingLabel={
+                isDemoMode ? "Verifying @iub.edu.bd..." : "Redirecting to Google..."
+              }
+              onPress={handleGoogleSignIn}
               rightIcon={<ArrowRight className="size-4" strokeWidth={1.75} />}
               className="w-full justify-center"
             >
@@ -152,23 +201,26 @@ export function SignInClient() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-default)] pt-4 text-xs text-[var(--ink-muted)]">
-          <Link
-            href="/onboarding"
-            className="inline-flex min-h-[44px] items-center font-medium text-[var(--accent-primary)] hover:underline"
-          >
-            Preview student onboarding
-          </Link>
-          <Link
-            href="/pending-verification"
-            className="inline-flex min-h-[44px] items-center font-medium text-[var(--accent-primary)] hover:underline"
-          >
-            Preview pending verification
-          </Link>
-        </div>
+        {isDemoMode ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-default)] pt-4 text-xs text-[var(--ink-muted)]">
+            <Link
+              href="/onboarding"
+              className="inline-flex min-h-[44px] items-center font-medium text-[var(--accent-primary)] hover:underline"
+            >
+              Preview student onboarding
+            </Link>
+            <Link
+              href="/pending-verification"
+              className="inline-flex min-h-[44px] items-center font-medium text-[var(--accent-primary)] hover:underline"
+            >
+              Preview pending verification
+            </Link>
+          </div>
+        ) : null}
       </section>
 
       {/* Gated Demo Mode Quick-Login Panel */}
+      {isDemoMode ? (
       <section
         aria-labelledby="demo-quick-login-heading"
         className="flex flex-col justify-between gap-5 rounded-[var(--radius-card)] border border-[var(--border-default)] bg-[var(--surface-card)] p-6 sm:p-8"
@@ -232,6 +284,7 @@ export function SignInClient() {
           Changes made in Demo Mode stay inside your browser session and can be reset anytime from the Demo Mode toolbar.
         </p>
       </section>
+      ) : null}
     </div>
   );
 }
