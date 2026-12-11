@@ -82,7 +82,7 @@ export function FacultyApplicantsClient() {
         <div className="space-y-0.5">
           <Link
             href={`/faculty/applicants/${r.application.id}`}
-            className="font-medium text-[var(--ink-primary)] hover:text-[var(--accent-primary)] hover:underline"
+            className="inline-flex min-h-[44px] md:min-h-0 items-center font-medium text-[var(--ink-primary)] hover:text-[var(--accent-primary)] hover:underline"
           >
             {r.application.studentName}
           </Link>

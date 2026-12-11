@@ -370,7 +370,7 @@ export function FacultyProposalScheduleClient({
                         setMeetingType("online");
                         setLocationError(null);
                         if (!locationOrUrl.startsWith("http")) {
-                          setLocationOrUrl("https://meet.google.com/");
+                          setLocationOrUrl("");
                         }
                       }}
                       className={cn(

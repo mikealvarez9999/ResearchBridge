@@ -152,7 +152,9 @@ export function FacultyApplicantDetailClient({
     }
   }
 
-  async function runAccept(options: AcceptApplicationOptions): Promise<boolean> {
+  async function runAccept(
+    options: AcceptApplicationOptions
+  ): Promise<"accepted" | "needs_override" | "error"> {
     try {
       await repository.acceptApplication(app.id, facultyId, options);
       notifyToast(
@@ -164,16 +166,16 @@ export function FacultyApplicantDetailClient({
           variant: "success",
         }
       );
-      return true;
+      return "accepted";
     } catch (err) {
       const mapped = mapUserError(err);
       if (/openings/i.test(mapped.title) && !options.allowOverCapacity) {
         setPendingOverride({ ...options, allowOverCapacity: true });
         overCapacityDialog.open();
-        return false;
+        return "needs_override";
       }
       notifyToast(mapped.title, { description: mapped.action, variant: "danger" });
-      return false;
+      return "error";
     }
   }
 
@@ -188,16 +190,16 @@ export function FacultyApplicantDetailClient({
     }
     setIsExceptionalSubmitting(true);
     setExceptionalError(null);
-    const ok = await runAccept({
+    const result = await runAccept({
       enrolmentType: "exceptional",
       exceptionalReason: trimmed,
     });
     setIsExceptionalSubmitting(false);
-    if (ok) {
+    if (result === "accepted") {
       setExceptionalReason("");
       setExceptionalTouched(false);
       exceptionalModal.close();
-    } else if (pendingOverride) {
+    } else if (result === "needs_override") {
       exceptionalModal.close();
     }
   }
