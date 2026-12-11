@@ -167,10 +167,10 @@ export function AppTable<T extends { id: string }>({
                     : "text-sm"
                 )}
               >
-                <span className="text-xs font-medium text-[var(--ink-muted)]">
+                <span className="shrink-0 text-xs font-medium text-[var(--ink-muted)]">
                   {col.header}
                 </span>
-                <div className="text-right text-[var(--ink-primary)]">
+                <div className="min-w-0 text-right text-[var(--ink-primary)]">
                   {col.renderCell(row)}
                 </div>
               </div>

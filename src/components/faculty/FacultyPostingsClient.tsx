@@ -179,7 +179,7 @@ export function FacultyPostingsClient() {
             {row.circularPdf ? (
               <span className="inline-flex items-center gap-1 font-mono-id text-xs text-[var(--status-info-fg)]">
                 <FileText className="size-3" strokeWidth={1.75} aria-hidden="true" />
-                <span>{row.circularPdf.name}</span>
+                <span className="break-all">{row.circularPdf.name}</span>
               </span>
             ) : null}
           </div>

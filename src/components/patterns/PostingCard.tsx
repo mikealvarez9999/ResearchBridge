@@ -143,7 +143,7 @@ export function PostingCard({
       </dl>
 
       {/* Matched / Missing skills & circular PDF indicator */}
-      <div className="flex flex-wrap items-center gap-1.5" aria-label="Skill match indicators">
+      <div role="group" className="flex flex-wrap items-center gap-1.5" aria-label="Skill match indicators">
         {eligibility.matchedSkillLabels.map((label) => (
           <span
             key={`matched-${label}`}
