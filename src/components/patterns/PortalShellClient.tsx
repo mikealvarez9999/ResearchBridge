@@ -436,7 +436,19 @@ function PortalShellInner({
                   </p>
                   <div className="pt-1">
                     <Link
-                      href={notif.actionUrl}
+                      href={
+                        notif.actionUrl === "/student#active-channel"
+                          ? "/student/channels"
+                          : notif.actionUrl === "/student#meeting-offer"
+                            ? "/student/proposals"
+                            : notif.actionUrl === "/faculty#faculty-queue"
+                              ? notif.category === "proposals"
+                                ? "/faculty/proposals"
+                                : "/faculty/applicants"
+                              : notif.actionUrl === "/staff#staff-waiting"
+                                ? "/staff/applicants"
+                                : notif.actionUrl
+                      }
                       onClick={() => {
                         void repository.markNotificationRead(notif.id);
                         setNotificationsOpen(false);

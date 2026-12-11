@@ -31,12 +31,12 @@ const ORIGIN_BADGE_MAP: Record<
   ProjectOrigin,
   { status: CanonicalStatus; label: string }
 > = {
-  accepted_application: { status: "accepted", label: "Accepted Application" },
+  accepted_application: { status: "active", label: "Active" },
   exceptional_enrolment: {
     status: "exceptional",
     label: "Exceptional Enrolment",
   },
-  accepted_proposal: { status: "confirmed", label: "Accepted Proposal" },
+  accepted_proposal: { status: "confirmed", label: "From Proposal" },
   ongoing_research: { status: "ongoing", label: "Ongoing Research" },
 };
 
@@ -143,7 +143,7 @@ export function FacultyStudentsClient() {
       { id: "all", label: "All active", count: myChannels.length },
       {
         id: "accepted_application",
-        label: "Accepted Application",
+        label: "From Posting",
         count: myChannels.filter((c) => c.origin === "accepted_application")
           .length,
       },
@@ -155,7 +155,7 @@ export function FacultyStudentsClient() {
       },
       {
         id: "accepted_proposal",
-        label: "Accepted Proposal",
+        label: "From Proposal",
         count: myChannels.filter((c) => c.origin === "accepted_proposal")
           .length,
       },

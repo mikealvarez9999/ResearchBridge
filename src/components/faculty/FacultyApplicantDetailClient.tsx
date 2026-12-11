@@ -484,22 +484,30 @@ export function FacultyApplicantDetailClient({
                     </AppButton>
                   )}
 
-                  {app.status !== "shortlisted" ? (
-                    <AppButton
-                      variant="outline"
-                      isLoading={isShortlisting}
-                      loadingLabel="Shortlisting..."
-                      onPress={handleShortlist}
-                      leftIcon={<UserCheck className="size-4" strokeWidth={1.75} />}
-                      className="w-full justify-center"
-                    >
-                      Shortlist
-                    </AppButton>
-                  ) : (
-                    <p className="text-center text-xs font-medium text-[var(--ink-secondary)]">
-                      Already shortlisted
-                    </p>
-                  )}
+                  <AppButton
+                    variant="outline"
+                    isLoading={isShortlisting}
+                    loadingLabel="Shortlisting..."
+                    isDisabled={app.status === "shortlisted"}
+                    onPress={handleShortlist}
+                    leftIcon={
+                      app.status === "shortlisted" ? (
+                        <CheckCircle2
+                          className="size-4 text-[var(--status-success-fg)] transition-transform duration-300 scale-110"
+                          strokeWidth={2.25}
+                        />
+                      ) : (
+                        <UserCheck className="size-4" strokeWidth={1.75} />
+                      )
+                    }
+                    className={
+                      app.status === "shortlisted"
+                        ? "w-full justify-center border-[var(--status-success-border)] bg-[var(--status-success-bg)] text-[var(--status-success-fg)] transition-all duration-300 opacity-100"
+                        : "w-full justify-center transition-all duration-300"
+                    }
+                  >
+                    {app.status === "shortlisted" ? "Done" : "Shortlist"}
+                  </AppButton>
                 </div>
 
                 {/* 16px+ separation around destructive Decline action */}

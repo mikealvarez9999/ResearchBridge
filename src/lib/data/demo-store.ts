@@ -768,7 +768,7 @@ export class DemoStoreRepository implements ResearchBridgeRepository {
         category: "applications",
         title: `New application from ${student.name}`,
         body: `${student.name} (${profile.iubId}) applied for ${posting.title} (${eligibility.score}% match).`,
-        actionUrl: "/faculty#faculty-queue",
+        actionUrl: "/faculty/applicants",
         isRead: false,
         createdAt: nowIso,
       });
@@ -1111,7 +1111,7 @@ export class DemoStoreRepository implements ResearchBridgeRepository {
         category: "proposals",
         title: `New idea proposal from ${student.name}`,
         body: `"${proposal.title}" was sent privately to you (${trimmedAvailability}).`,
-        actionUrl: "/faculty#faculty-queue",
+        actionUrl: "/faculty/proposals",
         isRead: false,
         createdAt: nowIso,
       });
@@ -1231,7 +1231,7 @@ export class DemoStoreRepository implements ResearchBridgeRepository {
         category: "proposals",
         title: `Reschedule requested by ${target.studentName}`,
         body: `${target.studentName} asked for another time on "${target.title}": ${trimmedNote}`,
-        actionUrl: "/faculty#faculty-queue",
+        actionUrl: "/faculty/proposals",
         isRead: false,
         createdAt: nowIso,
       });

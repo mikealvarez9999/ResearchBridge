@@ -36,9 +36,31 @@ function formatCategoryLabel(category: NotificationCategory): string {
   }
 }
 
+const CATEGORY_BADGE_CLASSES: Record<NotificationCategory, string> = {
+  applications:
+    "border-[var(--status-info-border)] bg-[var(--status-info-bg)] text-[var(--status-info-fg)]",
+  proposals:
+    "border-[var(--accent-track-border)] bg-[var(--accent-track-bg)] text-[var(--accent-track-fg)]",
+  channels:
+    "border-[var(--status-success-border)] bg-[var(--status-success-bg)] text-[var(--status-success-fg)]",
+  postings:
+    "border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-[var(--status-warning-fg)]",
+};
+
 function resolveNotificationHref(notif: AppNotification): string {
   if (notif.actionUrl === "/student#active-channel") {
     return "/student/channels";
+  }
+  if (notif.actionUrl === "/student#meeting-offer") {
+    return "/student/proposals";
+  }
+  if (notif.actionUrl === "/faculty#faculty-queue") {
+    return notif.category === "proposals"
+      ? "/faculty/proposals"
+      : "/faculty/applicants";
+  }
+  if (notif.actionUrl === "/staff#staff-waiting") {
+    return "/staff/applicants";
   }
   return notif.actionUrl;
 }
@@ -211,7 +233,12 @@ export function NotificationsCenterClient() {
                             </span>
                           )}
 
-                          <span className="rounded-[var(--radius-pill)] border border-[var(--border-default)] bg-[var(--surface-card)] px-2.5 py-0.5 text-xs font-medium text-[var(--ink-secondary)]">
+                          <span
+                            className={cn(
+                              "rounded-[var(--radius-pill)] border px-2.5 py-0.5 text-xs font-semibold",
+                              CATEGORY_BADGE_CLASSES[notif.category]
+                            )}
+                          >
                             {formatCategoryLabel(notif.category)}
                           </span>
 

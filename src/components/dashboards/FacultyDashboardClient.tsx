@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
+  ArrowRight,
   Calendar,
   FilePlus2,
   FileText,
@@ -27,10 +28,12 @@ import { cn } from "@/lib/utils";
 function AvailabilityToggle({
   label,
   checked,
+  isPending = false,
   onToggle,
 }: {
   label: string;
   checked: boolean;
+  isPending?: boolean;
   onToggle: (next: boolean) => void;
 }) {
   return (
@@ -38,13 +41,17 @@ function AvailabilityToggle({
       type="button"
       role="switch"
       aria-checked={checked}
+      disabled={isPending}
       onClick={() => onToggle(!checked)}
-      className="inline-flex min-h-[44px] md:min-h-[36px] items-center gap-2.5 rounded-[var(--radius-control)] px-2 text-left text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)]"
+      className={cn(
+        "inline-flex min-h-[44px] md:min-h-[36px] items-center gap-2.5 rounded-[var(--radius-control)] px-2 text-left text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)]",
+        isPending && "cursor-wait opacity-75"
+      )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-150",
+          "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-200",
           checked
             ? "border-[var(--accent-primary)] bg-[var(--accent-primary)]"
             : "border-[var(--border-strong)] bg-[var(--surface-subtle)]"
@@ -52,7 +59,7 @@ function AvailabilityToggle({
       >
         <span
           className={cn(
-            "inline-block size-4 rounded-full transition-transform duration-150",
+            "inline-block size-4 rounded-full transition-transform duration-200",
             checked
               ? "translate-x-5.5 bg-[var(--accent-primary-fg)]"
               : "translate-x-1 bg-[var(--ink-muted)]"
@@ -72,8 +79,20 @@ export function FacultyDashboardClient() {
     useState<Application | null>(null);
   const [selectedProposal, setSelectedProposal] =
     useState<IdeaProposal | null>(null);
+  const [optimisticStudents, setOptimisticStudents] = useState<boolean | null>(
+    null
+  );
+  const [optimisticProposals, setOptimisticProposals] = useState<boolean | null>(
+    null
+  );
+  const [isUpdatingStudents, setIsUpdatingStudents] = useState(false);
+  const [isUpdatingProposals, setIsUpdatingProposals] = useState(false);
 
   const facultyProfile = snapshot.facultyProfiles[facultyId];
+  const acceptingStudents =
+    optimisticStudents ?? facultyProfile?.acceptingStudents ?? true;
+  const acceptingProposals =
+    optimisticProposals ?? facultyProfile?.acceptingProposals ?? true;
   const myPostings = snapshot.postings.filter((p) => p.facultyId === facultyId);
   const unreadApplicants = snapshot.applications.filter(
     (a) => a.facultyId === facultyId && a.status === "submitted"
@@ -86,6 +105,8 @@ export function FacultyDashboardClient() {
   const totalActionItems = unreadApplicants.length + incomingProposals.length;
 
   async function handleToggleAcceptingStudents(nextValue: boolean) {
+    setOptimisticStudents(nextValue);
+    setIsUpdatingStudents(true);
     try {
       await repository.updateFacultyAvailability(facultyId, {
         acceptingStudents: nextValue,
@@ -100,19 +121,22 @@ export function FacultyDashboardClient() {
           variant: "accent",
           undoLabel: "Undo",
           onUndo: () => {
-            void repository.updateFacultyAvailability(facultyId, {
-              acceptingStudents: !nextValue,
-            });
+            void handleToggleAcceptingStudents(!nextValue);
           },
         }
       );
     } catch (error) {
       const mapped = mapUserError(error);
       notifyToast(mapped.title, { description: mapped.action, variant: "danger" });
+    } finally {
+      setOptimisticStudents(null);
+      setIsUpdatingStudents(false);
     }
   }
 
   async function handleToggleAcceptingProposals(nextValue: boolean) {
+    setOptimisticProposals(nextValue);
+    setIsUpdatingProposals(true);
     try {
       await repository.updateFacultyAvailability(facultyId, {
         acceptingProposals: nextValue,
@@ -127,15 +151,16 @@ export function FacultyDashboardClient() {
           variant: "accent",
           undoLabel: "Undo",
           onUndo: () => {
-            void repository.updateFacultyAvailability(facultyId, {
-              acceptingProposals: !nextValue,
-            });
+            void handleToggleAcceptingProposals(!nextValue);
           },
         }
       );
     } catch (error) {
       const mapped = mapUserError(error);
       notifyToast(mapped.title, { description: mapped.action, variant: "danger" });
+    } finally {
+      setOptimisticProposals(null);
+      setIsUpdatingProposals(false);
     }
   }
 
@@ -150,12 +175,14 @@ export function FacultyDashboardClient() {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-card)] px-2.5 py-1.5">
             <AvailabilityToggle
               label="Accepting applicants"
-              checked={facultyProfile?.acceptingStudents ?? true}
+              checked={acceptingStudents}
+              isPending={isUpdatingStudents}
               onToggle={handleToggleAcceptingStudents}
             />
             <AvailabilityToggle
               label="Open to idea proposals"
-              checked={facultyProfile?.acceptingProposals ?? true}
+              checked={acceptingProposals}
+              isPending={isUpdatingProposals}
               onToggle={handleToggleAcceptingProposals}
             />
           </div>
@@ -197,7 +224,7 @@ export function FacultyDashboardClient() {
               },
               {
                 label: "Proposal inbox",
-                value: facultyProfile?.acceptingProposals ? "Open" : "Paused",
+                value: acceptingProposals ? "Open" : "Paused",
               },
             ]}
           />
@@ -532,13 +559,21 @@ export function FacultyDashboardClient() {
               </div>
             ) : null}
 
-            <div className="flex justify-end">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
               <AppButton
                 variant="outline"
                 onPress={() => setSelectedApplication(null)}
               >
                 Close preview
               </AppButton>
+              <Link
+                href={`/faculty/applicants/${selectedApplication.id}`}
+                onClick={() => setSelectedApplication(null)}
+                className="inline-flex min-h-[44px] md:min-h-[38px] items-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-4 text-sm font-semibold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
+              >
+                <span>Open full review</span>
+                <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              </Link>
             </div>
           </div>
         ) : null}
@@ -576,13 +611,21 @@ export function FacultyDashboardClient() {
                 {selectedProposal.availabilitySummary}
               </p>
             </div>
-            <div className="flex justify-end">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
               <AppButton
                 variant="outline"
                 onPress={() => setSelectedProposal(null)}
               >
                 Close preview
               </AppButton>
+              <Link
+                href="/faculty/proposals"
+                onClick={() => setSelectedProposal(null)}
+                className="inline-flex min-h-[44px] md:min-h-[38px] items-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-4 text-sm font-semibold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
+              >
+                <span>Open in proposals</span>
+                <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              </Link>
             </div>
           </div>
         ) : null}
