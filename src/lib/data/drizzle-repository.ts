@@ -404,25 +404,41 @@ export function createDrizzleRepository(
     return options.db ?? getDb();
   }
 
+  let seededPromise: Promise<void> | null = null;
+
   async function ensureSeeded(): Promise<void> {
     if (!demoSessionId) return;
-    const database = db();
-    const existing = await database
-      .select({ id: demoSessions.id })
-      .from(demoSessions)
-      .where(eq(demoSessions.id, demoSessionId))
-      .limit(1);
+    if (!seededPromise) {
+      seededPromise = (async () => {
+        const database = db();
+        const existing = await database
+          .select({
+            id: demoSessions.id,
+            lastActiveAt: demoSessions.lastActiveAt,
+          })
+          .from(demoSessions)
+          .where(eq(demoSessions.id, demoSessionId))
+          .limit(1);
 
-    if (existing[0]) {
-      await database
-        .update(demoSessions)
-        .set({ lastActiveAt: new Date() })
-        .where(eq(demoSessions.id, demoSessionId));
-      return;
+        if (existing[0]) {
+          const ageMs = Date.now() - existing[0].lastActiveAt.getTime();
+          if (ageMs > 5 * 60_000) {
+            await database
+              .update(demoSessions)
+              .set({ lastActiveAt: new Date() })
+              .where(eq(demoSessions.id, demoSessionId));
+          }
+          return;
+        }
+
+        await purgeExpiredDemoSessionsFromDb(database).catch(() => undefined);
+        await seedDemoSessionInDb(demoSessionId, database);
+      })().catch((err) => {
+        seededPromise = null;
+        throw err;
+      });
     }
-
-    await purgeExpiredDemoSessionsFromDb(database).catch(() => undefined);
-    await seedDemoSessionInDb(demoSessionId, database);
+    return seededPromise;
   }
 
   function mapUser(row: typeof users.$inferSelect): UserProfile {

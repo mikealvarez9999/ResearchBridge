@@ -1,6 +1,13 @@
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { getDb, type AppDatabase } from "@/db";
-import { users } from "@/db/schema";
+import {
+  notifications,
+  savedPostings,
+  studentCourses,
+  studentProfiles,
+  studentSkills,
+  users,
+} from "@/db/schema";
 import { ensurePilotCatalogAndRoster } from "@/db/seed/pilot-roster";
 import { getRepository } from "@/lib/data";
 import { demoScopedId, stripDemoScope } from "@/db/seed/demo-fixtures";
@@ -47,22 +54,12 @@ export async function loadPilotSnapshot(
   }
 
   const repo = await getRepository(undefined, sessionUser.id);
-  const [
-    skills,
-    courses,
-    facultyList,
-    postings,
-    applications,
-    proposals,
-    channels,
-    notifications,
-    savedPostingIds,
-    auditEvents,
-    staffProfile,
-  ] = await Promise.all([
+  const [skills, courses, facultyList] = await Promise.all([
     repo.listSkills(),
     repo.listCourses(),
     repo.listFaculty(),
+  ]);
+  const [postings, applications] = await Promise.all([
     repo.listPostings(
       sessionUser.role === "student" ? { status: "open" } : undefined
     ),
@@ -73,6 +70,8 @@ export async function loadPilotSnapshot(
           ? { facultyId: sessionUser.id }
           : undefined
     ),
+  ]);
+  const [proposals, channels] = await Promise.all([
     repo.listProposals(
       sessionUser.role === "student"
         ? { studentId: sessionUser.id }
@@ -81,17 +80,20 @@ export async function loadPilotSnapshot(
           : undefined
     ),
     repo.listChannels({ userId: sessionUser.id, role: sessionUser.role }),
-    repo.listNotifications(sessionUser.id),
-    sessionUser.role === "student"
-      ? repo.listSavedPostingIds(sessionUser.id)
-      : Promise.resolve([] as string[]),
-    sessionUser.role === "staff"
-      ? repo.listAuditEvents(50)
-      : Promise.resolve([]),
-    sessionUser.role === "staff"
-      ? repo.getStaffProfile(sessionUser.id)
-      : Promise.resolve(null),
   ]);
+  const [notifications, savedPostingIds, auditEvents, staffProfile] =
+    await Promise.all([
+      repo.listNotifications(sessionUser.id),
+      sessionUser.role === "student"
+        ? repo.listSavedPostingIds(sessionUser.id)
+        : Promise.resolve([] as string[]),
+      sessionUser.role === "staff"
+        ? repo.listAuditEvents(50)
+        : Promise.resolve([]),
+      sessionUser.role === "staff"
+        ? repo.getStaffProfile(sessionUser.id)
+        : Promise.resolve(null),
+    ]);
 
   const studentIdsToLoad = new Set<string>();
   if (sessionUser.role === "student") {
@@ -177,54 +179,96 @@ export async function loadDemoDbSnapshot(
   database: AppDatabase = getDb()
 ): Promise<DemoSessionSnapshot> {
   const repo = await getRepository(demoSessionId);
-  const [
-    skills,
-    courses,
-    facultyList,
-    postings,
-    applications,
-    proposals,
-    channels,
-    auditEvents,
-    demoEmails,
-  ] = await Promise.all([
+  const [skills, courses, facultyList] = await Promise.all([
     repo.listSkills(),
     repo.listCourses(),
     repo.listFaculty(),
+  ]);
+  const [postings, applications] = await Promise.all([
     repo.listPostings(),
     repo.listApplications(),
+  ]);
+  const [proposals, channels] = await Promise.all([
     repo.listProposals(),
     repo.listChannels(),
+  ]);
+  const [auditEvents, demoEmails, userRows] = await Promise.all([
     repo.listAuditEvents(50),
     repo.listDemoEmails(),
+    database.select().from(users).where(eq(users.demoSessionId, demoSessionId)),
   ]);
+  const scopedStudentIds = userRows
+    .filter((u) => u.primaryRole === "student")
+    .map((u) => u.id);
 
-  const userRows = await database
-    .select()
-    .from(users)
-    .where(eq(users.demoSessionId, demoSessionId));
+  const [profileRows, skillRows, courseRows] = await Promise.all([
+    database
+      .select()
+      .from(studentProfiles)
+      .where(eq(studentProfiles.demoSessionId, demoSessionId)),
+    scopedStudentIds.length > 0
+      ? database
+          .select()
+          .from(studentSkills)
+          .where(inArray(studentSkills.userId, scopedStudentIds))
+      : Promise.resolve([]),
+    scopedStudentIds.length > 0
+      ? database
+          .select()
+          .from(studentCourses)
+          .where(inArray(studentCourses.userId, scopedStudentIds))
+      : Promise.resolve([]),
+  ]);
+  const [savedRows, notificationRows] = await Promise.all([
+    scopedStudentIds.length > 0
+      ? database
+          .select()
+          .from(savedPostings)
+          .where(inArray(savedPostings.studentId, scopedStudentIds))
+      : Promise.resolve([]),
+    database
+      .select()
+      .from(notifications)
+      .where(eq(notifications.demoSessionId, demoSessionId))
+      .orderBy(desc(notifications.createdAt)),
+  ]);
 
   const mappedUsers = userRows.map((row) => mapDbUserRow(row, demoSessionId));
 
-  const studentUsers = mappedUsers.filter((u) => u.role === "student");
-  const staffUsers = mappedUsers.filter((u) => u.role === "staff");
+  const skillsByStudent = new Map<string, string[]>();
+  for (const row of skillRows) {
+    const uid = stripDemoScope(demoSessionId, row.userId);
+    const list = skillsByStudent.get(uid) ?? [];
+    list.push(row.skillId);
+    skillsByStudent.set(uid, list);
+  }
 
-  const [studentProfilesList, staffProfilesList, savedByStudentList, notifList] =
-    await Promise.all([
-      Promise.all(studentUsers.map((u) => repo.getStudentProfile(u.id))),
-      Promise.all(staffUsers.map((u) => repo.getStaffProfile(u.id))),
-      Promise.all(
-        studentUsers.map(async (u) => ({
-          id: u.id,
-          ids: await repo.listSavedPostingIds(u.id),
-        }))
-      ),
-      Promise.all(mappedUsers.map((u) => repo.listNotifications(u.id))),
-    ]);
+  const coursesByStudent = new Map<string, string[]>();
+  for (const row of courseRows) {
+    const uid = stripDemoScope(demoSessionId, row.userId);
+    const list = coursesByStudent.get(uid) ?? [];
+    list.push(row.courseCode);
+    coursesByStudent.set(uid, list);
+  }
 
-  const studentProfiles: Record<string, StudentProfile> = {};
-  for (const p of studentProfilesList) {
-    if (p) studentProfiles[p.userId] = p;
+  const studentProfilesMap: Record<string, StudentProfile> = {};
+  for (const p of profileRows) {
+    const uid = stripDemoScope(demoSessionId, p.userId);
+    studentProfilesMap[uid] = {
+      userId: uid,
+      iubId: p.iubId,
+      bio: p.bio,
+      cgpa: p.cgpa,
+      semesterNumber: p.semesterNumber,
+      hoursPerWeek: p.hoursPerWeek,
+      researchInterests: p.researchInterests,
+      skillIds: skillsByStudent.get(uid) ?? [],
+      completedCourses: coursesByStudent.get(uid) ?? [],
+      githubUrl: p.githubUrl ?? undefined,
+      linkedinUrl: p.linkedinUrl ?? undefined,
+      cvUrl: p.cvUrl ?? undefined,
+      emailNotificationsEnabled: p.emailNotificationsEnabled,
+    };
   }
 
   const facultyProfiles: Record<string, FacultyProfile> = {};
@@ -233,14 +277,43 @@ export async function loadDemoDbSnapshot(
   }
 
   const staffProfiles: Record<string, StaffProfile> = {};
-  for (const s of staffProfilesList) {
-    if (s) staffProfiles[s.userId] = s;
+  for (const row of userRows) {
+    if (row.primaryRole === "staff") {
+      const uid = stripDemoScope(demoSessionId, row.id);
+      staffProfiles[uid] = {
+        userId: uid,
+        name: row.name,
+        email: row.email,
+        designation: row.designation ?? "Department Staff",
+        officeRoom: row.officeRoom ?? "CSE Office",
+      };
+    }
   }
 
   const savedPostingIdsByStudent: Record<string, string[]> = {};
-  for (const entry of savedByStudentList) {
-    savedPostingIdsByStudent[entry.id] = entry.ids;
+  for (const u of mappedUsers) {
+    if (u.role === "student") {
+      savedPostingIdsByStudent[u.id] = [];
+    }
   }
+  for (const row of savedRows) {
+    const uid = stripDemoScope(demoSessionId, row.studentId);
+    const pid = stripDemoScope(demoSessionId, row.postingId);
+    const list = savedPostingIdsByStudent[uid] ?? [];
+    list.push(pid);
+    savedPostingIdsByStudent[uid] = list;
+  }
+
+  const mappedNotifications = notificationRows.map((n) => ({
+    id: stripDemoScope(demoSessionId, n.id),
+    userId: stripDemoScope(demoSessionId, n.userId),
+    category: n.category,
+    title: n.title,
+    body: n.body,
+    actionUrl: n.actionUrl,
+    isRead: n.isRead,
+    createdAt: n.createdAt.toISOString(),
+  }));
 
   // Ensure demoScopedId import is referenced cleanly if needed for future extensions
   void demoScopedId;
@@ -251,7 +324,7 @@ export async function loadDemoDbSnapshot(
     skills,
     courses,
     users: mappedUsers,
-    studentProfiles,
+    studentProfiles: studentProfilesMap,
     facultyProfiles,
     staffProfiles,
     postings,
@@ -259,7 +332,7 @@ export async function loadDemoDbSnapshot(
     applications,
     proposals,
     channels,
-    notifications: notifList.flat(),
+    notifications: mappedNotifications,
     demoEmails,
     auditEvents,
   };
