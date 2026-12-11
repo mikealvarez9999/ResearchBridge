@@ -1,7 +1,7 @@
 import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "@/db/schema";
-import { getEnv } from "@/lib/env";
+import { validateEnv } from "@/lib/env";
 
 export type AppDatabase = PostgresJsDatabase<typeof schema>;
 
@@ -37,7 +37,7 @@ export function createDatabaseClient(connectionUrl: string): AppDatabase {
  * Throws if DATABASE_URL is missing.
  */
 export function getDb(): AppDatabase {
-  const env = getEnv();
+  const env = validateEnv(process.env);
   if (!env.databaseUrl) {
     throw new Error(
       "DATABASE_URL is not configured. Set DATABASE_URL (Supavisor port 6543) to use Drizzle."
@@ -54,7 +54,7 @@ export function getDb(): AppDatabase {
 }
 
 export function tryGetDb(): AppDatabase | null {
-  const env = getEnv();
+  const env = validateEnv(process.env);
   if (!env.databaseUrl) return null;
   return getDb();
 }
