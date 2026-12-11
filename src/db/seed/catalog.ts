@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { getDb, type AppDatabase } from "@/db";
 import { coursesCatalog, skillsCatalog } from "@/db/schema";
 import {
+  IUB_CSE_CORE_CREDITS_COURSES,
   IUB_CSE_COURSES_CATALOG,
   IUB_CSE_SKILLS_CATALOG,
 } from "@/lib/data/seed-fixtures";
@@ -88,10 +89,20 @@ export const CANONICAL_SKILLS_SEED: SkillCatalogItem[] = [
   ...EXTENDED_SKILLS,
 ];
 
-export const CANONICAL_COURSES_SEED: CourseCatalogItem[] = [
+const mergedCoursesMap = new Map<string, CourseCatalogItem>();
+for (const course of [
+  ...IUB_CSE_CORE_CREDITS_COURSES,
   ...IUB_CSE_COURSES_CATALOG,
   ...EXTENDED_COURSES,
-].sort((a, b) => a.code.localeCompare(b.code));
+]) {
+  if (!mergedCoursesMap.has(course.code)) {
+    mergedCoursesMap.set(course.code, course);
+  }
+}
+
+export const CANONICAL_COURSES_SEED: CourseCatalogItem[] = Array.from(
+  mergedCoursesMap.values()
+).sort((a, b) => a.code.localeCompare(b.code));
 
 export async function seedCatalog(db: AppDatabase = getDb()): Promise<{
   skillsCount: number;

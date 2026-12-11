@@ -10,6 +10,7 @@ import { AppSkillMultiSelect } from "@/components/ui/AppSkillMultiSelect";
 import { InlineHelpPopover } from "@/components/ui/InlineHelpPopover";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { notifyToast } from "@/components/ui/ToastRegion";
+import { IUB_CSE_CORE_CREDITS_COURSES } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { mapUserError } from "@/lib/errors/user-messages";
 import type { SessionUser } from "@/lib/types/domain";
@@ -48,19 +49,21 @@ export function OnboardingClient({
   const cgpaInputRef = useRef<HTMLInputElement | null>(null);
 
   const [semester, setSemester] = useState(
-    String(existingProfile?.semesterNumber ?? 9)
+    String(existingProfile?.semesterNumber ?? (isDemoMode ? 9 : 1))
   );
   const [cgpaInput, setCgpaInput] = useState(
-    existingProfile ? existingProfile.cgpa.toFixed(2) : "3.74"
+    existingProfile ? existingProfile.cgpa.toFixed(2) : isDemoMode ? "3.74" : ""
   );
   const [hoursPerWeek, setHoursPerWeek] = useState(
-    String(existingProfile?.hoursPerWeek ?? 12)
+    String(existingProfile?.hoursPerWeek ?? (isDemoMode ? 12 : 8))
   );
   const [selectedSkillIds, setSelectedSkillIds] = useState<string[]>(
-    existingProfile?.skillIds ?? ["skill-python", "skill-pytorch", "skill-cv"]
+    existingProfile?.skillIds ??
+      (isDemoMode ? ["skill-python", "skill-pytorch", "skill-cv"] : [])
   );
   const [selectedCourses, setSelectedCourses] = useState<string[]>(
-    existingProfile?.completedCourses ?? ["CSE 203", "CSE 317", "CSE 425"]
+    existingProfile?.completedCourses ??
+      (isDemoMode ? ["CSE 203", "CSE 317", "CSE 425"] : [])
   );
   const [touchedCgpa, setTouchedCgpa] = useState(false);
   const [touchedSkills, setTouchedSkills] = useState(false);
@@ -84,8 +87,12 @@ export function OnboardingClient({
       ? "Choose at least one skill so postings can calculate your eligibility match."
       : undefined;
 
-  const coreCourses = snapshot.courses.filter((c) => !c.code.startsWith("CSE 4"));
-  const upperCourses = snapshot.courses.filter((c) => c.code.startsWith("CSE 4"));
+  const coreCourses = IUB_CSE_CORE_CREDITS_COURSES.filter(
+    (c) => !c.code.startsWith("CSE 4")
+  );
+  const upperCourses = IUB_CSE_CORE_CREDITS_COURSES.filter((c) =>
+    c.code.startsWith("CSE 4")
+  );
 
   function toggleCourse(code: string) {
     setSelectedCourses((prev) =>
@@ -274,8 +281,8 @@ export function OnboardingClient({
           </legend>
 
           {[
-            { heading: "Core CSE courses (200 to 300 level)", items: coreCourses },
-            { heading: "Upper-level CSE electives & capstone (400 level)", items: upperCourses },
+            { heading: "Core CSE & Math courses (100 to 300 level)", items: coreCourses },
+            { heading: "Core CSE courses (400 level)", items: upperCourses },
           ].map((group) => (
             <div key={group.heading} className="space-y-2">
               <p className="text-xs font-semibold text-[var(--ink-muted)]">
