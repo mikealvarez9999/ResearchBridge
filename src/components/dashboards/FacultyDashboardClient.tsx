@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -9,6 +9,7 @@ import {
   FileText,
   Lightbulb,
   MessageSquare,
+  Pencil,
   ShieldAlert,
   Users,
 } from "lucide-react";
@@ -87,6 +88,13 @@ export function FacultyDashboardClient() {
   );
   const [isUpdatingStudents, setIsUpdatingStudents] = useState(false);
   const [isUpdatingProposals, setIsUpdatingProposals] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editDesignation, setEditDesignation] = useState("");
+  const [editOfficeRoom, setEditOfficeRoom] = useState("");
+  const [editEducation, setEditEducation] = useState("");
+  const [editResearchAreas, setEditResearchAreas] = useState("");
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
 
   const facultyProfile = snapshot.facultyProfiles[facultyId];
   const acceptingStudents =
@@ -164,27 +172,73 @@ export function FacultyDashboardClient() {
     }
   }
 
+  function openProfileModal() {
+    setEditName(facultyProfile?.name ?? sessionUser?.name ?? "");
+    setEditDesignation(facultyProfile?.designation ?? "");
+    setEditOfficeRoom(facultyProfile?.officeRoom ?? "");
+    setEditEducation(facultyProfile?.education ?? "");
+    setEditResearchAreas((facultyProfile?.researchAreas ?? []).join(", "));
+    setProfileOpen(true);
+  }
+
+  async function handleSaveProfile(e: FormEvent) {
+    e.preventDefault();
+    setIsSavingProfile(true);
+    try {
+      await repository.updateFacultyProfile(facultyId, {
+        name: editName.trim(),
+        designation: editDesignation.trim(),
+        officeRoom: editOfficeRoom.trim(),
+        education: editEducation.trim(),
+        researchAreas: editResearchAreas
+          .split(",")
+          .map((a) => a.trim())
+          .filter(Boolean),
+      });
+      setProfileOpen(false);
+      notifyToast("Profile updated", {
+        description: "Your title, education, and research areas are saved.",
+        variant: "success",
+      });
+    } catch (error) {
+      const mapped = mapUserError(error);
+      notifyToast(mapped.title, { description: mapped.action, variant: "danger" });
+    } finally {
+      setIsSavingProfile(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
       <RoleBannerHeader
         role="faculty"
         heading={`Welcome back, ${facultyProfile?.name ?? sessionUser?.name ?? "Faculty"}`}
         subtitle="Manage your live availability, triage unread applicants with criteria breakdowns, and coordinate active and ongoing research students."
-        metaLine={`${facultyProfile?.designation ?? "CSE Faculty"} · Room ${facultyProfile?.officeRoom ?? "CSE Wing"}`}
+        metaLine={`${facultyProfile?.designation ?? "CSE Faculty"} · Room ${facultyProfile?.officeRoom ?? "CSE Wing"}${facultyProfile?.education ? ` · ${facultyProfile.education}` : ""}`}
         actions={
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-card)] px-2.5 py-1.5">
-            <AvailabilityToggle
-              label="Accepting applicants"
-              checked={acceptingStudents}
-              isPending={isUpdatingStudents}
-              onToggle={handleToggleAcceptingStudents}
-            />
-            <AvailabilityToggle
-              label="Open to idea proposals"
-              checked={acceptingProposals}
-              isPending={isUpdatingProposals}
-              onToggle={handleToggleAcceptingProposals}
-            />
+          <div className="flex flex-wrap items-center gap-2.5">
+            <AppButton
+              variant="outline"
+              size="sm"
+              onPress={openProfileModal}
+              leftIcon={<Pencil className="size-3.5" strokeWidth={1.75} />}
+            >
+              Edit profile
+            </AppButton>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-card)] px-2.5 py-1.5">
+              <AvailabilityToggle
+                label="Accepting applicants"
+                checked={acceptingStudents}
+                isPending={isUpdatingStudents}
+                onToggle={handleToggleAcceptingStudents}
+              />
+              <AvailabilityToggle
+                label="Open to idea proposals"
+                checked={acceptingProposals}
+                isPending={isUpdatingProposals}
+                onToggle={handleToggleAcceptingProposals}
+              />
+            </div>
           </div>
         }
       />
@@ -629,6 +683,79 @@ export function FacultyDashboardClient() {
             </div>
           </div>
         ) : null}
+      </AppModal>
+
+      {/* Faculty Self-Service Profile Editor */}
+      <AppModal
+        isOpen={profileOpen}
+        onOpenChange={setProfileOpen}
+        title="Edit faculty profile"
+        subtitle="Update your name, academic title, education, office room, and research areas."
+        size="md"
+      >
+        <form onSubmit={handleSaveProfile} className="space-y-3">
+          <label className="block space-y-1 text-xs font-medium text-[var(--ink-primary)]">
+            <span>Full name</span>
+            <input
+              required
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              className="w-full rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-canvas)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+            />
+          </label>
+          <label className="block space-y-1 text-xs font-medium text-[var(--ink-primary)]">
+            <span>Title / Designation</span>
+            <input
+              required
+              value={editDesignation}
+              onChange={(e) => setEditDesignation(e.target.value)}
+              className="w-full rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-canvas)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+            />
+          </label>
+          <label className="block space-y-1 text-xs font-medium text-[var(--ink-primary)]">
+            <span>Office room</span>
+            <input
+              value={editOfficeRoom}
+              onChange={(e) => setEditOfficeRoom(e.target.value)}
+              className="w-full rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-canvas)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+            />
+          </label>
+          <label className="block space-y-1 text-xs font-medium text-[var(--ink-primary)]">
+            <span>Education</span>
+            <input
+              value={editEducation}
+              onChange={(e) => setEditEducation(e.target.value)}
+              placeholder="PhD in Computer Science, ..."
+              className="w-full rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-canvas)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+            />
+          </label>
+          <label className="block space-y-1 text-xs font-medium text-[var(--ink-primary)]">
+            <span>Research areas (comma-separated)</span>
+            <input
+              value={editResearchAreas}
+              onChange={(e) => setEditResearchAreas(e.target.value)}
+              placeholder="Machine Learning, Computer Vision, HCI"
+              className="w-full rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-canvas)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+            />
+          </label>
+          <div className="flex justify-end gap-2 pt-2">
+            <AppButton
+              type="button"
+              variant="outline"
+              onPress={() => setProfileOpen(false)}
+            >
+              Cancel
+            </AppButton>
+            <AppButton
+              type="submit"
+              variant="primary"
+              isLoading={isSavingProfile}
+              loadingLabel="Saving..."
+            >
+              Save profile
+            </AppButton>
+          </div>
+        </form>
       </AppModal>
     </div>
   );

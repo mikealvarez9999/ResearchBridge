@@ -6,17 +6,14 @@ import {
   type SessionContext,
 } from "@/lib/auth/guards";
 import { getRepository, type ResearchBridgeRepository } from "@/lib/data";
-import {
-  invalidatePilotFacultyCache,
-  loadDemoDbSnapshot,
-  loadPilotSnapshot,
-} from "@/lib/data/pilot-snapshot";
+import { loadDemoDbSnapshot, loadPilotSnapshot } from "@/lib/data/pilot-snapshot";
 import type {
   AcceptApplicationOptions,
   AddChannelLinkInput,
   AddOngoingStudentInput,
   CreatePostingInput,
   FacultyAvailabilityPatch,
+  FacultyProfilePatch,
   ScheduleProposalInput,
   SendChannelMessageInput,
   StudentOnboardingPatch,
@@ -90,9 +87,13 @@ async function executeRepoAction(
       assertRole(session, ["faculty"]);
       const patch = args[1] as FacultyAvailabilityPatch;
       const result = await repo.updateFacultyAvailability(userId, patch);
-      if (!isDemo) {
-        invalidatePilotFacultyCache();
-      }
+      return { result, activeUserId: userId, activeRole: session.user.role, isDemo, demoSessionId };
+    }
+
+    case "updateFacultyProfile": {
+      assertRole(session, ["faculty"]);
+      const patch = args[1] as FacultyProfilePatch;
+      const result = await repo.updateFacultyProfile(userId, patch);
       return { result, activeUserId: userId, activeRole: session.user.role, isDemo, demoSessionId };
     }
 
@@ -383,6 +384,7 @@ async function executeRepoAction(
 
 const LIGHTWEIGHT_ACTION_METHODS = new Set([
   "updateFacultyAvailability",
+  "updateFacultyProfile",
   "toggleSavedPosting",
   "markNotificationRead",
   "markAllNotificationsRead",

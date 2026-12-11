@@ -98,7 +98,7 @@ describe("Google OAuth @iub.edu.bd gate and pre-invited ongoing student auto-bin
       name: "New Lecturer",
       existingUser: null,
     });
-    expect(uninvitedStaffOrFaculty.nextStatus).toBe("pending_verification");
-    expect(uninvitedStaffOrFaculty.redirectPath).toBe("/pending-verification");
+    expect(uninvitedStaffOrFaculty.action).toBe("blocked_unprovisioned");
+    expect(uninvitedStaffOrFaculty.redirectPath).toBe("/signin?error=unprovisioned");
   });
 });

@@ -6,7 +6,6 @@ import { z } from "zod";
 import { getDb, type AppDatabase } from "@/db";
 import { users } from "@/db/schema";
 import { seedCatalog } from "@/db/seed/catalog";
-import iubCseRoster from "@/db/seed/iub-cse-roster.json";
 import { parseAllowedDomains, parseAllowedEmails } from "@/lib/env";
 
 export const StaffRosterEntrySchema = z.object({
@@ -23,9 +22,7 @@ export const StaffRosterEntrySchema = z.object({
 
 export type StaffRosterEntry = z.infer<typeof StaffRosterEntrySchema>;
 
-export const DEFAULT_PILOT_STAFF_ROSTER: StaffRosterEntry[] = (
-  iubCseRoster as Array<Record<string, unknown>>
-).map((entry) => StaffRosterEntrySchema.parse(entry));
+export const DEFAULT_PILOT_STAFF_ROSTER: StaffRosterEntry[] = [];
 
 export function isEmailAllowedForProvisioning(email: string): boolean {
   const normalized = email.trim().toLowerCase();
@@ -115,10 +112,10 @@ export async function provisionStaffRoster(
         id: `user-${entry.role}-${crypto.randomUUID().slice(0, 8)}`,
         demoSessionId: null,
         email: entry.email,
-        emailVerified: false,
+        emailVerified: true,
         name: entry.name,
         primaryRole: entry.role,
-        status: "invited",
+        status: "active",
         isDemo: false,
         canProxyPost,
         canReviewDeptApps,

@@ -28,15 +28,6 @@ let catalogCache: {
   expiresAt: number;
 } | null = null;
 
-let pilotFacultyCache: {
-  faculty: FacultyProfile[];
-  expiresAt: number;
-} | null = null;
-
-export function invalidatePilotFacultyCache(): void {
-  pilotFacultyCache = null;
-}
-
 async function loadCachedCatalog(repo: {
   listSkills: () => Promise<SkillCatalogItem[]>;
   listCourses: () => Promise<CourseCatalogItem[]>;
@@ -54,20 +45,6 @@ async function loadCachedCatalog(repo: {
     expiresAt: Date.now() + 5 * 60_000,
   };
   return { skills, courses };
-}
-
-async function loadCachedPilotFaculty(repo: {
-  listFaculty: () => Promise<FacultyProfile[]>;
-}): Promise<FacultyProfile[]> {
-  if (pilotFacultyCache && Date.now() < pilotFacultyCache.expiresAt) {
-    return pilotFacultyCache.faculty;
-  }
-  const faculty = await repo.listFaculty();
-  pilotFacultyCache = {
-    faculty,
-    expiresAt: Date.now() + 2 * 60_000,
-  };
-  return faculty;
 }
 
 function mapDbUserRow(
@@ -104,7 +81,7 @@ export async function loadPilotSnapshot(
   const [{ skills, courses }, facultyList, postings, applications] =
     await Promise.all([
       loadCachedCatalog(repo),
-      loadCachedPilotFaculty(repo),
+      repo.listFaculty(),
       repo.listPostings(
         sessionUser.role === "student" ? { status: "open" } : undefined
       ),

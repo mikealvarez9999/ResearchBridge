@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import iubCseRoster from "@/db/seed/iub-cse-roster.json";
 import {
   decodeAdminDemoToken,
   decodeAdminDemoVerifiedToken,
@@ -8,6 +7,7 @@ import {
   isAdminEmail,
   verifyDemoAdminSecret,
 } from "@/lib/auth/admin-demo";
+import { resolveUserLifecycleOnSignIn } from "@/lib/auth/onboarding";
 
 describe("Admin-only Demo Sandbox & IUB CSE Faculty Roster", () => {
   it("authorizes only ADMIN_EMAILS and blocks pilot testing users", () => {
@@ -53,13 +53,28 @@ describe("Admin-only Demo Sandbox & IUB CSE Faculty Roster", () => {
     expect(decodeAdminDemoToken(verifiedToken)).toBeNull();
   });
 
-  it("contains real IUB CSE faculty members in iub-cse-roster.json", () => {
-    const faculty = (iubCseRoster as Array<{ role: string; name: string }>).filter(
-      (entry) => entry.role === "faculty"
-    );
-    expect(faculty.length).toBeGreaterThanOrEqual(30);
-    expect(
-      faculty.some((f) => f.name.includes("Mahbubur Rahman"))
-    ).toBe(true);
+  it("blocks unprovisioned faculty self-registration and activates pre-created faculty", () => {
+    const blocked = resolveUserLifecycleOnSignIn({
+      email: "new.faculty@iub.edu.bd",
+      name: "New Faculty",
+      existingUser: null,
+    });
+    expect(blocked.action).toBe("blocked_unprovisioned");
+
+    const preCreated = resolveUserLifecycleOnSignIn({
+      email: "akmmrahman@iub.edu.bd",
+      name: "A K M Mahbubur Rahman, PhD",
+      existingUser: {
+        id: "fac-1",
+        email: "akmmrahman@iub.edu.bd",
+        name: "A K M Mahbubur Rahman, PhD",
+        primaryRole: "faculty",
+        status: "active",
+        iubId: null,
+      },
+    });
+    expect(preCreated.action).toBe("existing");
+    expect(preCreated.nextStatus).toBe("active");
+    expect(preCreated.redirectPath).toBe("/faculty");
   });
 });

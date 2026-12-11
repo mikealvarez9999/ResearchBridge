@@ -28,6 +28,7 @@ import type {
   ScheduleProposalInput,
   CreatePostingInput,
   FacultyAvailabilityPatch,
+  FacultyProfilePatch,
   ResearchBridgeRepository,
   SendChannelMessageInput,
   StudentOnboardingPatch,
@@ -287,6 +288,36 @@ export class DemoStoreRepository implements ResearchBridgeRepository {
       }
       if (typeof patch.acceptingProposals === "boolean") {
         profile.acceptingProposals = patch.acceptingProposals;
+      }
+    });
+    return { ...next.facultyProfiles[facultyId]! };
+  }
+
+  async updateFacultyProfile(
+    facultyId: string,
+    patch: FacultyProfilePatch
+  ): Promise<FacultyProfile> {
+    const next = this.mutate((draft) => {
+      const profile = draft.facultyProfiles[facultyId];
+      if (!profile) throw new Error("NOT_FOUND");
+      if (patch.name !== undefined && patch.name.trim()) {
+        profile.name = patch.name.trim();
+        const userRow = draft.users.find((u) => u.id === facultyId);
+        if (userRow) userRow.name = profile.name;
+      }
+      if (patch.designation !== undefined) {
+        profile.designation = patch.designation.trim() || "Faculty";
+      }
+      if (patch.officeRoom !== undefined) {
+        profile.officeRoom = patch.officeRoom.trim() || "CSE Wing";
+      }
+      if (patch.education !== undefined) {
+        profile.education = patch.education.trim() || undefined;
+      }
+      if (patch.researchAreas !== undefined) {
+        profile.researchAreas = patch.researchAreas
+          .map((a) => a.trim())
+          .filter(Boolean);
       }
     });
     return { ...next.facultyProfiles[facultyId]! };

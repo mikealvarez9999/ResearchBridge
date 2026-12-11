@@ -80,6 +80,7 @@ export interface FacultyProfile {
   email: string;
   designation: string;
   officeRoom: string;
+  education?: string;
   researchAreas: string[];
   acceptingStudents: boolean;
   acceptingProposals: boolean;

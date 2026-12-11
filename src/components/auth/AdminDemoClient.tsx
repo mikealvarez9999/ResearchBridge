@@ -289,17 +289,25 @@ export function AdminDemoClient({
             <ShieldCheck className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
             Step 2 of 2 · Select demo account
           </span>
-          {activeSandboxRole ? (
-            <AppButton
-              variant="outline"
-              size="sm"
-              isLoading={busyAction === "exit"}
-              onPress={handleExitSandbox}
-              leftIcon={<LogOut className="size-3.5" strokeWidth={1.75} />}
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/admin/faculty"
+              className="inline-flex min-h-[36px] items-center rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]"
             >
-              Exit Demo Sandbox
-            </AppButton>
-          ) : null}
+              Manage faculty profiles
+            </Link>
+            {activeSandboxRole ? (
+              <AppButton
+                variant="outline"
+                size="sm"
+                isLoading={busyAction === "exit"}
+                onPress={handleExitSandbox}
+                leftIcon={<LogOut className="size-3.5" strokeWidth={1.75} />}
+              >
+                Exit Demo Sandbox
+              </AppButton>
+            ) : null}
+          </div>
         </div>
         <h1 className="font-heading text-[length:var(--text-page-title)] font-semibold text-[var(--ink-primary)]">
           Choose a Demo Sandbox account

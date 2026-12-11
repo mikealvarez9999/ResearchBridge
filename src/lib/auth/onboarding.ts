@@ -58,7 +58,12 @@ export interface ExistingUserLifecycleRow {
 }
 
 export interface SignInLifecycleResolution {
-  action: "bind_invited" | "create_new" | "existing" | "blocked_suspended";
+  action:
+    | "bind_invited"
+    | "create_new"
+    | "existing"
+    | "blocked_suspended"
+    | "blocked_unprovisioned";
   primaryRole: UserRole;
   nextStatus: UserAccountStatus;
   iubId: string | null;
@@ -148,10 +153,10 @@ export function resolveUserLifecycleOnSignIn(input: {
   }
 
   return {
-    action: "create_new",
+    action: "blocked_unprovisioned",
     primaryRole: "faculty",
     nextStatus: "pending_verification",
     iubId: null,
-    redirectPath: "/pending-verification",
+    redirectPath: "/signin?error=unprovisioned",
   };
 }

@@ -42,6 +42,7 @@ import type {
   ClonedProposalDraft,
   CreatePostingInput,
   FacultyAvailabilityPatch,
+  FacultyProfilePatch,
   ResearchBridgeRepository,
   ScheduleProposalInput,
   SendChannelMessageInput,
@@ -884,6 +885,7 @@ export function createDrizzleRepository(
         email: u.email,
         designation: u.designation ?? "Faculty",
         officeRoom: u.officeRoom ?? "CSE Wing",
+        education: u.education ?? undefined,
         researchAreas: u.researchAreas,
         acceptingStudents: u.acceptingStudents,
         acceptingProposals: u.acceptingProposals,
@@ -908,6 +910,7 @@ export function createDrizzleRepository(
         email: u.email,
         designation: u.designation ?? "Faculty",
         officeRoom: u.officeRoom ?? "CSE Wing",
+        education: u.education ?? undefined,
         researchAreas: u.researchAreas,
         acceptingStudents: u.acceptingStudents,
         acceptingProposals: u.acceptingProposals,
@@ -929,6 +932,43 @@ export function createDrizzleRepository(
             : {}),
           ...(patch.acceptingProposals !== undefined
             ? { acceptingProposals: patch.acceptingProposals }
+            : {}),
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, scopedId));
+
+      const updated = await this.getFacultyProfile(facultyId);
+      if (!updated) throw new Error("FACULTY_NOT_FOUND");
+      return updated;
+    },
+
+    async updateFacultyProfile(
+      facultyId: string,
+      patch: FacultyProfilePatch
+    ): Promise<FacultyProfile> {
+      await ensureSeeded();
+      const scopedId = toId(demoSessionId, facultyId);
+      await db()
+        .update(users)
+        .set({
+          ...(patch.name !== undefined && patch.name.trim()
+            ? { name: patch.name.trim() }
+            : {}),
+          ...(patch.designation !== undefined
+            ? { designation: patch.designation.trim() || null }
+            : {}),
+          ...(patch.officeRoom !== undefined
+            ? { officeRoom: patch.officeRoom.trim() || null }
+            : {}),
+          ...(patch.education !== undefined
+            ? { education: patch.education.trim() || null }
+            : {}),
+          ...(patch.researchAreas !== undefined
+            ? {
+                researchAreas: patch.researchAreas
+                  .map((a) => a.trim())
+                  .filter(Boolean),
+              }
             : {}),
           updatedAt: new Date(),
         })

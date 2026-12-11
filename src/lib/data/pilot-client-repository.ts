@@ -24,12 +24,23 @@ function patchSnapshotFromAction(
   result: unknown
 ): DemoSessionSnapshot | null {
   switch (method) {
-    case "updateFacultyAvailability": {
+    case "updateFacultyAvailability":
+    case "updateFacultyProfile": {
       const profile = result as FacultyProfile;
       if (!profile?.userId) return null;
       return {
         ...snap,
         facultyProfiles: { ...snap.facultyProfiles, [profile.userId]: profile },
+        users: snap.users.map((u) =>
+          u.id === profile.userId
+            ? {
+                ...u,
+                name: profile.name,
+                title: profile.designation,
+                officeRoom: profile.officeRoom,
+              }
+            : u
+        ),
       };
     }
     case "toggleSavedPosting": {
@@ -215,6 +226,8 @@ export function createPilotClientRepository(
       Object.values(options.getSnapshot().facultyProfiles),
     updateFacultyAvailability: (facultyId, patch) =>
       invoke("updateFacultyAvailability", facultyId, patch),
+    updateFacultyProfile: (facultyId, patch) =>
+      invoke("updateFacultyProfile", facultyId, patch),
     getStaffProfile: async (userId: string) =>
       options.getSnapshot().staffProfiles[userId] ?? null,
     listPostings: async (filter) => {

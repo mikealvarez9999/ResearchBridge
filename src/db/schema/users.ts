@@ -39,6 +39,7 @@ export const users = pgTable(
     department: text("department").notNull().default("CSE"),
     designation: text("designation"),
     officeRoom: text("office_room"),
+    education: text("education"),
     researchAreas: jsonb("research_areas").$type<string[]>().notNull().default([]),
     typicalReplyWindow: text("typical_reply_window")
       .notNull()

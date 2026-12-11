@@ -15,8 +15,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
-    "db:provision-staff": "tsx scripts/provision-staff.ts",
-    "db:seed:pilot": "tsx scripts/seed-pilot.ts"
+    "db:provision-staff": "tsx scripts/provision-staff.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.137",

@@ -28,6 +28,14 @@ export interface FacultyAvailabilityPatch {
   acceptingProposals?: boolean;
 }
 
+export interface FacultyProfilePatch {
+  name?: string;
+  designation?: string;
+  officeRoom?: string;
+  education?: string;
+  researchAreas?: string[];
+}
+
 export interface StudentOnboardingPatch {
   semesterNumber: number;
   cgpa: number;
@@ -195,6 +203,10 @@ export interface ResearchBridgeRepository {
   updateFacultyAvailability(
     facultyId: string,
     patch: FacultyAvailabilityPatch
+  ): Promise<FacultyProfile>;
+  updateFacultyProfile(
+    facultyId: string,
+    patch: FacultyProfilePatch
   ): Promise<FacultyProfile>;
   getStaffProfile(userId: string): Promise<StaffProfile | null>;
 

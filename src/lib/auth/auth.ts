@@ -30,6 +30,12 @@ function createBetterAuthInstance() {
       },
     }),
     plugins: [nextCookies()],
+    account: {
+      accountLinking: {
+        enabled: true,
+        trustedProviders: ["google"],
+      },
+    },
     socialProviders: env.hasGoogleOAuth
       ? {
           google: {
@@ -113,6 +119,13 @@ function createBetterAuthInstance() {
             if (resolution.action === "blocked_suspended") {
               throw new APIError("FORBIDDEN", {
                 message: "Your ResearchBridge account is suspended. Contact the CSE Office.",
+              });
+            }
+
+            if (resolution.action === "blocked_unprovisioned") {
+              throw new APIError("FORBIDDEN", {
+                message:
+                  "Faculty and staff accounts are provisioned by the ResearchBridge administrator. Please contact your administrator to create your profile.",
               });
             }
 
