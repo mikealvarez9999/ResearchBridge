@@ -79,6 +79,16 @@ export function mapUserError(error: unknown): UserErrorMessage {
   const errObj: ErrorLike =
     typeof error === "object" && error !== null ? (error as ErrorLike) : {};
 
+  const preset = (errObj as { userMessage?: unknown }).userMessage;
+  if (
+    typeof preset === "object" &&
+    preset !== null &&
+    typeof (preset as UserErrorMessage).title === "string" &&
+    typeof (preset as UserErrorMessage).action === "string"
+  ) {
+    return { ...(preset as UserErrorMessage) };
+  }
+
   const status = Number(errObj.status ?? errObj.statusCode ?? 0);
   const code = typeof errObj.code === "string" ? errObj.code.toUpperCase() : "";
   const rawMessage =

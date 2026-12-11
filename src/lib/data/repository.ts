@@ -125,6 +125,21 @@ export interface UpdatePostingInput {
   status?: PostingStatus;
 }
 
+export interface AcceptApplicationOptions {
+  enrolmentType: "standard" | "exceptional";
+  exceptionalReason?: string;
+  allowOverCapacity?: boolean;
+}
+
+export interface ScheduleProposalInput {
+  date: string;
+  time: string;
+  durationMinutes: number;
+  meetingType: "in_person" | "online";
+  locationOrUrl: string;
+  message?: string;
+}
+
 /**
  * Typed Repository Data & Action Contract.
  * Backed by DemoStoreRepository in Phases 1-3 and DrizzleRepository in Phase 4
@@ -183,6 +198,24 @@ export interface ResearchBridgeRepository {
     applicationId: string,
     staffUserId: string
   ): Promise<Application>;
+  markApplicationViewed(
+    applicationId: string,
+    actorId: string
+  ): Promise<Application>;
+  shortlistApplication(
+    applicationId: string,
+    actorId: string
+  ): Promise<Application>;
+  declineApplication(
+    applicationId: string,
+    actorId: string,
+    reason?: string
+  ): Promise<Application>;
+  acceptApplication(
+    applicationId: string,
+    actorId: string,
+    options: AcceptApplicationOptions
+  ): Promise<Application>;
 
   // Idea Proposals
   listProposals(filter?: {
@@ -195,6 +228,17 @@ export interface ResearchBridgeRepository {
     proposalId: string,
     studentId: string,
     note: string
+  ): Promise<IdeaProposal>;
+  scheduleProposalMeeting(
+    proposalId: string,
+    actorId: string,
+    input: ScheduleProposalInput
+  ): Promise<IdeaProposal>;
+  acceptProposal(proposalId: string, actorId: string): Promise<IdeaProposal>;
+  declineProposal(
+    proposalId: string,
+    actorId: string,
+    reason?: string
   ): Promise<IdeaProposal>;
   cloneDeclinedProposal(
     proposalId: string,

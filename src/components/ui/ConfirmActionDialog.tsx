@@ -16,6 +16,8 @@ export interface ConfirmActionDialogProps {
   cancelLabel?: string;
   intent: "primary" | "danger" | "warning";
   requireReason?: boolean;
+  /** Shows an optional note field (not validated) and passes it to onConfirm. */
+  reasonOptional?: boolean;
   reasonLabel?: string;
   reasonPlaceholder?: string;
   onConfirm: (reason?: string) => void | Promise<void>;
@@ -36,6 +38,7 @@ export function ConfirmActionDialog({
   cancelLabel = "Cancel",
   intent,
   requireReason = false,
+  reasonOptional = false,
   reasonLabel = "Reason or note for the record",
   reasonPlaceholder = "Write a brief, clear explanation...",
   onConfirm,
@@ -54,7 +57,11 @@ export function ConfirmActionDialog({
     if (reasonInvalid) return;
     setIsSubmitting(true);
     try {
-      await onConfirm(requireReason ? trimmedReason : undefined);
+      await onConfirm(
+        requireReason || (reasonOptional && trimmedReason)
+          ? trimmedReason
+          : undefined
+      );
       setReason("");
       setTouched(false);
       setSubmitError(null);
@@ -132,9 +139,9 @@ export function ConfirmActionDialog({
           </div>
         ) : null}
 
-        {requireReason ? (
+        {requireReason || reasonOptional ? (
           <div className="flex flex-col gap-1.5">
-            <Label isRequired isInvalid={touched && reasonInvalid}>
+            <Label isRequired={requireReason} isInvalid={touched && reasonInvalid}>
               {reasonLabel}
             </Label>
             <TextArea

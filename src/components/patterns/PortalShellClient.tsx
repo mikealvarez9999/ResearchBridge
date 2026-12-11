@@ -44,6 +44,10 @@ function resolvePortalPageTitle(pathname: string, fallback: string): string {
   if (pathname === "/faculty/postings") return "My postings";
   if (pathname === "/faculty/postings/new") return "Create posting";
   if (/^\/faculty\/postings\/[^/]+\/edit$/.test(pathname)) return "Edit posting";
+  if (pathname === "/faculty/applicants") return "Applicants";
+  if (/^\/faculty\/applicants\/[^/]+$/.test(pathname)) return "Applicant details";
+  if (pathname === "/faculty/proposals") return "Student proposals";
+  if (/^\/faculty\/proposals\/[^/]+\/schedule$/.test(pathname)) return "Schedule meeting";
   return fallback;
 }
 
@@ -171,12 +175,20 @@ export function PortalShellClient({
           icon: <Home className="size-4" strokeWidth={1.75} />,
         },
         {
-          id: "faculty-queue",
-          label: "Needs review",
-          shortLabel: "Review",
-          href: "/faculty#faculty-queue",
+          id: "faculty-applicants",
+          label: "Applicants",
+          shortLabel: "Applicants",
+          href: "/faculty/applicants",
           icon: <Inbox className="size-4" strokeWidth={1.75} />,
-          badgeCount: unreadApps + newProposals,
+          badgeCount: unreadApps,
+        },
+        {
+          id: "faculty-proposals",
+          label: "Student proposals",
+          shortLabel: "Proposals",
+          href: "/faculty/proposals",
+          icon: <Lightbulb className="size-4" strokeWidth={1.75} />,
+          badgeCount: newProposals,
         },
         {
           id: "faculty-postings",

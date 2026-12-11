@@ -1,5 +1,16 @@
+import {
+  acceptApplicationDraft,
+  acceptProposalDraft,
+  declineApplicationDraft,
+  declineProposalDraft,
+  markApplicationViewedDraft,
+  scheduleProposalMeetingDraft,
+  shortlistApplicationDraft,
+} from "@/lib/data/faculty-review";
 import type {
+  AcceptApplicationOptions,
   ClonedProposalDraft,
+  ScheduleProposalInput,
   CreatePostingInput,
   FacultyAvailabilityPatch,
   ResearchBridgeRepository,
@@ -869,6 +880,83 @@ export class DemoStoreRepository implements ResearchBridgeRepository {
       throw new Error("NOT_FOUND");
     }
     return updatedApp;
+  }
+
+  async markApplicationViewed(
+    applicationId: string,
+    actorId: string
+  ): Promise<Application> {
+    return this.runReview((draft, nowIso) =>
+      markApplicationViewedDraft(draft, applicationId, actorId, nowIso)
+    );
+  }
+
+  async shortlistApplication(
+    applicationId: string,
+    actorId: string
+  ): Promise<Application> {
+    return this.runReview((draft, nowIso) =>
+      shortlistApplicationDraft(draft, applicationId, actorId, nowIso)
+    );
+  }
+
+  async declineApplication(
+    applicationId: string,
+    actorId: string,
+    reason?: string
+  ): Promise<Application> {
+    return this.runReview((draft, nowIso) =>
+      declineApplicationDraft(draft, applicationId, actorId, reason, nowIso)
+    );
+  }
+
+  async acceptApplication(
+    applicationId: string,
+    actorId: string,
+    options: AcceptApplicationOptions
+  ): Promise<Application> {
+    return this.runReview((draft, nowIso) =>
+      acceptApplicationDraft(draft, applicationId, actorId, options, nowIso)
+    );
+  }
+
+  async scheduleProposalMeeting(
+    proposalId: string,
+    actorId: string,
+    input: ScheduleProposalInput
+  ): Promise<IdeaProposal> {
+    return this.runReview((draft, nowIso) =>
+      scheduleProposalMeetingDraft(draft, proposalId, actorId, input, nowIso)
+    );
+  }
+
+  async acceptProposal(
+    proposalId: string,
+    actorId: string
+  ): Promise<IdeaProposal> {
+    return this.runReview((draft, nowIso) =>
+      acceptProposalDraft(draft, proposalId, actorId, nowIso)
+    );
+  }
+
+  async declineProposal(
+    proposalId: string,
+    actorId: string,
+    reason?: string
+  ): Promise<IdeaProposal> {
+    return this.runReview((draft, nowIso) =>
+      declineProposalDraft(draft, proposalId, actorId, reason, nowIso)
+    );
+  }
+
+  private runReview<T>(
+    action: (draft: DemoSessionSnapshot, nowIso: string) => T
+  ): T {
+    let result: T | undefined;
+    this.mutate((draft) => {
+      result = action(draft, new Date().toISOString());
+    });
+    return result as T;
   }
 
   async listProposals(filter?: {
