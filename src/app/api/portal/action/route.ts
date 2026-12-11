@@ -374,6 +374,22 @@ async function executeRepoAction(
   }
 }
 
+const LIGHTWEIGHT_ACTION_METHODS = new Set([
+  "updateFacultyAvailability",
+  "toggleSavedPosting",
+  "markNotificationRead",
+  "markAllNotificationsRead",
+  "shortlistApplication",
+  "declineApplication",
+  "markApplicationViewed",
+  "withdrawApplication",
+  "markDemoEmailRead",
+  "saveChannelScratchpad",
+  "markChannelRead",
+  "updateStudentOnboarding",
+  "submitIdeaProposal",
+]);
+
 export async function POST(request: NextRequest) {
   let body: unknown;
   try {
@@ -399,6 +415,10 @@ export async function POST(request: NextRequest) {
       parsed.data.args,
       repo
     );
+
+    if (LIGHTWEIGHT_ACTION_METHODS.has(parsed.data.method)) {
+      return NextResponse.json({ result });
+    }
 
     const snapshot =
       isDemo && demoSessionId

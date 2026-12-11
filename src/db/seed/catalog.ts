@@ -104,10 +104,36 @@ export const CANONICAL_COURSES_SEED: CourseCatalogItem[] = Array.from(
   mergedCoursesMap.values()
 ).sort((a, b) => a.code.localeCompare(b.code));
 
-export async function seedCatalog(db: AppDatabase = getDb()): Promise<{
+let catalogSeeded = false;
+
+export async function seedCatalog(
+  db: AppDatabase = getDb(),
+  options?: { force?: boolean }
+): Promise<{
   skillsCount: number;
   coursesCount: number;
 }> {
+  if (!options?.force && catalogSeeded) {
+    return {
+      skillsCount: CANONICAL_SKILLS_SEED.length,
+      coursesCount: CANONICAL_COURSES_SEED.length,
+    };
+  }
+
+  if (!options?.force) {
+    const existing = await db
+      .select({ id: skillsCatalog.id })
+      .from(skillsCatalog)
+      .limit(1);
+    if (existing[0]) {
+      catalogSeeded = true;
+      return {
+        skillsCount: CANONICAL_SKILLS_SEED.length,
+        coursesCount: CANONICAL_COURSES_SEED.length,
+      };
+    }
+  }
+
   await db
     .insert(skillsCatalog)
     .values(
@@ -146,6 +172,7 @@ export async function seedCatalog(db: AppDatabase = getDb()): Promise<{
       },
     });
 
+  catalogSeeded = true;
   return {
     skillsCount: CANONICAL_SKILLS_SEED.length,
     coursesCount: CANONICAL_COURSES_SEED.length,

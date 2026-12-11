@@ -42,31 +42,37 @@ export function stripDemoScope(demoSessionId: string, scopedId: string): string 
  */
 export async function seedDemoSessionInDb(
   demoSessionId: string,
-  db: AppDatabase = getDb()
+  db: AppDatabase = getDb(),
+  options?: {
+    skipDeleteIfNew?: boolean;
+    activeRole?: "student" | "faculty" | "staff";
+  }
 ): Promise<void> {
   await seedCatalog(db);
   const snapshot = createSeedDemoSnapshot(demoSessionId);
   const sid = (id: string) => demoScopedId(demoSessionId, id);
 
   await db.transaction(async (tx) => {
-    // Clean prior rows for this demoSessionId cleanly (FK cascades handle children).
-    await tx.delete(auditEvents).where(eq(auditEvents.demoSessionId, demoSessionId));
-    await tx.delete(notifications).where(eq(notifications.demoSessionId, demoSessionId));
-    await tx.delete(channelLinks).where(eq(channelLinks.demoSessionId, demoSessionId));
-    await tx.delete(channelMessages).where(eq(channelMessages.demoSessionId, demoSessionId));
-    await tx.delete(projects).where(eq(projects.demoSessionId, demoSessionId));
-    await tx
-      .delete(proposalSubmissions)
-      .where(eq(proposalSubmissions.demoSessionId, demoSessionId));
-    await tx.delete(ideaDrafts).where(eq(ideaDrafts.demoSessionId, demoSessionId));
-    await tx.delete(applications).where(eq(applications.demoSessionId, demoSessionId));
-    await tx.delete(postings).where(eq(postings.demoSessionId, demoSessionId));
-    await tx.delete(users).where(eq(users.demoSessionId, demoSessionId));
-    await tx.delete(demoSessions).where(eq(demoSessions.id, demoSessionId));
+    if (!options?.skipDeleteIfNew) {
+      // Clean prior rows for this demoSessionId cleanly (FK cascades handle children).
+      await tx.delete(auditEvents).where(eq(auditEvents.demoSessionId, demoSessionId));
+      await tx.delete(notifications).where(eq(notifications.demoSessionId, demoSessionId));
+      await tx.delete(channelLinks).where(eq(channelLinks.demoSessionId, demoSessionId));
+      await tx.delete(channelMessages).where(eq(channelMessages.demoSessionId, demoSessionId));
+      await tx.delete(projects).where(eq(projects.demoSessionId, demoSessionId));
+      await tx
+        .delete(proposalSubmissions)
+        .where(eq(proposalSubmissions.demoSessionId, demoSessionId));
+      await tx.delete(ideaDrafts).where(eq(ideaDrafts.demoSessionId, demoSessionId));
+      await tx.delete(applications).where(eq(applications.demoSessionId, demoSessionId));
+      await tx.delete(postings).where(eq(postings.demoSessionId, demoSessionId));
+      await tx.delete(users).where(eq(users.demoSessionId, demoSessionId));
+      await tx.delete(demoSessions).where(eq(demoSessions.id, demoSessionId));
+    }
 
     await tx.insert(demoSessions).values({
       id: demoSessionId,
-      activeRole: snapshot.activeRole,
+      activeRole: options?.activeRole ?? snapshot.activeRole,
     });
 
     await tx.insert(users).values(

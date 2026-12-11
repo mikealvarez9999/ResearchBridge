@@ -12,14 +12,41 @@ import { ensurePilotCatalogAndRoster } from "@/db/seed/pilot-roster";
 import { getRepository } from "@/lib/data";
 import { demoScopedId, stripDemoScope } from "@/db/seed/demo-fixtures";
 import type {
+  CourseCatalogItem,
   DemoSessionSnapshot,
   FacultyProfile,
   SessionUser,
+  SkillCatalogItem,
   StaffProfile,
   StudentProfile,
   UserProfile,
   UserRole,
 } from "@/lib/types/domain";
+
+let catalogCache: {
+  skills: SkillCatalogItem[];
+  courses: CourseCatalogItem[];
+  expiresAt: number;
+} | null = null;
+
+async function loadCachedCatalog(repo: {
+  listSkills: () => Promise<SkillCatalogItem[]>;
+  listCourses: () => Promise<CourseCatalogItem[]>;
+}): Promise<{ skills: SkillCatalogItem[]; courses: CourseCatalogItem[] }> {
+  if (catalogCache && Date.now() < catalogCache.expiresAt) {
+    return { skills: catalogCache.skills, courses: catalogCache.courses };
+  }
+  const [skills, courses] = await Promise.all([
+    repo.listSkills(),
+    repo.listCourses(),
+  ]);
+  catalogCache = {
+    skills,
+    courses,
+    expiresAt: Date.now() + 5 * 60_000,
+  };
+  return { skills, courses };
+}
 
 function mapDbUserRow(
   row: typeof users.$inferSelect,
@@ -54,9 +81,8 @@ export async function loadPilotSnapshot(
   }
 
   const repo = await getRepository(undefined, sessionUser.id);
-  const [skills, courses, facultyList] = await Promise.all([
-    repo.listSkills(),
-    repo.listCourses(),
+  const [{ skills, courses }, facultyList] = await Promise.all([
+    loadCachedCatalog(repo),
     repo.listFaculty(),
   ]);
   const [postings, applications] = await Promise.all([
@@ -179,9 +205,8 @@ export async function loadDemoDbSnapshot(
   database: AppDatabase = getDb()
 ): Promise<DemoSessionSnapshot> {
   const repo = await getRepository(demoSessionId);
-  const [skills, courses, facultyList] = await Promise.all([
-    repo.listSkills(),
-    repo.listCourses(),
+  const [{ skills, courses }, facultyList] = await Promise.all([
+    loadCachedCatalog(repo),
     repo.listFaculty(),
   ]);
   const [postings, applications] = await Promise.all([

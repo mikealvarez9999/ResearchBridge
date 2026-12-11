@@ -1,12 +1,140 @@
 "use client";
 
 import type { ResearchBridgeRepository } from "@/lib/data/repository";
-import type { DemoSessionSnapshot, UserProfile, UserRole } from "@/lib/types/domain";
+import type {
+  Application,
+  DemoSessionSnapshot,
+  FacultyProfile,
+  IdeaProposal,
+  StudentProfile,
+  UserProfile,
+  UserRole,
+} from "@/lib/types/domain";
 
 export interface PilotClientRepositoryOptions {
   getSnapshot: () => DemoSessionSnapshot;
   onSnapshotUpdate: (next: DemoSessionSnapshot) => void;
   activeUserId: string;
+}
+
+function patchSnapshotFromAction(
+  snap: DemoSessionSnapshot,
+  method: string,
+  args: unknown[],
+  result: unknown
+): DemoSessionSnapshot | null {
+  switch (method) {
+    case "updateFacultyAvailability": {
+      const profile = result as FacultyProfile;
+      if (!profile?.userId) return null;
+      return {
+        ...snap,
+        facultyProfiles: { ...snap.facultyProfiles, [profile.userId]: profile },
+      };
+    }
+    case "toggleSavedPosting": {
+      const studentId = args[0] as string;
+      const postingId = args[1] as string;
+      const saved = Boolean(result);
+      const current = snap.savedPostingIdsByStudent[studentId] ?? [];
+      const nextIds = saved
+        ? current.includes(postingId)
+          ? current
+          : [...current, postingId]
+        : current.filter((id) => id !== postingId);
+      return {
+        ...snap,
+        savedPostingIdsByStudent: {
+          ...snap.savedPostingIdsByStudent,
+          [studentId]: nextIds,
+        },
+      };
+    }
+    case "markNotificationRead": {
+      const notificationId = args[0] as string;
+      return {
+        ...snap,
+        notifications: snap.notifications.map((n) =>
+          n.id === notificationId ? { ...n, isRead: true } : n
+        ),
+      };
+    }
+    case "markAllNotificationsRead": {
+      const userId = args[0] as string;
+      return {
+        ...snap,
+        notifications: snap.notifications.map((n) =>
+          n.userId === userId ? { ...n, isRead: true } : n
+        ),
+      };
+    }
+    case "shortlistApplication":
+    case "declineApplication":
+    case "markApplicationViewed":
+    case "withdrawApplication": {
+      const app = result as Application;
+      if (!app?.id) return null;
+      return {
+        ...snap,
+        applications: snap.applications.map((a) => (a.id === app.id ? app : a)),
+      };
+    }
+    case "markDemoEmailRead": {
+      const emailId = args[0] as string;
+      return {
+        ...snap,
+        demoEmails: snap.demoEmails.map((e) =>
+          e.id === emailId ? { ...e, isRead: true } : e
+        ),
+      };
+    }
+    case "saveChannelScratchpad": {
+      const channelId = args[0] as string;
+      const scratchpad = args[2] as string;
+      return {
+        ...snap,
+        channels: snap.channels.map((c) =>
+          c.id === channelId ? { ...c, scratchpad } : c
+        ),
+      };
+    }
+    case "markChannelRead": {
+      const channelId = args[0] as string;
+      const actorId = args[1] as string;
+      return {
+        ...snap,
+        channels: snap.channels.map((c) =>
+          c.id === channelId
+            ? {
+                ...c,
+                unreadByUserId: { ...c.unreadByUserId, [actorId]: 0 },
+              }
+            : c
+        ),
+      };
+    }
+    case "updateStudentOnboarding": {
+      const userId = args[0] as string;
+      const profile = result as StudentProfile;
+      return {
+        ...snap,
+        studentProfiles: { ...snap.studentProfiles, [userId]: profile },
+        users: snap.users.map((u) =>
+          u.id === userId ? { ...u, status: "active" } : u
+        ),
+      };
+    }
+    case "submitIdeaProposal": {
+      const proposal = result as IdeaProposal;
+      if (!proposal?.id) return null;
+      return {
+        ...snap,
+        proposals: [proposal, ...snap.proposals],
+      };
+    }
+    default:
+      return null;
+  }
 }
 
 /**
@@ -39,6 +167,16 @@ export function createPilotClientRepository(
 
     if (data?.snapshot) {
       options.onSnapshotUpdate(data.snapshot);
+    } else {
+      const patched = patchSnapshotFromAction(
+        options.getSnapshot(),
+        method,
+        args,
+        data?.result
+      );
+      if (patched) {
+        options.onSnapshotUpdate(patched);
+      }
     }
     return data?.result as T;
   }

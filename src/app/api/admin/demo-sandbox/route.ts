@@ -112,11 +112,14 @@ export async function POST(request: NextRequest) {
     realSession?.user.email ?? existingSandbox?.issuedBy ?? "admin-secret";
 
   if (!existingSandbox || parsed.data.action === "reset") {
-    await seedDemoSessionInDb(demoSessionId);
+    await seedDemoSessionInDb(demoSessionId, undefined, {
+      skipDeleteIfNew: !existingSandbox,
+      activeRole: targetRole,
+    });
+  } else {
+    const repo = await getRepository(demoSessionId);
+    await repo.switchDemoRole(targetRole);
   }
-
-  const repo = await getRepository(demoSessionId);
-  await repo.switchDemoRole(targetRole);
 
   const token = encodeAdminDemoToken({
     demoSessionId,
