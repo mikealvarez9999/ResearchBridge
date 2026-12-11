@@ -7,7 +7,6 @@ import { FilterableList } from "@/components/patterns/FilterableList";
 import { PostingCard } from "@/components/patterns/PostingCard";
 import { AppSelect } from "@/components/ui/AppSelect";
 import { notifyToast } from "@/components/ui/ToastRegion";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { evaluateEligibility } from "@/lib/eligibility/evaluate";
 import { mapUserError } from "@/lib/errors/user-messages";
@@ -54,8 +53,8 @@ const SORT_OPTIONS = [
 ];
 
 export function StudentBrowseClient() {
-  const { snapshot, repository } = useDemoStore();
-  const studentId = DEMO_ROLE_USER_IDS.student;
+  const { snapshot, repository, resolveRoleUserId } = useDemoStore();
+  const studentId = resolveRoleUserId("student");
   const profile = snapshot.studentProfiles[studentId];
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -218,7 +217,7 @@ export function StudentBrowseClient() {
           setCurrentPage(1);
         }}
         searchLabel="Search postings, faculty, skills, or CSE courses"
-        searchPlaceholder="e.g. Bangla NLP, Dr. Farhana, PyTorch, CSE 317..."
+        searchPlaceholder="e.g. Bangla NLP, Computer Vision, PyTorch, CSE 317..."
         sortOptions={SORT_OPTIONS}
         sortValue={sortBy}
         onSortChange={(val) => {

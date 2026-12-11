@@ -21,6 +21,7 @@ import {
   Building2,
   Contrast,
   GraduationCap,
+  LogOut,
   Menu,
   Moon,
   MoreHorizontal,
@@ -54,6 +55,7 @@ export interface AppShellProps {
   onOpenNotifications?: () => void;
   isDemoMode?: boolean;
   onOpenDemoDrawer?: () => void;
+  onSignOut?: () => void;
   /** When true, hides the desktop top-bar Demo Controls button so an inline DemoToolbar is the single desktop control surface. */
   hasInlineDemoToolbar?: boolean;
   pageTitle?: string;
@@ -117,6 +119,7 @@ export function AppShell({
   onOpenNotifications,
   isDemoMode = false,
   onOpenDemoDrawer,
+  onSignOut,
   hasInlineDemoToolbar = false,
   pageTitle = "ResearchBridge",
   children,
@@ -521,6 +524,20 @@ export function AppShell({
               >
                 Demo Controls
               </button>
+            ) : !isDemoMode && onSignOut ? (
+              <div className="flex items-center gap-2">
+                <span className="hidden max-w-[160px] truncate rounded-[var(--radius-pill)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--ink-primary)] md:inline-block">
+                  {userName}
+                </span>
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  className="inline-flex min-h-[44px] md:min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--ink-primary)] transition-colors duration-150 hover:bg-[var(--surface-subtle)]"
+                >
+                  <LogOut className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Sign out</span>
+                </button>
+              </div>
             ) : null}
           </div>
         </header>

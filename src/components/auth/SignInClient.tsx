@@ -27,24 +27,24 @@ const DEMO_CARDS: Array<{
   {
     role: "student",
     title: "Student · CSE",
-    persona: "Tahsin Ahmed",
-    subtitle: "2111471@iub.edu.bd · Semester 9 · CGPA 3.74",
+    persona: "DEMO STUDENT",
+    subtitle: "demo.student@iub.edu.bd · Semester 9 · CGPA 3.74",
     route: "/student",
     icon: GraduationCap,
   },
   {
     role: "faculty",
     title: "Faculty Supervisor · CSE",
-    persona: "Dr. Farhana Hossain",
-    subtitle: "farhana.hossain@iub.edu.bd · Associate Professor",
+    persona: "DEMO PROFESSOR-1",
+    subtitle: "demo.professor1@iub.edu.bd · Associate Professor",
     route: "/faculty",
     icon: BookOpenCheck,
   },
   {
     role: "staff",
     title: "Department Staff · CSE",
-    persona: "Nabila Islam",
-    subtitle: "nabila.islam@iub.edu.bd · Program Officer",
+    persona: "DEMO STAFF",
+    subtitle: "demo.staff@iub.edu.bd · Program Officer",
     route: "/staff",
     icon: Building2,
   },
@@ -53,11 +53,13 @@ const DEMO_CARDS: Array<{
 export interface SignInClientProps {
   isDemoMode?: boolean;
   isGoogleOAuthEnabled?: boolean;
+  canAccessAdminDemo?: boolean;
 }
 
 export function SignInClient({
   isDemoMode = true,
   isGoogleOAuthEnabled = false,
+  canAccessAdminDemo = false,
 }: SignInClientProps) {
   const router = useRouter();
   const { repository } = useDemoStore();
@@ -214,6 +216,18 @@ export function SignInClient({
               className="inline-flex min-h-[44px] items-center font-medium text-[var(--accent-primary)] hover:underline"
             >
               Preview pending verification
+            </Link>
+          </div>
+        ) : canAccessAdminDemo ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-default)] pt-4 text-xs">
+            <span className="text-[var(--ink-secondary)]">
+              Administrator Demo Sandbox available
+            </span>
+            <Link
+              href="/admin/demo"
+              className="inline-flex min-h-[44px] items-center font-semibold text-[var(--accent-primary)] hover:underline"
+            >
+              Open Demo Sandbox
             </Link>
           </div>
         ) : null}

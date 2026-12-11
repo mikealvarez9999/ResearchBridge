@@ -2,6 +2,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { cookies, headers } from "next/headers";
 import { tryGetDb } from "@/db";
 import { projectMembers, users } from "@/db/schema";
+import { getAdminDemoSandboxContext } from "@/lib/auth/admin-demo";
 import { getAuth, isAuthConfigured } from "@/lib/auth/auth";
 import {
   createDemoStoreRepository,
@@ -58,7 +59,9 @@ export type ProjectMemberLoader = (
   projectId: string
 ) => Promise<ProjectMembershipRecord[]>;
 
-export async function defaultSessionResolver(): Promise<SessionContext | null> {
+export async function defaultSessionResolver(options?: {
+  ignoreAdminSandbox?: boolean;
+}): Promise<SessionContext | null> {
   if (isDemoMode()) {
     let demoSessionId = getDefaultDemoSessionId();
     try {
@@ -89,6 +92,30 @@ export async function defaultSessionResolver(): Promise<SessionContext | null> {
         canReviewDeptApps: activeUser.role === "staff",
       },
     };
+  }
+
+  if (!options?.ignoreAdminSandbox) {
+    const adminSandbox = await getAdminDemoSandboxContext();
+    if (adminSandbox && tryGetDb()) {
+      const repo = await getRepository(adminSandbox.demoSessionId);
+      const activeUser = await repo.getActiveUser();
+      return {
+        isDemo: true,
+        demoSessionId: adminSandbox.demoSessionId,
+        user: {
+          id: activeUser.id,
+          email: activeUser.email,
+          name: activeUser.name,
+          role: activeUser.role,
+          status: activeUser.status,
+          department: activeUser.department,
+          iubId: activeUser.iubId ?? null,
+          isDemo: true,
+          canProxyPost: activeUser.role === "staff",
+          canReviewDeptApps: activeUser.role === "staff",
+        },
+      };
+    }
   }
 
   if (!isAuthConfigured()) {

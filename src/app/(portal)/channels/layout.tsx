@@ -16,13 +16,16 @@ export default async function ChannelsLayout({
 }: {
   children: ReactNode;
 }) {
-  const { isDemoMode, sessionUser } = await resolvePortalLayoutContext();
+  const { isDemoMode, isAdminSandbox, sessionUser, initialSnapshot } =
+    await resolvePortalLayoutContext();
 
   return (
     <SharedPortalShell
       pageTitle="Communication channel"
       isDemoMode={isDemoMode}
+      isAdminSandbox={isAdminSandbox}
       sessionUser={sessionUser}
+      initialSnapshot={initialSnapshot}
     >
       {children}
     </SharedPortalShell>

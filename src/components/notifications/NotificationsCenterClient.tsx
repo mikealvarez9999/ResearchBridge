@@ -15,7 +15,6 @@ import { RoleBannerHeader } from "@/components/patterns/RoleBannerHeader";
 import { StatusTabs, type StatusTabItem } from "@/components/patterns/StatusTabs";
 import { AppButton } from "@/components/ui/AppButton";
 import { notifyToast } from "@/components/ui/ToastRegion";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { mapUserError } from "@/lib/errors/user-messages";
 import { formatTimestamp } from "@/lib/format";
@@ -45,9 +44,9 @@ function resolveNotificationHref(notif: AppNotification): string {
 }
 
 export function NotificationsCenterClient() {
-  const { snapshot, repository } = useDemoStore();
+  const { snapshot, repository, activeUserId } = useDemoStore();
   const activeRole = snapshot.activeRole;
-  const userId = DEMO_ROLE_USER_IDS[activeRole];
+  const userId = activeUserId;
   const activeUser = snapshot.users.find((u) => u.id === userId);
   const [activeTab, setActiveTab] = useState<NotificationTab>("all");
 

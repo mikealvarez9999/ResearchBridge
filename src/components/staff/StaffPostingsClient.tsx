@@ -7,7 +7,6 @@ import { EmptyStateCard } from "@/components/patterns/EmptyStateCard";
 import { RoleBannerHeader } from "@/components/patterns/RoleBannerHeader";
 import { StatusTabs, type StatusTabItem } from "@/components/patterns/StatusTabs";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import {
   formatFundingTypeLabel,
@@ -85,8 +84,8 @@ function StaffPostingRow({ posting }: { posting: Posting }) {
 }
 
 export function StaffPostingsClient() {
-  const { snapshot } = useDemoStore();
-  const staffId = DEMO_ROLE_USER_IDS.staff;
+  const { snapshot, resolveRoleUserId, sessionUser } = useDemoStore();
+  const staffId = resolveRoleUserId("staff");
   const staffProfile = snapshot.staffProfiles[staffId];
 
   const [scope, setScope] = useState<StaffPostingScope>("staff_proxy");
@@ -118,7 +117,7 @@ export function StaffPostingsClient() {
         role="staff"
         heading="Department postings & proxy log"
         subtitle="Track postings published by the CSE Office on behalf of faculty alongside all active department research circulars."
-        metaLine={`${staffProfile?.name ?? "Nabila Islam"} · ${proxyPostings.length} proxy postings`}
+        metaLine={`${staffProfile?.name ?? sessionUser?.name ?? "CSE Office"} · ${proxyPostings.length} proxy postings`}
         actions={
           <Link
             href="/staff/post-for-faculty"

@@ -21,7 +21,6 @@ import { AppButton } from "@/components/ui/AppButton";
 import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
 import { StatusBadge, type CanonicalStatus } from "@/components/ui/StatusBadge";
 import { notifyToast } from "@/components/ui/ToastRegion";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { mapUserError } from "@/lib/errors/user-messages";
 import {
@@ -70,8 +69,8 @@ function matchesTab(proposal: IdeaProposal, tab: ProposalFilterTab): boolean {
 }
 
 export function StudentProposalsClient() {
-  const { snapshot, repository } = useDemoStore();
-  const studentId = DEMO_ROLE_USER_IDS.student;
+  const { snapshot, repository, resolveRoleUserId } = useDemoStore();
+  const studentId = resolveRoleUserId("student");
 
   const [activeTab, setActiveTab] = useState<ProposalFilterTab>("all");
   const [confirmingId, setConfirmingId] = useState<string | null>(null);

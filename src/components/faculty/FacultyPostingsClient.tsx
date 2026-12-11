@@ -19,7 +19,6 @@ import { AppTable, type AppTableColumn } from "@/components/ui/AppTable";
 import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { notifyToast } from "@/components/ui/ToastRegion";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { mapUserError } from "@/lib/errors/user-messages";
 import {
@@ -47,8 +46,8 @@ const FILTER_TABS: Array<{ id: PostingFilterTab; label: string }> = [
  * and ConfirmActionDialog-gated Close action.
  */
 export function FacultyPostingsClient() {
-  const { snapshot, repository } = useDemoStore();
-  const facultyId = DEMO_ROLE_USER_IDS.faculty;
+  const { snapshot, repository, resolveRoleUserId } = useDemoStore();
+  const facultyId = resolveRoleUserId("faculty");
 
   const [activeTab, setActiveTab] = useState<PostingFilterTab>("all");
   const [closingPostingId, setClosingPostingId] = useState<string | null>(null);

@@ -14,7 +14,6 @@ import {
   type ApplicantRow,
   type ApplicantTab,
 } from "@/lib/applications/faculty-view";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { formatShortDate } from "@/lib/format";
 
@@ -33,8 +32,8 @@ const TAB_LABELS: Array<{ id: ApplicantTab; label: string }> = [
  * posting and status, ranked by Eligibility Match % with an explicit tier badge.
  */
 export function FacultyApplicantsClient() {
-  const { snapshot } = useDemoStore();
-  const facultyId = DEMO_ROLE_USER_IDS.faculty;
+  const { snapshot, resolveRoleUserId } = useDemoStore();
+  const facultyId = resolveRoleUserId("faculty");
   const [tab, setTab] = useState<ApplicantTab>("pending");
   const [postingId, setPostingId] = useState(ALL_POSTINGS);
 

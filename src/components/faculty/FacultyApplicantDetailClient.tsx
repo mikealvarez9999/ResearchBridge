@@ -26,7 +26,6 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { notifyToast } from "@/components/ui/ToastRegion";
 import { buildApplicantRow } from "@/lib/applications/faculty-view";
 import type { AcceptApplicationOptions } from "@/lib/data/repository";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { mapUserError } from "@/lib/errors/user-messages";
 import { formatShortDate } from "@/lib/format";
@@ -64,8 +63,8 @@ export interface FacultyApplicantDetailClientProps {
 export function FacultyApplicantDetailClient({
   appId,
 }: FacultyApplicantDetailClientProps) {
-  const { snapshot, repository } = useDemoStore();
-  const facultyId = DEMO_ROLE_USER_IDS.faculty;
+  const { snapshot, repository, resolveRoleUserId } = useDemoStore();
+  const facultyId = resolveRoleUserId("faculty");
 
   const application = snapshot.applications.find(
     (a) => a.id === appId && a.facultyId === facultyId

@@ -16,7 +16,6 @@ import { AppButton } from "@/components/ui/AppButton";
 import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { notifyToast } from "@/components/ui/ToastRegion";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { mapUserError } from "@/lib/errors/user-messages";
 import { formatShortDate } from "@/lib/format";
@@ -50,8 +49,8 @@ const SCHEDULABLE_STATUSES = new Set<IdeaProposal["status"]>([
  * member, with status tabs, availability preview, Schedule CTA, and post-meeting decisions.
  */
 export function FacultyProposalsClient() {
-  const { snapshot, repository } = useDemoStore();
-  const facultyId = DEMO_ROLE_USER_IDS.faculty;
+  const { snapshot, repository, resolveRoleUserId } = useDemoStore();
+  const facultyId = resolveRoleUserId("faculty");
   const [tab, setTab] = useState<ProposalTab>("pending");
   const [acceptTarget, setAcceptTarget] = useState<IdeaProposal | null>(null);
   const [declineTarget, setDeclineTarget] = useState<IdeaProposal | null>(null);

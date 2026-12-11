@@ -6,6 +6,7 @@ import {
   BookOpenCheck,
   Building2,
   GraduationCap,
+  LogOut,
   Mail,
   RotateCcw,
 } from "lucide-react";
@@ -20,6 +21,7 @@ import { cn } from "@/lib/utils";
 
 export interface DemoToolbarProps {
   currentRole: UserRole;
+  isAdminSandbox?: boolean;
   isDrawerOpen?: boolean;
   onDrawerOpenChange?: (open: boolean) => void;
   variant?: "inline" | "modal";
@@ -35,21 +37,21 @@ const ROLE_OPTIONS: Array<{
   {
     role: "student",
     label: "Student",
-    persona: "Tahsin Ahmed (2111471)",
+    persona: "DEMO STUDENT (2111471)",
     route: "/student",
     icon: GraduationCap,
   },
   {
     role: "faculty",
     label: "Faculty",
-    persona: "Dr. Farhana Hossain",
+    persona: "DEMO PROFESSOR-1",
     route: "/faculty",
     icon: BookOpenCheck,
   },
   {
     role: "staff",
     label: "Staff",
-    persona: "Nabila Islam (CSE Office)",
+    persona: "DEMO STAFF (CSE Office)",
     route: "/staff",
     icon: Building2,
   },
@@ -64,6 +66,7 @@ const ROLE_OPTIONS: Array<{
  */
 export function DemoToolbar({
   currentRole,
+  isAdminSandbox = false,
   isDrawerOpen = false,
   onDrawerOpenChange,
   variant = "modal",
@@ -76,29 +79,66 @@ export function DemoToolbar({
   const unreadDemoMailCount = snapshot.demoEmails.filter((m) => !m.isRead).length;
 
   async function handleRoleSwitch(role: UserRole, route: string, label: string) {
-    await repository.switchDemoRole(role);
-    void fetch("/api/demo/switch-role", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ role }),
-    }).catch(() => undefined);
+    if (isAdminSandbox) {
+      await fetch("/api/admin/demo-sandbox", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "switch", role }),
+      });
+    } else {
+      await repository.switchDemoRole(role);
+      void fetch("/api/demo/switch-role", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ role }),
+      }).catch(() => undefined);
+    }
     onDrawerOpenChange?.(false);
     notifyToast(`Switched to ${label} demo view`, {
       description: `Now inspecting ResearchBridge as ${label}.`,
       variant: "accent",
     });
     router.push(route);
+    if (isAdminSandbox) {
+      router.refresh();
+    }
   }
 
   async function handleResetDemo() {
-    await repository.resetDemoData();
-    void fetch("/api/demo/reset", { method: "POST" }).catch(() => undefined);
+    if (isAdminSandbox) {
+      await fetch("/api/admin/demo-sandbox", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "reset" }),
+      });
+    } else {
+      await repository.resetDemoData();
+      void fetch("/api/demo/reset", { method: "POST" }).catch(() => undefined);
+    }
     onDrawerOpenChange?.(false);
     notifyToast("Demo data restored", {
       description:
-        "All IUB CSE postings, availability toggles, reminders, and demo mail have been reset.",
+        "All demo postings, availability toggles, reminders, and demo mail have been reset.",
       variant: "success",
     });
+    if (isAdminSandbox) {
+      router.refresh();
+    }
+  }
+
+  async function handleExitSandbox() {
+    await fetch("/api/admin/demo-sandbox", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "exit" }),
+    });
+    onDrawerOpenChange?.(false);
+    notifyToast("Exited Demo Sandbox", {
+      description: "Returned to your live Pilot session.",
+      variant: "success",
+    });
+    router.push("/auth/redirect");
+    router.refresh();
   }
 
   return (
@@ -163,6 +203,17 @@ export function DemoToolbar({
               <RotateCcw className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>Reset</span>
             </button>
+
+            {isAdminSandbox ? (
+              <button
+                type="button"
+                onClick={handleExitSandbox}
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-3 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-card-hover)]"
+              >
+                <LogOut className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span>Exit Sandbox</span>
+              </button>
+            ) : null}
           </div>
         </aside>
       ) : null}
@@ -230,6 +281,16 @@ export function DemoToolbar({
             >
               Reset demo data
             </AppButton>
+
+            {isAdminSandbox ? (
+              <AppButton
+                variant="primary"
+                onPress={handleExitSandbox}
+                leftIcon={<LogOut className="size-4" strokeWidth={1.75} />}
+              >
+                Exit Sandbox
+              </AppButton>
+            ) : null}
           </div>
         </div>
       </AppModal>

@@ -18,7 +18,6 @@ import { AppModal } from "@/components/ui/AppModal";
 import { InlineHelpPopover } from "@/components/ui/InlineHelpPopover";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { notifyToast } from "@/components/ui/ToastRegion";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { mapUserError } from "@/lib/errors/user-messages";
 import { formatShortDate } from "@/lib/format";
@@ -66,8 +65,8 @@ function AvailabilityToggle({
 }
 
 export function FacultyDashboardClient() {
-  const { snapshot, repository } = useDemoStore();
-  const facultyId = DEMO_ROLE_USER_IDS.faculty;
+  const { snapshot, repository, resolveRoleUserId, sessionUser } = useDemoStore();
+  const facultyId = resolveRoleUserId("faculty");
 
   const [selectedApplication, setSelectedApplication] =
     useState<Application | null>(null);
@@ -144,9 +143,9 @@ export function FacultyDashboardClient() {
     <div className="space-y-6">
       <RoleBannerHeader
         role="faculty"
-        heading={`Welcome back, ${facultyProfile?.name ?? "Dr. Farhana Hossain"}`}
+        heading={`Welcome back, ${facultyProfile?.name ?? sessionUser?.name ?? "Faculty"}`}
         subtitle="Manage your live availability, triage unread applicants with criteria breakdowns, and coordinate active and ongoing research students."
-        metaLine={`${facultyProfile?.designation ?? "Associate Professor"} · Room ${facultyProfile?.officeRoom ?? "BC 5014"}`}
+        metaLine={`${facultyProfile?.designation ?? "CSE Faculty"} · Room ${facultyProfile?.officeRoom ?? "CSE Wing"}`}
         actions={
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--surface-card)] px-2.5 py-1.5">
             <AvailabilityToggle
@@ -170,17 +169,12 @@ export function FacultyDashboardClient() {
           <DashboardSpotlight
             tone={totalActionItems > 0 ? "warm" : "default"}
             badge={
-              <>
-                <StatusBadge
-                  status={totalActionItems > 0 ? "pending" : "confirmed"}
-                  labelOverride={
-                    totalActionItems > 0 ? "Needs your review" : "All caught up"
-                  }
-                />
-                <span className="font-mono-id text-xs text-[var(--ink-muted)]">
-                  {facultyProfile?.typicalReplyWindow}
-                </span>
-              </>
+              <StatusBadge
+                status={totalActionItems > 0 ? "pending" : "confirmed"}
+                labelOverride={
+                  totalActionItems > 0 ? "Needs your review" : "All caught up"
+                }
+              />
             }
             title={
               totalActionItems > 0

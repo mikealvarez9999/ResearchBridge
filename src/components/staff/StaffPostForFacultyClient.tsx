@@ -10,14 +10,13 @@ import {
 } from "@/components/postings/PostingEditorForm";
 import type { SelectOption } from "@/components/ui/AppSelect";
 import { notifyToast } from "@/components/ui/ToastRegion";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { mapUserError } from "@/lib/errors/user-messages";
 
 export function StaffPostForFacultyClient() {
   const router = useRouter();
-  const { snapshot, repository } = useDemoStore();
-  const staffId = DEMO_ROLE_USER_IDS.staff;
+  const { snapshot, repository, resolveRoleUserId, sessionUser } = useDemoStore();
+  const staffId = resolveRoleUserId("staff");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -99,7 +98,7 @@ export function StaffPostForFacultyClient() {
         role="staff"
         heading="Post research opportunity for a faculty member"
         subtitle="Publish or draft a verified CSE research posting on behalf of a faculty supervisor (including pre-invited faculty), with full intake audit logging."
-        metaLine={`${staffProfile?.name ?? "Nabila Islam"} · CSE Office Proxy Desk`}
+        metaLine={`${staffProfile?.name ?? sessionUser?.name ?? "CSE Office"} · CSE Office Proxy Desk`}
         actions={
           <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--ink-secondary)]">
             <ShieldCheck className="size-3.5 shrink-0" strokeWidth={1.75} />

@@ -10,7 +10,6 @@ import {
   getChannelUnreadCount,
   getOriginBadgeProps,
 } from "@/lib/channels/origin";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import {
   formatPostingTypeLabel,
@@ -34,8 +33,8 @@ const ORIGIN_FILTERS: Array<{ id: OriginFilter; label: string }> = [
 ];
 
 export function ChannelListClient({ role }: ChannelListClientProps) {
-  const { snapshot } = useDemoStore();
-  const userId = DEMO_ROLE_USER_IDS[role];
+  const { snapshot, resolveRoleUserId } = useDemoStore();
+  const userId = resolveRoleUserId(role);
   const [query, setQuery] = useState("");
   const [originFilter, setOriginFilter] = useState<OriginFilter>("all");
 

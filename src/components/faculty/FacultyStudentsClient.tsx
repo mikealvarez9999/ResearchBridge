@@ -9,7 +9,6 @@ import { RoleBannerHeader } from "@/components/patterns/RoleBannerHeader";
 import { StatusTabs, type StatusTabItem } from "@/components/patterns/StatusTabs";
 import { AppButton } from "@/components/ui/AppButton";
 import { StatusBadge, type CanonicalStatus } from "@/components/ui/StatusBadge";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import {
   formatPostingTypeLabel,
@@ -119,8 +118,8 @@ function ChannelStudentCard({ channel }: { channel: ResearchChannel }) {
 }
 
 export function FacultyStudentsClient() {
-  const { snapshot } = useDemoStore();
-  const facultyId = DEMO_ROLE_USER_IDS.faculty;
+  const { snapshot, resolveRoleUserId, sessionUser } = useDemoStore();
+  const facultyId = resolveRoleUserId("faculty");
   const facultyProfile = snapshot.facultyProfiles[facultyId];
 
   const [originFilter, setOriginFilter] = useState<OriginFilter>("all");
@@ -175,7 +174,7 @@ export function FacultyStudentsClient() {
         role="faculty"
         heading="Active research students"
         subtitle="Unified roster of every student currently supervised under your active channels, including pre-login ongoing research students."
-        metaLine={`${facultyProfile?.name ?? "Dr. Farhana Hossain"} · ${myChannels.length} active channels`}
+        metaLine={`${facultyProfile?.name ?? sessionUser?.name ?? "Faculty"} · ${myChannels.length} active channels`}
         actions={
           <AppButton
             variant="primary"

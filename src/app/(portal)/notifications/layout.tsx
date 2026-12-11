@@ -16,13 +16,16 @@ export default async function NotificationsLayout({
 }: {
   children: ReactNode;
 }) {
-  const { isDemoMode, sessionUser } = await resolvePortalLayoutContext();
+  const { isDemoMode, isAdminSandbox, sessionUser, initialSnapshot } =
+    await resolvePortalLayoutContext();
 
   return (
     <SharedPortalShell
       pageTitle="Notifications"
       isDemoMode={isDemoMode}
+      isAdminSandbox={isAdminSandbox}
       sessionUser={sessionUser}
+      initialSnapshot={initialSnapshot}
     >
       {children}
     </SharedPortalShell>

@@ -8,7 +8,6 @@ import {
   ArrowRight,
   Calendar,
   CheckCircle2,
-  Clock,
   ExternalLink,
   Lightbulb,
   Lock,
@@ -23,7 +22,6 @@ import {
 import { AppButton } from "@/components/ui/AppButton";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { notifyToast } from "@/components/ui/ToastRegion";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { mapUserError } from "@/lib/errors/user-messages";
 import type { FacultyProfile, IdeaProposal } from "@/lib/types/domain";
@@ -92,9 +90,9 @@ function readSavedDraftFromStorage(): SavedDraftState | null {
 }
 
 export function ProposeIdeaClient() {
-  const { snapshot, repository } = useDemoStore();
+  const { snapshot, repository, resolveRoleUserId } = useDemoStore();
   const searchParams = useSearchParams();
-  const studentId = DEMO_ROLE_USER_IDS.student;
+  const studentId = resolveRoleUserId("student");
 
   const queryFacultyId = searchParams.get("facultyId");
   const queryCloneFrom = searchParams.get("cloneFrom");
@@ -646,16 +644,14 @@ export function ProposeIdeaClient() {
                       />
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--ink-muted)]">
-                      <span className="inline-flex items-center gap-1">
-                        <MapPin className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-                        {faculty.officeRoom}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-                        {faculty.typicalReplyWindow}
-                      </span>
-                    </div>
+                    {faculty.officeRoom ? (
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--ink-muted)]">
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                          {faculty.officeRoom}
+                        </span>
+                      </div>
+                    ) : null}
 
                     <div className="flex flex-wrap gap-1.5">
                       {faculty.researchAreas.map((area) => (

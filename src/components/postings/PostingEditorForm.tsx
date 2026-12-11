@@ -667,7 +667,7 @@ export function PostingEditorForm({
                   type="text"
                   value={proxyReference}
                   onChange={(e) => setProxyReference(e.target.value)}
-                  placeholder="e.g. Email request from Dr. Mahbub Alam on Dec 10"
+                  placeholder="e.g. Email request from faculty on Dec 10"
                   className="min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
                 />
               </div>

@@ -16,14 +16,17 @@ export default async function StaffPortalLayout({
 }: {
   children: ReactNode;
 }) {
-  const { isDemoMode, sessionUser } = await resolvePortalLayoutContext("staff");
+  const { isDemoMode, isAdminSandbox, sessionUser, initialSnapshot } =
+    await resolvePortalLayoutContext("staff");
 
   return (
     <PortalShellClient
       role="staff"
       pageTitle="Staff home"
       isDemoMode={isDemoMode}
+      isAdminSandbox={isAdminSandbox}
       sessionUser={sessionUser}
+      initialSnapshot={initialSnapshot}
     >
       {children}
     </PortalShellClient>

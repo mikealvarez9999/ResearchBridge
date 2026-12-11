@@ -6,6 +6,7 @@ import { z } from "zod";
 import { getDb, type AppDatabase } from "@/db";
 import { users } from "@/db/schema";
 import { seedCatalog } from "@/db/seed/catalog";
+import iubCseRoster from "@/db/seed/iub-cse-roster.json";
 import { parseAllowedDomains, parseAllowedEmails } from "@/lib/env";
 
 export const StaffRosterEntrySchema = z.object({
@@ -22,46 +23,9 @@ export const StaffRosterEntrySchema = z.object({
 
 export type StaffRosterEntry = z.infer<typeof StaffRosterEntrySchema>;
 
-export const DEFAULT_PILOT_STAFF_ROSTER: StaffRosterEntry[] = [
-  {
-    email: "farhana.hossain@iub.edu.bd",
-    name: "Dr. Farhana Hossain",
-    role: "faculty",
-    designation: "Associate Professor",
-    officeRoom: "BC 5014",
-    department: "CSE",
-    researchAreas: ["Medical Computer Vision", "Explainable Deep Learning"],
-  },
-  {
-    email: "nusrat.jahan@iub.edu.bd",
-    name: "Dr. Nusrat Jahan",
-    role: "faculty",
-    designation: "Assistant Professor",
-    officeRoom: "BC 5022",
-    department: "CSE",
-    researchAreas: ["Bangla NLP", "Accessibility & HCI"],
-  },
-  {
-    email: "mahbub.alam@iub.edu.bd",
-    name: "Dr. Mahbub Alam",
-    role: "faculty",
-    designation: "Professor",
-    officeRoom: "BC 5008",
-    department: "CSE",
-    researchAreas: ["Smart Campus IoT", "Embedded Systems"],
-  },
-  {
-    email: "nabila.islam@iub.edu.bd",
-    name: "Nabila Islam",
-    role: "staff",
-    designation: "Program Officer, CSE Office",
-    officeRoom: "BC 5002",
-    department: "CSE",
-    researchAreas: [],
-    canProxyPost: true,
-    canReviewDeptApps: true,
-  },
-];
+export const DEFAULT_PILOT_STAFF_ROSTER: StaffRosterEntry[] = (
+  iubCseRoster as Array<Record<string, unknown>>
+).map((entry) => StaffRosterEntrySchema.parse(entry));
 
 export function isEmailAllowedForProvisioning(email: string): boolean {
   const normalized = email.trim().toLowerCase();

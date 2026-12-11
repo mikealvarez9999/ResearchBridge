@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
   Briefcase,
@@ -20,20 +20,23 @@ import {
 } from "lucide-react";
 import { DemoToolbar } from "@/components/demo/DemoToolbar";
 import { AppShell, type AppShellNavItem } from "@/components/patterns/AppShell";
+import { PortalDataProvider } from "@/components/patterns/PortalDataProvider";
 import { AppButton } from "@/components/ui/AppButton";
 import { AppModal } from "@/components/ui/AppModal";
+import { signOutUser } from "@/lib/auth/client";
 import { getChannelUnreadCount } from "@/lib/channels/origin";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { formatTimestamp } from "@/lib/format";
-import type { SessionUser, UserRole } from "@/lib/types/domain";
+import type { DemoSessionSnapshot, SessionUser, UserRole } from "@/lib/types/domain";
 import { cn } from "@/lib/utils";
 
 export interface PortalShellClientProps {
   role: UserRole;
   pageTitle: string;
   isDemoMode?: boolean;
+  isAdminSandbox?: boolean;
   sessionUser?: SessionUser | null;
+  initialSnapshot?: DemoSessionSnapshot | null;
   children: ReactNode;
 }
 
@@ -72,23 +75,53 @@ export function PortalShellClient({
   role,
   pageTitle,
   isDemoMode = true,
+  isAdminSandbox = false,
   sessionUser = null,
+  initialSnapshot = null,
   children,
 }: PortalShellClientProps) {
+  return (
+    <PortalDataProvider
+      isDemoMode={isDemoMode}
+      isAdminSandbox={isAdminSandbox}
+      sessionUser={sessionUser}
+      initialSnapshot={initialSnapshot}
+    >
+      <PortalShellInner
+        role={role}
+        pageTitle={pageTitle}
+        isDemoMode={isDemoMode}
+        isAdminSandbox={isAdminSandbox}
+        sessionUser={sessionUser}
+      >
+        {children}
+      </PortalShellInner>
+    </PortalDataProvider>
+  );
+}
+
+function PortalShellInner({
+  role,
+  pageTitle,
+  isDemoMode,
+  isAdminSandbox,
+  sessionUser,
+  children,
+}: Omit<PortalShellClientProps, "initialSnapshot">) {
   const pathname = usePathname();
-  const { snapshot, repository } = useDemoStore();
+  const router = useRouter();
+  const { snapshot, repository, resolveRoleUserId } = useDemoStore();
   const [demoDrawerOpen, setDemoDrawerOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
-  const userId =
-    !isDemoMode && sessionUser ? sessionUser.id : DEMO_ROLE_USER_IDS[role];
-  const demoUser = snapshot.users.find((u) => u.id === userId) ?? snapshot.users[0]!;
+  const userId = resolveRoleUserId(role);
+  const demoUser = snapshot.users.find((u) => u.id === userId) ?? snapshot.users[0];
   const displayName =
-    !isDemoMode && sessionUser ? sessionUser.name : demoUser.name;
+    !isDemoMode && sessionUser ? sessionUser.name : (demoUser?.name ?? "User");
   const displayIubId =
-    !isDemoMode && sessionUser ? sessionUser.iubId : demoUser.iubId;
-  const displayTitle = demoUser.title;
-  const displayOfficeRoom = demoUser.officeRoom;
+    !isDemoMode && sessionUser ? sessionUser.iubId : demoUser?.iubId;
+  const displayTitle = demoUser?.title;
+  const displayOfficeRoom = demoUser?.officeRoom;
 
   const userNotifications = snapshot.notifications.filter(
     (n) => n.userId === userId
@@ -342,6 +375,16 @@ export function PortalShellClient({
       isDemoMode={isDemoMode}
       hasInlineDemoToolbar={isDemoMode}
       onOpenDemoDrawer={isDemoMode ? () => setDemoDrawerOpen(true) : undefined}
+      onSignOut={
+        !isDemoMode && sessionUser
+          ? () => {
+              void signOutUser().finally(() => {
+                router.push("/signin");
+                router.refresh();
+              });
+            }
+          : undefined
+      }
       pageTitle={resolvePortalPageTitle(pathname, pageTitle)}
     >
       <div className="mx-auto max-w-6xl">
@@ -349,6 +392,7 @@ export function PortalShellClient({
           <DemoToolbar
             currentRole={role}
             variant="inline"
+            isAdminSandbox={isAdminSandbox}
             isDrawerOpen={demoDrawerOpen}
             onDrawerOpenChange={setDemoDrawerOpen}
           />

@@ -6,6 +6,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { users } from "@/db/schema";
 import {
+  extractIubStudentId,
   isAllowedGoogleAccount,
   resolveUserLifecycleOnSignIn,
 } from "@/lib/auth/onboarding";
@@ -140,6 +141,37 @@ function createBetterAuthInstance() {
                 department: "CSE",
               },
             };
+          },
+        },
+      },
+      session: {
+        create: {
+          before: async (session) => {
+            const rows = await db
+              .select()
+              .from(users)
+              .where(and(eq(users.id, session.userId), isNull(users.demoSessionId)))
+              .limit(1);
+            const existing = rows[0];
+            if (!existing) return;
+
+            if (existing.status === "suspended") {
+              throw new APIError("FORBIDDEN", {
+                message: "Your ResearchBridge account is suspended. Contact the CSE Office.",
+              });
+            }
+
+            if (existing.status === "invited") {
+              await db
+                .update(users)
+                .set({
+                  status: "active",
+                  emailVerified: true,
+                  iubId: existing.iubId ?? extractIubStudentId(existing.email),
+                  updatedAt: new Date(),
+                })
+                .where(eq(users.id, existing.id));
+            }
           },
         },
       },

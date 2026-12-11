@@ -10,7 +10,6 @@ import {
   type PostingFormSubmitPayload,
 } from "@/components/postings/PostingEditorForm";
 import { notifyToast } from "@/components/ui/ToastRegion";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { mapUserError } from "@/lib/errors/user-messages";
 
@@ -19,8 +18,8 @@ export function FacultyNewPostingClient() {
   const searchParams = useSearchParams();
   const duplicateFromId = searchParams.get("duplicateFrom");
 
-  const { snapshot, repository } = useDemoStore();
-  const facultyId = DEMO_ROLE_USER_IDS.faculty;
+  const { snapshot, repository, resolveRoleUserId, sessionUser } = useDemoStore();
+  const facultyId = resolveRoleUserId("faculty");
   const facultyProfile = snapshot.facultyProfiles[facultyId];
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -103,8 +102,8 @@ export function FacultyNewPostingClient() {
         mode="faculty"
         initialData={duplicatedInitialData}
         facultyId={facultyId}
-        facultyName={facultyProfile?.name ?? "Dr. Farhana Hossain"}
-        facultyDesignation={facultyProfile?.designation ?? "Associate Professor"}
+        facultyName={facultyProfile?.name ?? sessionUser?.name ?? "Faculty"}
+        facultyDesignation={facultyProfile?.designation ?? "Faculty"}
         skills={snapshot.skills}
         courses={snapshot.courses}
         isSubmitting={isSubmitting}

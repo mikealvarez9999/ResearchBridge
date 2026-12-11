@@ -17,7 +17,6 @@ import { AppSkillMultiSelect } from "@/components/ui/AppSkillMultiSelect";
 import { InlineHelpPopover } from "@/components/ui/InlineHelpPopover";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { notifyToast } from "@/components/ui/ToastRegion";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { mapUserError } from "@/lib/errors/user-messages";
 import { cn } from "@/lib/utils";
@@ -38,8 +37,8 @@ const SEMESTER_OPTIONS = Array.from({ length: 16 }, (_, idx) => {
 type LinkFieldKey = "githubUrl" | "linkedinUrl" | "cvUrl";
 
 export function StudentProfileClient() {
-  const { snapshot } = useDemoStore();
-  const studentId = DEMO_ROLE_USER_IDS.student;
+  const { snapshot, resolveRoleUserId } = useDemoStore();
+  const studentId = resolveRoleUserId("student");
   const existingProfile = snapshot.studentProfiles[studentId];
   const profileSignature = JSON.stringify(existingProfile ?? null);
 
@@ -47,19 +46,19 @@ export function StudentProfileClient() {
 }
 
 function StudentProfileForm() {
-  const { snapshot, repository } = useDemoStore();
-  const studentId = DEMO_ROLE_USER_IDS.student;
+  const { snapshot, repository, resolveRoleUserId, sessionUser } = useDemoStore();
+  const studentId = resolveRoleUserId("student");
   const user = snapshot.users.find((u) => u.id === studentId);
   const existingProfile = snapshot.studentProfiles[studentId];
 
   const [semester, setSemester] = useState(
-    String(existingProfile?.semesterNumber ?? 9)
+    String(existingProfile?.semesterNumber ?? 1)
   );
   const [cgpaInput, setCgpaInput] = useState(
-    existingProfile ? existingProfile.cgpa.toFixed(2) : "3.74"
+    existingProfile ? existingProfile.cgpa.toFixed(2) : ""
   );
   const [hoursInput, setHoursInput] = useState(
-    String(existingProfile?.hoursPerWeek ?? 12)
+    String(existingProfile?.hoursPerWeek ?? 8)
   );
   const [bio, setBio] = useState(existingProfile?.bio ?? "");
   const [researchInterests, setResearchInterests] = useState<string[]>(
@@ -340,9 +339,9 @@ function StudentProfileForm() {
                 />
               </div>
               <p className="font-mono-id text-lg font-semibold text-[var(--ink-primary)]">
-                {existingProfile?.iubId ?? user?.iubId ?? "2111471"}{" "}
+                {existingProfile?.iubId ?? user?.iubId ?? sessionUser?.iubId ?? "Verified IUB"}{" "}
                 <span className="text-xs font-normal text-[var(--ink-muted)]">
-                  ({user?.email ?? "2111471@iub.edu.bd"})
+                  ({user?.email ?? sessionUser?.email ?? ""})
                 </span>
               </p>
             </div>

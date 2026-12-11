@@ -142,7 +142,7 @@ describe("ResearchChannel repository operations", () => {
     });
 
     expect(added.hostDomain).toBe("docs.google.com");
-    expect(added.addedByName).toBe("Dr. Farhana Hossain");
+    expect(added.addedByName).toBe("DEMO PROFESSOR-1");
 
     const afterAdd = await repo.getChannel(CHANNEL_RETINAL, STUDENT_TAHSIN);
     expect(afterAdd?.links.some((l) => l.id === added.id)).toBe(true);

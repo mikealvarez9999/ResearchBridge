@@ -50,7 +50,7 @@ describe("Ongoing student intake & staff proxy repository methods", () => {
     });
 
     expect(channel.studentId).toBe(DEMO_ROLE_USER_IDS.student);
-    expect(channel.studentName).toBe("Tahsin Ahmed");
+    expect(channel.studentName).toBe("DEMO STUDENT");
     expect(channel.studentIubId).toBe("2111471");
     expect(channel.studentAccountStatus).toBe("active");
     expect(channel.origin).toBe("ongoing_research");
@@ -193,7 +193,7 @@ describe("Ongoing student intake & staff proxy repository methods", () => {
 
     const emails = await repo.listDemoEmails();
     expect(emails[0]?.triggeredByEvent).toBe("proxy_posting.created");
-    expect(emails[0]?.toEmail).toBe("khalid.mahmud@iub.edu.bd");
+    expect(emails[0]?.toEmail).toBe("demo.professor4@iub.edu.bd");
   });
 
   it("logs faculty reminder via markFacultyNotifiedByStaff without changing application status", async () => {

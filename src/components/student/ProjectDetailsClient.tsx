@@ -20,7 +20,6 @@ import { EmptyStateCard } from "@/components/patterns/EmptyStateCard";
 import { AppButton } from "@/components/ui/AppButton";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { notifyToast } from "@/components/ui/ToastRegion";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { evaluateEligibility } from "@/lib/eligibility/evaluate";
 import { mapUserError } from "@/lib/errors/user-messages";
@@ -73,8 +72,8 @@ function createSamplePdfBlob(posting: Posting): Blob {
 }
 
 export function ProjectDetailsClient({ postingId }: ProjectDetailsClientProps) {
-  const { snapshot, repository } = useDemoStore();
-  const studentId = DEMO_ROLE_USER_IDS.student;
+  const { snapshot, repository, resolveRoleUserId } = useDemoStore();
+  const studentId = resolveRoleUserId("student");
   const profile = snapshot.studentProfiles[studentId];
 
   const posting = snapshot.postings.find((p) => p.id === postingId) ?? null;
@@ -443,7 +442,7 @@ export function ProjectDetailsClient({ postingId }: ProjectDetailsClientProps) {
               </p>
             </div>
 
-            {faculty ? (
+            {faculty && faculty.officeRoom ? (
               <dl className="space-y-2 border-y border-[var(--border-default)] py-3 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <dt className="inline-flex items-center gap-1.5 text-[var(--ink-muted)]">
@@ -452,12 +451,6 @@ export function ProjectDetailsClient({ postingId }: ProjectDetailsClientProps) {
                   </dt>
                   <dd className="font-mono-id font-medium text-[var(--ink-primary)]">
                     {faculty.officeRoom}
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-[var(--ink-muted)]">Typical reply</dt>
-                  <dd className="font-medium text-[var(--ink-primary)]">
-                    {faculty.typicalReplyWindow}
                   </dd>
                 </div>
               </dl>

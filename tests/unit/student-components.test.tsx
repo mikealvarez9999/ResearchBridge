@@ -259,7 +259,7 @@ describe("StudentApplicationsClient", () => {
     });
     fireEvent.click(seeMessageButtons[0]!);
     expect(
-      screen.getByText(/Message from Dr\. Farhana Hossain/i)
+      screen.getByText(/Message from DEMO PROFESSOR-1/i)
     ).toBeInTheDocument();
     expect(
       screen.getByText(

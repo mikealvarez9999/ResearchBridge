@@ -17,7 +17,7 @@ describe("DemoStoreRepository (isolated stateful IUB CSE demo store)", () => {
     expect(courses.some((c) => c.code === "CSE 317")).toBe(true);
     expect(postings.length).toBeGreaterThanOrEqual(4);
     expect(postings.some((p) => Boolean(p.circularPdf))).toBe(true);
-    expect(faculty.some((f) => f.name.includes("Farhana Hossain"))).toBe(true);
+    expect(faculty.some((f) => f.name === "DEMO PROFESSOR-1")).toBe(true);
   });
 
   it("switches active persona cleanly across student, faculty, and staff roles", async () => {
@@ -25,19 +25,19 @@ describe("DemoStoreRepository (isolated stateful IUB CSE demo store)", () => {
 
     const initial = await repo.getActiveUser();
     expect(initial.role).toBe("student");
-    expect(initial.name).toBe("Tahsin Ahmed");
+    expect(initial.name).toBe("DEMO STUDENT");
 
     const faculty = await repo.switchDemoRole("faculty");
     expect(faculty.role).toBe("faculty");
-    expect(faculty.name).toBe("Dr. Farhana Hossain");
+    expect(faculty.name).toBe("DEMO PROFESSOR-1");
 
     const staff = await repo.switchDemoRole("staff");
     expect(staff.role).toBe("staff");
-    expect(staff.name).toBe("Nabila Islam");
+    expect(staff.name).toBe("DEMO STAFF");
 
     const backToStudent = await repo.switchDemoRole("student");
     expect(backToStudent.role).toBe("student");
-    expect(backToStudent.email).toBe("2111471@iub.edu.bd");
+    expect(backToStudent.email).toBe("demo.student@iub.edu.bd");
   });
 
   it("isolates state across distinct demo sessions and restores cleanly on reset", async () => {
@@ -139,7 +139,7 @@ describe("DemoStoreRepository (isolated stateful IUB CSE demo store)", () => {
     const notifications = await repo.listNotifications("user-faculty-nusrat");
     expect(
       notifications.some(
-        (n) => n.category === "applications" && n.body.includes("Tahsin Ahmed")
+        (n) => n.category === "applications" && n.body.includes("DEMO STUDENT")
       )
     ).toBe(true);
 
@@ -148,7 +148,7 @@ describe("DemoStoreRepository (isolated stateful IUB CSE demo store)", () => {
       emails.some(
         (m) =>
           m.triggeredByEvent === "application.submitted" &&
-          m.toEmail === "nusrat.jahan@iub.edu.bd"
+          m.toEmail === "demo.professor2@iub.edu.bd"
       )
     ).toBe(true);
 

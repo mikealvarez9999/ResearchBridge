@@ -46,12 +46,13 @@ describe("PublicNavHeader session state", () => {
     expect(screen.queryByRole("button", { name: /sign out/i })).not.toBeInTheDocument();
   });
 
-  it("shows IUB ID and Sign out button instead of Sign in when authenticated", () => {
+  it("shows student name and Sign out button instead of Sign in when authenticated", () => {
     render(
       <PublicNavHeader showAnchorLinks={false} sessionUser={studentOnboardingUser} />
     );
     expect(screen.queryByRole("link", { name: "Sign in" })).not.toBeInTheDocument();
-    expect(screen.getByText("2111471")).toBeInTheDocument();
+    expect(screen.getByText("Tahsin Ahmed")).toBeInTheDocument();
+    expect(screen.queryByText("2111471")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /sign out/i })).toBeInTheDocument();
   });
 

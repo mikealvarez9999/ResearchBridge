@@ -11,7 +11,6 @@ import {
   type PostingFormSubmitPayload,
 } from "@/components/postings/PostingEditorForm";
 import { notifyToast } from "@/components/ui/ToastRegion";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { mapUserError } from "@/lib/errors/user-messages";
 
@@ -23,8 +22,8 @@ export function FacultyEditPostingClient({
   postingId,
 }: FacultyEditPostingClientProps) {
   const router = useRouter();
-  const { snapshot, repository } = useDemoStore();
-  const facultyId = DEMO_ROLE_USER_IDS.faculty;
+  const { snapshot, repository, resolveRoleUserId } = useDemoStore();
+  const facultyId = resolveRoleUserId("faculty");
   const facultyProfile = snapshot.facultyProfiles[facultyId];
 
   const [isSubmitting, setIsSubmitting] = useState(false);

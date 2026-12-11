@@ -9,7 +9,6 @@ import { AppButton } from "@/components/ui/AppButton";
 import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { notifyToast } from "@/components/ui/ToastRegion";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { mapUserError } from "@/lib/errors/user-messages";
 import { formatShortDate } from "@/lib/format";
@@ -24,8 +23,8 @@ const PENDING_STATUSES = new Set<Application["status"]>([
 ]);
 
 export function StaffApplicantsClient() {
-  const { snapshot, repository } = useDemoStore();
-  const staffId = DEMO_ROLE_USER_IDS.staff;
+  const { snapshot, repository, resolveRoleUserId, sessionUser } = useDemoStore();
+  const staffId = resolveRoleUserId("staff");
   const staffProfile = snapshot.staffProfiles[staffId];
 
   const [scope, setScope] = useState<WaitingScope>("overdue");
@@ -88,7 +87,7 @@ export function StaffApplicantsClient() {
         role="staff"
         heading="Waiting-age overview (read-only)"
         subtitle="Monitor how long student applications have been waiting on faculty review, sorted oldest first. Admissions decisions stay strictly with faculty supervisors."
-        metaLine={`${staffProfile?.name ?? "Nabila Islam"} · Read-only audit view`}
+        metaLine={`${staffProfile?.name ?? sessionUser?.name ?? "CSE Office"} · Read-only audit view`}
         actions={
           <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--ink-secondary)]">
             <ShieldCheck className="size-3.5 shrink-0" strokeWidth={1.75} />

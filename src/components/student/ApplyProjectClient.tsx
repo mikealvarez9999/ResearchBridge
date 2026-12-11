@@ -20,7 +20,6 @@ import { AppButton } from "@/components/ui/AppButton";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { notifyToast } from "@/components/ui/ToastRegion";
 import { buildApplicationTimelineSteps } from "@/lib/applications/timeline";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { evaluateEligibility } from "@/lib/eligibility/evaluate";
 import { mapUserError } from "@/lib/errors/user-messages";
@@ -40,8 +39,8 @@ const ACTIVE_APPLICATION_STATUSES = new Set<Application["status"]>([
 ]);
 
 export function ApplyProjectClient({ postingId }: ApplyProjectClientProps) {
-  const { snapshot, repository } = useDemoStore();
-  const studentId = DEMO_ROLE_USER_IDS.student;
+  const { snapshot, repository, resolveRoleUserId, sessionUser } = useDemoStore();
+  const studentId = resolveRoleUserId("student");
   const user = snapshot.users.find((u) => u.id === studentId);
   const profile = snapshot.studentProfiles[studentId];
   const posting = snapshot.postings.find((p) => p.id === postingId) ?? null;
@@ -413,13 +412,13 @@ export function ApplyProjectClient({ postingId }: ApplyProjectClientProps) {
               <div>
                 <span className="text-[var(--ink-muted)]">Student</span>
                 <p className="mt-0.5 font-medium text-[var(--ink-primary)]">
-                  {user?.name ?? "Tahsin Ahmed"}
+                  {user?.name ?? sessionUser?.name ?? "Student"}
                 </p>
               </div>
               <div>
                 <span className="text-[var(--ink-muted)]">IUB ID</span>
                 <p className="font-mono-id mt-0.5 font-medium text-[var(--ink-primary)]">
-                  {profile?.iubId ?? user?.iubId ?? "2111471"}
+                  {profile?.iubId ?? user?.iubId ?? sessionUser?.iubId ?? "Pending"}
                 </p>
               </div>
               <div>

@@ -55,7 +55,7 @@ describe("Proposal Targeting & Lifecycle (Task 2.4)", () => {
     });
 
     expect(created.facultyId).toBe("user-faculty-farhana");
-    expect(created.facultyName).toBe("Dr. Farhana Hossain");
+    expect(created.facultyName).toBe("DEMO PROFESSOR-1");
     expect(created.status).toBe("sent");
     expect(created.teammateIubIds).toEqual(["2120843"]);
   });

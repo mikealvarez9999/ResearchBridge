@@ -18,15 +18,14 @@ import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
 import { InlineHelpPopover } from "@/components/ui/InlineHelpPopover";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { notifyToast } from "@/components/ui/ToastRegion";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { mapUserError } from "@/lib/errors/user-messages";
 import { formatAuditActionLabel, formatShortDate } from "@/lib/format";
 import type { Application } from "@/lib/types/domain";
 
 export function StaffDashboardClient() {
-  const { snapshot, repository } = useDemoStore();
-  const staffId = DEMO_ROLE_USER_IDS.staff;
+  const { snapshot, repository, resolveRoleUserId, sessionUser } = useDemoStore();
+  const staffId = resolveRoleUserId("staff");
 
   const [pendingNudgeApp, setPendingNudgeApp] = useState<Application | null>(
     null
@@ -68,7 +67,7 @@ export function StaffDashboardClient() {
     <div className="space-y-6">
       <RoleBannerHeader
         role="staff"
-        heading={`CSE Office coordination, ${staffProfile?.name.split(" ")[0] ?? "Nabila"}`}
+        heading={`CSE Office coordination, ${(staffProfile?.name ?? sessionUser?.name ?? "Staff").split(" ")[0]}`}
         subtitle="Publish postings on behalf of faculty, monitor applications waiting more than 5 days, and log reminders while keeping admissions decisions strictly with supervisors."
         metaLine={`${staffProfile?.designation ?? "Program Officer, Department of CSE"} · Room ${staffProfile?.officeRoom ?? "BC 5002"}`}
         actions={

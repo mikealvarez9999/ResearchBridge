@@ -24,7 +24,6 @@ import { AppSelect } from "@/components/ui/AppSelect";
 import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { notifyToast } from "@/components/ui/ToastRegion";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { mapUserError } from "@/lib/errors/user-messages";
 import {
@@ -79,8 +78,8 @@ export interface FacultyProposalScheduleClientProps {
 export function FacultyProposalScheduleClient({
   propId,
 }: FacultyProposalScheduleClientProps) {
-  const { snapshot, repository } = useDemoStore();
-  const facultyId = DEMO_ROLE_USER_IDS.faculty;
+  const { snapshot, repository, resolveRoleUserId } = useDemoStore();
+  const facultyId = resolveRoleUserId("faculty");
 
   const proposal = snapshot.proposals.find(
     (p) => p.id === propId && p.facultyId === facultyId

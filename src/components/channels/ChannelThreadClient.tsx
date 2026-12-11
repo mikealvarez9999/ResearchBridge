@@ -26,7 +26,6 @@ import {
   formatLinkCategoryLabel,
   getOriginBadgeProps,
 } from "@/lib/channels/origin";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { mapUserError } from "@/lib/errors/user-messages";
 import {
@@ -51,9 +50,9 @@ const LINK_CATEGORIES: Array<{ id: ChannelLink["category"]; label: string }> = [
 ];
 
 export function ChannelThreadClient({ projectId }: ChannelThreadClientProps) {
-  const { snapshot, repository } = useDemoStore();
+  const { snapshot, repository, activeUserId } = useDemoStore();
   const activeRole = snapshot.activeRole;
-  const userId = DEMO_ROLE_USER_IDS[activeRole];
+  const userId = activeUserId;
   const activeUser = snapshot.users.find((u) => u.id === userId);
 
   const channel = useMemo(

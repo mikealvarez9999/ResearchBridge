@@ -140,8 +140,8 @@ export function PublicNavHeader({
             </Link>
           ) : sessionUser ? (
             <div className="flex items-center gap-2">
-              <span className="hidden rounded-[var(--radius-pill)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2.5 py-1 font-mono-id text-xs font-medium text-[var(--ink-secondary)] md:inline-block">
-                {sessionUser.iubId ?? sessionUser.email}
+              <span className="hidden rounded-[var(--radius-pill)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--ink-primary)] md:inline-block">
+                {sessionUser.name}
               </span>
               {sessionUser.status === "active" ? (
                 <Link

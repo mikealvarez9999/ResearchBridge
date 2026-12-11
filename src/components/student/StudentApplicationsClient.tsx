@@ -21,7 +21,6 @@ import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { notifyToast } from "@/components/ui/ToastRegion";
 import { buildApplicationTimelineSteps } from "@/lib/applications/timeline";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { formatFullDate, formatShortDate } from "@/lib/format";
 import type { Application } from "@/lib/types/domain";
@@ -51,8 +50,8 @@ function matchesFilter(app: Application, filter: FilterTabId): boolean {
 }
 
 export function StudentApplicationsClient() {
-  const { snapshot, repository } = useDemoStore();
-  const studentId = DEMO_ROLE_USER_IDS.student;
+  const { snapshot, repository, resolveRoleUserId } = useDemoStore();
+  const studentId = resolveRoleUserId("student");
 
   const [activeTab, setActiveTab] = useState<FilterTabId>("all");
   const [detailAppId, setDetailAppId] = useState<string | null>(null);

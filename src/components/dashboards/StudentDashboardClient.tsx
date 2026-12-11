@@ -22,7 +22,6 @@ import { AppModal } from "@/components/ui/AppModal";
 import { InlineHelpPopover } from "@/components/ui/InlineHelpPopover";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { notifyToast } from "@/components/ui/ToastRegion";
-import { DEMO_ROLE_USER_IDS } from "@/lib/data/seed-fixtures";
 import { useDemoStore } from "@/lib/data/use-demo-store";
 import { evaluateEligibility } from "@/lib/eligibility/evaluate";
 import { mapUserError } from "@/lib/errors/user-messages";
@@ -48,8 +47,8 @@ interface RankedPosting {
 type PostingFilter = "all" | "eligible" | "saved";
 
 export function StudentDashboardClient() {
-  const { snapshot, repository } = useDemoStore();
-  const studentId = DEMO_ROLE_USER_IDS.student;
+  const { snapshot, repository, resolveRoleUserId, sessionUser } = useDemoStore();
+  const studentId = resolveRoleUserId("student");
 
   const [meetingModalOpen, setMeetingModalOpen] = useState(false);
   const [channelModalOpen, setChannelModalOpen] = useState(false);
@@ -189,9 +188,13 @@ export function StudentDashboardClient() {
     <div className="space-y-6">
       <RoleBannerHeader
         role="student"
-        heading={`Welcome back, ${user?.name.split(" ")[0] ?? "Tahsin"}`}
+        heading={`Welcome back, ${(user?.name ?? sessionUser?.name ?? "Student").split(" ")[0]}`}
         subtitle="Review your offered supervision meeting, check transparent criteria matches across open postings, and keep your research channel current."
-        metaLine={`IUB ID ${profile?.iubId ?? "2111471"} · Semester ${profile?.semesterNumber ?? 9} · CGPA ${(profile?.cgpa ?? 3.74).toFixed(2)} · ${profile?.hoursPerWeek ?? 12} hrs/week available`}
+        metaLine={
+          profile
+            ? `IUB ID ${profile.iubId} · Semester ${profile.semesterNumber} · CGPA ${profile.cgpa.toFixed(2)} · ${profile.hoursPerWeek} hrs/week available`
+            : `IUB ID ${user?.iubId ?? sessionUser?.iubId ?? "Verified"} · Complete your academic profile`
+        }
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Link
