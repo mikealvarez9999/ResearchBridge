@@ -1,7 +1,7 @@
 # ResearchBridge Design Language & UI Specification
 
-* **Version:** 1.1 (Updated 2026-12-11 - Faculty Review UX & Anti-Slop Dashboard Standards)
-* **Date:** 2026-12-09 (Addendum: 2026-12-11)
+* **Version:** 1.2 (Updated 2026-12-12 - Typography, Token Scale & Implemented Pattern Sync)
+* **Date:** 2026-12-09 (Addendum: 2026-12-11, Synced: 2026-12-12)
 * **Status:** Approved Design Addendum (See Section 9)
 * **Author:** mikealvarez9999
 * **Scope:** Visual identity, three-layer design token architecture, typography, HeroUI v3 + Tailwind CSS v4 component standards, responsive layout rules, and binding HCI compliance rules ([hci_principles.md](../../../hci_principles.md)).
@@ -23,7 +23,7 @@ Key visual pillars:
 * **IUB Royal Indigo (`#2F3391`)** as the primary action, link, and active-navigation accent (scoring `10.48:1` WCAG AAA with white text), softened by `#EDF1FF` active pills and hover states.
 * **Restrained crest warmth (`#F7941D` Torch Amber and `#812990` Torch Plum):** Amber provides subtle warmth for pending/attention indicators and duotone landing accents; Plum is strictly capped at `<= 5%` visual budget (reserved for Senior Project `CSE 498/499` track badges and minimal crest-inspired accents, never generic purple UI sprawl).
 * **Crisp rounded geometry** (`10px`-`14px` cards and controls) paired with indigo-tinted `1px` hairline borders (`#E2E6F3`) and whisper-light shadows for clear affordance without clutter.
-* **Editorial serif headings (`Newsreader`)** paired with clean humanist UI typography (`Manrope`) and sharp monospace academic identifiers (`JetBrains Mono`), making long abstracts, meeting notes, and structured requirements calm and scannable.
+* **Geometric modern headings (`Plus Jakarta Sans`)** paired with clean, legible UI typography (`Inter`) and sharp monospace academic identifiers (`JetBrains Mono`), making long abstracts, meeting notes, and structured requirements calm and scannable.
 * **Restrained duotone line-art illustrations** strictly for `00 Landing`, first-login onboarding, and empty states (zero decorative clutter inside active data workflows, satisfying Nielsen H-8 and Norman/Ortony/Revelle's Emotional Model).
 
 ### Voice, Tone & Microcopy (Reeves & Nass + Shneiderman Section 4)
@@ -63,7 +63,7 @@ Layer 3: Component tokens (HeroUI v3 & app wrapper bindings) -> src/styles/token
 | **IUB Royal Indigo (Primary)** | `50: #F5F7FF`, `100: #EDF1FF`, `200: #D8E0FF`, `300: #B4C1FF`, `400: #8A94FF`, `500: #5B63D6`, `600: #3D42B0`, `700: #2F3391` (IUB official primary), `800: #232673`, `900: #181B54`, `950: #07091F`, `hc: #1B1E6E` | Primary actions, active navigation markers, links, focus indicators |
 | **IUB Torch Amber (Warmth)** | `50: #FFF6EB`, `200: #FDE0B6`, `400: #FBBF24`, `500: #F7941D` (IUB crest flame), `700: #9A4A00`, `900: #5C2B00`, `hc: #6E3200` | Pending, Awaiting sign-off, Unread >5 days, Returned for changes, restrained duotone warmth |
 | **IUB Torch Plum (Track Accent)** | `50: #FAF0FC`, `200: #E9C6F0`, `400: #D98AE6`, `500: #812990` (IUB crest flame), `700: #6F1F7D`, `900: #3D1047`, `hc: #541261` | Strictly capped (`<= 5%` budget): Senior Project (`CSE 498/499`) track pill and subtle illustration accents |
-| **Semantic Green** | `50: #F0FDF4`, `200: #BBF7D0`, `400: #4ADE80`, `700: #15803D`, `900: #14532D`, `hc: #005221` | Accepted, Signed off, Approved, Active Senior Project |
+| **Semantic Green** | `50: #F0FDF4`, `200: #BBF7D0`, `400: #4ADE80`, `700: #147236`, `900: #14532D`, `hc: #005221` | Accepted, Signed off, Approved, Active Senior Project |
 | **Semantic Crimson** | `50: #FEF2F2`, `200: #FECACA`, `400: #F87171`, `700: #B91C1C`, `900: #7F1D1D`, `hc: #8B0000` | Declined, Destructive confirmation, Overdue deadline, Validation error |
 | **Semantic Cobalt** | `50: #EFF6FF`, `200: #BFDBFE`, `400: #60A5FA`, `700: #1D4ED8`, `900: #1E3A8A`, `hc: #002D85` | Shortlisted, Appointment offered, Info banner, Admin-posted badge |
 
@@ -89,7 +89,7 @@ Theme state is controlled via `next-themes` with `attribute="data-theme"` on `<h
 | `--accent-soft-fg` | `#25287A` (11.20:1 on soft) | `#C4CCFF` (9.67:1 on soft) | `#141757` (13.86:1 on soft) |
 | `--accent-warm-bg / fg` | `#FFF6EB` / `#9A4A00` (5.85:1) | `#2E1E0B` / `#FBBF24` | `#FFFFFF` / `#6E3200` (`2px` border) |
 | `--accent-track-bg / fg` | `#FAF0FC` / `#6F1F7D` (8.73:1) | `#2B1433` / `#E5A8F0` | `#FFFFFF` / `#541261` (`2px` border) |
-| `--status-success-bg / fg` | `#F0FDF4` / `#15803D` | `#0E2918` / `#4ADE80` | `#FFFFFF` / `#005221` (`2px` border) |
+| `--status-success-bg / fg` | `#F0FDF4` / `#147236` | `#0E2918` / `#4ADE80` | `#FFFFFF` / `#005221` (`2px` border) |
 | `--status-warning-bg / fg` | `#FFF6EB` / `#9A4A00` | `#2E1E0B` / `#FBBF24` | `#FFFFFF` / `#6E3200` (`2px` border) |
 | `--status-danger-bg / fg` | `#FEF2F2` / `#B91C1C` | `#2F1012` / `#F87171` | `#FFFFFF` / `#8B0000` (`2px` border) |
 | `--status-info-bg / fg` | `#EFF6FF` / `#1D4ED8` | `#0E1F3D` / `#60A5FA` | `#FFFFFF` / `#002D85` (`2px` border) |
@@ -117,8 +117,9 @@ Key Layer 3 component bindings mapped in `component.css`:
 * `--radius-card: 0.875rem` (`14px`, cards/panels/modals)
 * `--radius-pill: 9999px` (skill tags, status badges, filter chips)
 * `--border-width-surface`: `1px` in Light/Dark, `2px` in High-Contrast
-* `--shadow-card`: `0 1px 2px rgb(4 6 45 / 0.05)` in Light, `none` in Dark and High-Contrast
-* `--shadow-overlay`: `0 12px 32px rgb(4 6 45 / 0.12)` in Light, `0 12px 32px rgb(0 0 0 / 0.50)` in Dark, `none` (with `2px solid #000000`) in High-Contrast
+* `--shadow-card`: `0 1px 3px rgb(4 6 45 / 0.05), 0 1px 2px rgb(4 6 45 / 0.03)` in Light, `none` in Dark and High-Contrast
+* `--shadow-elevated`: `0 16px 40px -12px rgb(4 6 45 / 0.14), 0 4px 12px -2px rgb(4 6 45 / 0.05)` in Light, `0 18px 44px -12px rgb(0 0 0 / 0.55)` in Dark, `none` in High-Contrast
+* `--shadow-overlay`: `0 12px 32px rgb(4 6 45 / 0.12)` in Light, `0 12px 32px rgb(0 0 0 / 0.5)` in Dark, `none` (with `--overlay-shadow: 0 0 0 2px var(--pure-black)`) in High-Contrast
 
 ---
 
@@ -128,22 +129,22 @@ All fonts load via `next/font/google` in `src/app/layout.tsx` and expose CSS var
 
 | Role | Font Family | Fallback Stack | Usage |
 | :--- | :--- | :--- | :--- |
-| **Display / Headings** | `Newsreader` (optical variable, weights 500, 600) | `Georgia, var(--font-bengali), serif` | Landing hero, page titles (`h1`), major section headers (`h2`), empty-state headlines |
-| **UI & Body** | `Manrope` (weights 400, 500, 600, 700) | `var(--font-bengali), system-ui, sans-serif` | Navigation, buttons, labels, body copy, abstracts, tables, form inputs |
-| **Code & Academic IDs** | `JetBrains Mono` (weights 400, 500) | `ui-monospace, monospace` | IUB IDs (`2111471`), course codes (`CSE 498`), semester codes, audit timestamps |
+| **Display / Headings** | `Plus Jakarta Sans` (weights 500, 600, 700) | `var(--font-sans), var(--font-bengali), system-ui, sans-serif` | Landing hero, page titles (`h1`), major section headers (`h2`), `.font-heading` (`letter-spacing: -0.02em`), empty-state headlines |
+| **UI & Body** | `Inter` (weights 400, 500, 600, 700) | `var(--font-bengali), system-ui, sans-serif` | Navigation, buttons, labels, body copy, abstracts, tables, form inputs |
+| **Code & Academic IDs** | `JetBrains Mono` (weights 400, 500, 600) | `ui-monospace, monospace` | IUB IDs (`2111471`), course codes (`CSE 498`), semester codes, audit timestamps |
 | **Bengali Script** | `Noto Sans Bengali` (weights 400, 500, 600) | `sans-serif` | Seamless rendering of Bangla project titles, student names, and meeting notes |
 
 ### Type Scale & Readability Rules
 
 | Token | Size / Line-Height | Font / Weight | Usage |
 | :--- | :--- | :--- | :--- |
-| `--text-hero` | `clamp(2rem, 3.5vw, 2.75rem)` / `1.15` | `Newsreader` 600 | `00 Landing` headline only |
-| `--text-page-title` | `1.75rem` (`28px`) / `1.25` | `Newsreader` 600 | Top-of-page screen title (`S1`-`A6`) |
-| `--text-section` | `1.25rem` (`20px`) / `1.35` | `Newsreader` 500 | Major card/section headings |
-| `--text-card-title` | `1.0625rem` (`17px`) / `1.4` | `Manrope` 600 | Project titles in cards, dialog titles |
-| `--text-body` | `0.9375rem` (`15px`) / `1.6` | `Manrope` 400 | Descriptions, abstracts, meeting notes (max measure `68ch`) |
-| `--text-ui` | `0.875rem` (`14px`) / `1.45` | `Manrope` 500 | Buttons, nav links, form labels, table cells |
-| `--text-caption` | `0.8125rem` (`13px`) / `1.45` | `Manrope` 500 | Metadata rows, helper hints, badge text (minimum text size: never below `12px`) |
+| `--text-hero` | `clamp(2.25rem, 4.2vw, 3.25rem)` / `1.15` | `Plus Jakarta Sans` 600/700 | `00 Landing` headline only |
+| `--text-page-title` | `1.875rem` (`30px`) / `1.25` | `Plus Jakarta Sans` 600 | Top-of-page screen title (`S1`-`A6`) |
+| `--text-section` | `1.3125rem` (`21px`) / `1.35` | `Plus Jakarta Sans` 500/600 | Major card/section headings |
+| `--text-card-title` | `1.0625rem` (`17px`) / `1.4` | `Inter` 600 | Project titles in cards, dialog titles |
+| `--text-body` | `0.96875rem` (`15.5px`) / `1.6` | `Inter` 400 | Descriptions, abstracts, meeting notes (max measure `68ch`) |
+| `--text-ui` | `0.90625rem` (`14.5px`) / `1.45` | `Inter` 500 | Buttons, nav links, form labels, table cells |
+| `--text-caption` | `0.84375rem` (`13.5px`) / `1.45` | `Inter` 500 | Metadata rows, helper hints, badge text (minimum text size: never below `12px`) |
 | `--text-mono-meta` | `0.8125rem` (`13px`) / `1.4` | `JetBrains Mono` 500 | `2111471`, `CSE 498`, `3/3`, `Dec 20` |
 
 * **Numeric alignment:** Apply `font-variant-numeric: tabular-nums` to all KPI cards, CGPA values, skill-match ratios (`3/3`), table counts, and deadlines.
@@ -194,7 +195,7 @@ To prevent verbose compound boilerplate across 32+ screens and guarantee consist
 ### 5.2 Eight Polymorphic Core Layout Primitives (`src/components/patterns/`)
 All 32 wireframe screens + 4 workspace tabs + `F1` Committee Evaluations compose from these 8 shared patterns:
 
-1. **`AppShell`**: Collapsible desktop sidebar (`240px` expanded / `64px` icon rail) with a compact **Role View Switcher pill** at the top of the sidebar for dual-role accounts (e.g., Student-TA switching cleanly between `Student view` and `Admin / TA view`, or Faculty Coordinator switching between `Faculty view` and `Department Admin view`, keeping each nav list focused) + sticky top bar (page title, `Cmd/Ctrl+K` quick-jump button, Theme switcher `[Light / Dark / High-Contrast]`, Notification bell with unread count, Profile menu, plus isolated Demo Role Switcher + Demo Mail Inspector + per-session Reset banner when `DEMO_MODE=true`) + mobile bottom navigation bar (4 primary routes + "More" drawer).
+1. **`AppShell`**: Collapsible desktop sidebar (`248px` expanded / `68px` icon rail) with a compact **Role View Switcher pill** at the top of the sidebar for dual-role accounts (e.g., Student-TA switching cleanly between `Student view` and `Admin / TA view`, or Faculty Coordinator switching between `Faculty view` and `Department Admin view`, keeping each nav list focused) + sticky top bar (page title, `Cmd/Ctrl+K` quick-jump button, Theme switcher `[Light / Dark / High-Contrast]`, Notification bell with unread count, Profile menu, plus isolated Demo Role Switcher + Demo Mail Inspector + per-session Reset banner when `DEMO_MODE=true`) + mobile bottom navigation bar (4 primary routes + "More" drawer).
 2. **`PostingCard`**: Used identically across `S1` matched feed, `S2` Browse, `F3` Live Preview, and `A2` Proxy-Posting Live Preview so faculty/admins see the exact student rendering. Displays deterministic skill-match pill (`4/5 skills matched`) when viewed by a student.
 3. **`FilterableList`**: Shared shell for `S2`, `S5`, `F2`, `F4`, `A3`, `A4`, `A5` combining search input, status tabs with counts, faceted filter drawer/sidebar, active filter chips with one-click `Clear filters`, empty state, and accessible pagination.
 4. **`StatusTimeline`**: Accessible horizontal (desktop) / vertical (mobile) numbered stepper used for `S5` application states, `S6` 3-step idea proposal wizard, `S7` proposal & appointment progress, and `S11`-`S13` / `F9` / `A6` 4-step Senior Project unlock tracker.
@@ -209,7 +210,7 @@ All 32 wireframe screens + 4 workspace tabs + `F1` Committee Evaluations compose
 
 | Breakpoint | Width | Navigation | Grid & Tables | Workspace & Kanban |
 | :--- | :--- | :--- | :--- | :--- |
-| **Desktop** | `>= 1024px` | Collapsible left sidebar (`240px` / `64px`) + top bar + `Cmd/Ctrl+K` palette | 2-column split (main + sticky right sidebar); full `AppTable` | 7 tabs visible inline; 3-column Kanban board |
+| **Desktop** | `>= 1024px` | Collapsible left sidebar (`248px` / `68px`) + top bar + `Cmd/Ctrl+K` palette | 2-column split (main + sticky right sidebar); full `AppTable` | 7 tabs visible inline; 3-column Kanban board |
 | **Tablet** | `768px - 1023px` | Slide-over drawer sidebar + top bar + `Cmd/Ctrl+K` | Single-column main flow; 2-column KPI grid; compact `AppTable` | Horizontally scrollable tab bar with edge fade; 3-column compact Kanban |
 | **Mobile** | `< 768px` | Sticky compact top bar + fixed bottom nav bar (4 primary tabs + "More" drawer) | Single-column stack; `AppTable` transforms into stacked summary cards; filters open in bottom/side sheet | Scrollable tab pills; `S10` Kanban switches to `To do` / `In progress` / `Done` segmented tabs |
 
@@ -246,7 +247,7 @@ Incorporating faculty review feedback on the initial high-fidelity prototype (`a
 
 1. **Anti-Slop Editorial Dashboards (No 4-KPI-Card Grids):**
    * Generic 4-card KPI metric rows (`Applications | Proposals | Active | Saved`) are **banned** on `Student Home`, `Faculty Home`, and `Staff Home`.
-   * Dashboards use attention-weighted editorial layouts: a prominent **Current Role Header/Badge** (`Student · CSE`, `Faculty Supervisor · CSE`, `Department Staff · CSE`), 1-2 high-impact priority focus cards with clear `Newsreader` + `Manrope` typography (large scannable figures and decisive next actions, never dense generic prose), and live action queues.
+   * Dashboards use attention-weighted editorial layouts: a prominent **Current Role Header/Badge** (`Student · CSE`, `Faculty Supervisor · CSE`, `Department Staff · CSE`), 1-2 high-impact priority focus cards with clear `Plus Jakarta Sans` + `Inter` typography (large scannable figures and decisive next actions, never dense generic prose), and live action queues.
 2. **Animated Collapsible Navigation:**
    * `AppShell` uses `motion/react` (`LazyMotion` + `<MotionConfig reducedMotion="user">`) to smoothly animate desktop sidebar collapse/expansion (`248px` expanded / `68px` icon rail) and mobile drawer transitions, honoring `prefers-reduced-motion`.
 3. **Zero Awkward Empty Spaces (Purposeful Fillers):**
