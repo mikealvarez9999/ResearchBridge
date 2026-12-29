@@ -9,6 +9,7 @@ import {
 } from "@/lib/auth/admin-demo";
 import { defaultSessionResolver } from "@/lib/auth/guards";
 import { getEnv } from "@/lib/env";
+import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
   title: "Verify Demo Sandbox | ResearchBridge IUB CSE",
   description:
     "Verify administrator passphrase before selecting a Demo Sandbox account.",
+  robots: NOINDEX_ROBOTS,
 };
 
 export default async function AdminDemoPage() {

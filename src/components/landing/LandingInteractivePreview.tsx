@@ -155,9 +155,9 @@ export function LandingInteractivePreview() {
               </div>
 
               <div className="space-y-2">
-                <h3 className="font-heading text-xl font-bold leading-snug text-[var(--ink-primary)]">
+                <h2 className="font-heading text-xl font-bold leading-snug text-[var(--ink-primary)]">
                   Know exactly where you stand before clicking Apply
-                </h3>
+                </h2>
                 <p className="text-[length:var(--text-body)] leading-relaxed text-[var(--ink-secondary)]">
                   Every posting inside the authenticated portal compares your verified CGPA, completed CSE prerequisites, weekly hours, and curated skills automatically, with zero hidden scoring.
                 </p>
@@ -223,9 +223,9 @@ export function LandingInteractivePreview() {
         ) : activeTab === "faculty" ? (
           <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
             <div className="space-y-4">
-              <h3 className="font-heading text-xl font-bold leading-snug text-[var(--ink-primary)]">
+              <h2 className="font-heading text-xl font-bold leading-snug text-[var(--ink-primary)]">
                 Structured applicant triage &amp; single-supervisor idea pitches
-              </h3>
+              </h2>
               <div className="divide-y divide-[var(--border-default)] border-y border-[var(--border-default)]">
                 <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
                   <div>
@@ -280,9 +280,9 @@ export function LandingInteractivePreview() {
         ) : (
           <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
             <div className="space-y-4">
-              <h3 className="font-heading text-xl font-bold leading-snug text-[var(--ink-primary)]">
+              <h2 className="font-heading text-xl font-bold leading-snug text-[var(--ink-primary)]">
                 CSE Office proxy-posting &amp; 5-day follow-up tracking
-              </h3>
+              </h2>
               <div className="divide-y divide-[var(--border-default)] border-y border-[var(--border-default)]">
                 <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
                   <div>

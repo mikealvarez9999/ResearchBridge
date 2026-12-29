@@ -4,6 +4,7 @@ import { OnboardingClient } from "@/components/auth/OnboardingClient";
 import { PublicNavHeader } from "@/components/landing/PublicNavHeader";
 import { defaultSessionResolver } from "@/lib/auth/guards";
 import { getEnv } from "@/lib/env";
+import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
   title: "Student onboarding | ResearchBridge IUB CSE",
   description:
     "Confirm your verified IUB student ID, academic details, and research skills.",
+  robots: NOINDEX_ROBOTS,
 };
 
 export default async function OnboardingPage() {

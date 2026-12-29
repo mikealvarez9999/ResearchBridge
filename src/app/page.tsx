@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -12,15 +13,53 @@ import { LandingInteractivePreview } from "@/components/landing/LandingInteracti
 import { PublicNavHeader } from "@/components/landing/PublicNavHeader";
 import { defaultSessionResolver } from "@/lib/auth/guards";
 import { getEnv } from "@/lib/env";
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_TITLE,
+  INDEXABLE_ROBOTS,
+  SITE_NAME,
+  buildLandingJsonLd,
+  resolveSiteUrl,
+} from "@/lib/seo/metadata";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: DEFAULT_TITLE,
+  description: DEFAULT_DESCRIPTION,
+  alternates: {
+    canonical: "/",
+  },
+  robots: INDEXABLE_ROBOTS,
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    siteName: SITE_NAME,
+    url: "/",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+  },
+};
 
 export default async function LandingPage() {
   const env = getEnv();
   const session = env.demoMode ? null : await defaultSessionResolver();
+  const siteUrl = resolveSiteUrl();
+  const jsonLd = buildLandingJsonLd(siteUrl.origin);
 
   return (
     <div className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <PublicNavHeader sessionUser={session?.user ?? null} />
 
       <main id="main-content">

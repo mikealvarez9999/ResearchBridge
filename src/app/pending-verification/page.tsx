@@ -5,6 +5,7 @@ import { PublicNavHeader } from "@/components/landing/PublicNavHeader";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { defaultSessionResolver } from "@/lib/auth/guards";
 import { getEnv } from "@/lib/env";
+import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
   title: "Pending role verification | ResearchBridge IUB CSE",
   description:
     "Role provisioning status for unprovisioned non-numeric @iub.edu.bd institutional accounts.",
+  robots: NOINDEX_ROBOTS,
 };
 
 export default async function PendingVerificationPage() {

@@ -7,6 +7,7 @@ import { getDb } from "@/db";
 import { users } from "@/db/schema";
 import { isAdminEmail } from "@/lib/auth/admin-demo";
 import { defaultSessionResolver } from "@/lib/auth/guards";
+import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
   title: "Manage Faculty | ResearchBridge IUB CSE",
   description:
     "Administrator tool to create and update pre-provisioned IUB CSE faculty profiles.",
+  robots: NOINDEX_ROBOTS,
 };
 
 export default async function AdminFacultyPage() {
